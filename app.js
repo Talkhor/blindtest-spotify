@@ -21,6 +21,7 @@
     isPlaying: false, hasStartedAudio: false, hasEnteredWindow: false,
     roundFinished: false, revealed: false, lastStatePosition: 0,
     lastStateTimestamp: 0, lastTickSec: -1, lastSyncPush: 0,
+    isDisneyFilmRound: false, disneyRoundPoints: 1, currentDisneyInfo: null,
     timerId: null, playedIds: new Set(), history: [], resetArmed: false, resetTimer: null
   };
 
@@ -44,7 +45,7 @@
     pendingSubmission: null, // { playerId, name, color, title, artist, titleStatus, artistStatus, ts }
     lockedOutIds: new Set(),
     attempts: [],            // historique privé des tentatives de la manche (montré SEULEMENT à la révélation)
-    currentRound: { titleWinnerIds: [], artistWinnerIds: [], penalties: {} },
+    currentRound: { titleWinnerIds: [], artistWinnerIds: [], filmWinnerIds: [], penalties: {} },
     buzzHold: false,
     cleanupTimer: null,
     autoActionTimer: null
@@ -70,13 +71,15 @@
 
     startYear: $('startYear'), endYear: $('endYear'), originSelect: $('originSelect'),
     genreSelect: $('genreSelect'), poolStrategy: $('poolStrategy'), excludeNoise: $('excludeNoise'),
+    disneyModeOptWrap: $('disneyModeOptWrap'), optDisneyFilmOnly: $('optDisneyFilmOnly'), disneyPointsSelect: $('disneyPointsSelect'),
     btnFindPlay: $('btnFindPlay'),
 
     roundLabel: $('roundLabel'), buzzSpotlight: $('buzzSpotlight'), buzzWinnerDot: $('buzzWinnerDot'),
     buzzKicker: $('buzzKicker'), buzzWinnerName: $('buzzWinnerName'), buzzWinnerMeta: $('buzzWinnerMeta'),
     buzzAnswerArea: $('buzzAnswerArea'), buzzMaskedBanner: $('buzzMaskedBanner'), buzzPlainArea: $('buzzPlainArea'),
     btnToggleHostReveal: $('btnToggleHostReveal'), btnHideHostReveal: $('btnHideHostReveal'),
-    buzzSubTitle: $('buzzSubTitle'), buzzSubArtist: $('buzzSubArtist'),
+    buzzSubTitleLabel: $('buzzSubTitleLabel'), buzzSubTitle: $('buzzSubTitle'),
+    buzzSubArtistWrap: $('buzzSubArtistWrap'), buzzSubArtist: $('buzzSubArtist'),
     buzzAutoTitleChip: $('buzzAutoTitleChip'), buzzAutoArtistChip: $('buzzAutoArtistChip'),
     btnBuzzTitle: $('btnBuzzTitle'), btnBuzzArtist: $('btnBuzzArtist'), btnBuzzBoth: $('btnBuzzBoth'),
     btnBuzzPartialResume: $('btnBuzzPartialResume'), btnBuzzWrong: $('btnBuzzWrong'), btnBuzzCancel: $('btnBuzzCancel'),
@@ -86,16 +89,18 @@
     timerDisplay: $('timerDisplay'), modePill: $('modePill'), criteriaHintPill: $('criteriaHintPill'),
     progressFill: $('progressFill'), statusLine: $('statusLine'),
 
-    guessForm: $('guessForm'), guessTitle: $('guessTitle'), guessArtist: $('guessArtist'),
+    guessForm: $('guessForm'), soloGuessGrid: $('soloGuessGrid'),
+    guessTitleLabel: $('guessTitleLabel'), guessTitle: $('guessTitle'),
+    guessArtistWrap: $('guessArtistWrap'), guessArtist: $('guessArtist'),
     btnVerify: $('btnVerify'), btnRevealOnlyHost: $('btnRevealOnlyHost'),
     btnPauseResume: $('btnPauseResume'), btnReplay: $('btnReplay'), btnRevealTop: $('btnRevealTop'),
     btnNextTrack: $('btnNextTrack'), volumeSlider: $('volumeSlider'),
 
     revealPanel: $('revealPanel'), revealVerdict: $('revealVerdict'), soloChips: $('soloChips'),
     verdictTitleChip: $('verdictTitleChip'), verdictArtistChip: $('verdictArtistChip'),
-    revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'),
+    revealFilmLine: $('revealFilmLine'), revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'),
     multiAttemptsWrap: $('multiAttemptsWrap'), multiAttemptsTable: $('multiAttemptsTable'),
-    multiBuzzerGrading: $('multiBuzzerGrading'), multiTitleChips: $('multiTitleChips'), multiArtistChips: $('multiArtistChips'),
+    multiBuzzerGrading: $('multiBuzzerGrading'), multiTitleLbl: $('multiTitleLbl'), multiTitleChips: $('multiTitleChips'), multiArtistRow: $('multiArtistRow'), multiArtistChips: $('multiArtistChips'),
     soloScoreToggles: $('soloScoreToggles'), btnToggleTitlePt: $('btnToggleTitlePt'), btnToggleArtistPt: $('btnToggleArtistPt'),
     btnRevealNext: $('btnRevealNext'), hostLeaderboardWrap: $('hostLeaderboardWrap'), hostLeaderboard: $('hostLeaderboard'),
     soloStatsGrid: $('soloStatsGrid'), statScore: $('statScore'), statRounds: $('statRounds'),
@@ -112,10 +117,11 @@
     pAnswerForm: $('pAnswerForm'), tabWritten: $('tabWritten'), tabVocal: $('tabVocal'),
     pAnswerCountdown: $('pAnswerCountdown'), pVocalBigControls: $('pVocalBigControls'),
     btnBigMicTitle: $('btnBigMicTitle'), btnBigMicArtist: $('btnBigMicArtist'),
-    pGuessTitle: $('pGuessTitle'), pGuessArtist: $('pGuessArtist'),
+    pVocalBtnsRow: $('pVocalBtnsRow'), pGuessTitleLabel: $('pGuessTitleLabel'), pMicTitleBtn: $('pMicTitleBtn'),
+    pGuessTitle: $('pGuessTitle'), pGuessArtistWrap: $('pGuessArtistWrap'), pGuessArtist: $('pGuessArtist'),
     btnSubmitAnswer: $('btnSubmitAnswer'), btnPassTurn: $('btnPassTurn'),
     pRevealBox: $('pRevealBox'), pRevealCover: $('pRevealCover'), pRevealOutcome: $('pRevealOutcome'),
-    pRevealTitle: $('pRevealTitle'), pRevealArtist: $('pRevealArtist'), pRevealMeta: $('pRevealMeta'),
+    pRevealFilm: $('pRevealFilm'), pRevealTitle: $('pRevealTitle'), pRevealArtist: $('pRevealArtist'), pRevealMeta: $('pRevealMeta'),
     pLeaderboard: $('pLeaderboard'), btnWakeLock: $('btnWakeLock')
   };
 
@@ -135,18 +141,37 @@
       .map((p, i) => ({ id: p.id, name: p.name, color: p.color, score: p.score, hits: p.hits, online: p.online, rank: i + 1 }));
   }
 
+  function isDisneyFilmSelected() {
+    return el.genreSelect.value === 'disney' && el.optDisneyFilmOnly.checked;
+  }
+
+  function updateDisneyFilterUI() {
+    const isDisney = el.genreSelect.value === 'disney';
+    el.disneyModeOptWrap.classList.toggle('hidden', !isDisney);
+    const activeFilmMode = (state.currentTrack && !state.revealed)
+      ? state.isDisneyFilmRound
+      : isDisneyFilmSelected();
+
+    el.soloGuessGrid.classList.toggle('single', activeFilmMode);
+    el.guessArtistWrap.classList.toggle('hidden', activeFilmMode);
+    el.guessTitleLabel.textContent = activeFilmMode ? 'Titre du film Disney (FR ou EN)' : 'Titre';
+    el.guessTitle.placeholder = activeFilmMode ? 'Ex : Le Roi Lion, Frozen, Vaiana...' : 'Ex : Thriller...';
+  }
+
   function recomputeAllPlayerScores() {
     Object.values(mp.players).forEach(p => { p.score = 0; p.hits = 0; });
-    const apply = (tw = [], aw = [], pen = {}) => {
+    const apply = (tw = [], aw = [], pen = {}, fw = [], fPts = 1) => {
       tw.forEach(id => { if (mp.players[id]) { mp.players[id].score += 1; mp.players[id].hits += 1; } });
       aw.forEach(id => { if (mp.players[id]) { mp.players[id].score += 1; mp.players[id].hits += 1; } });
+      fw.forEach(id => { if (mp.players[id]) { mp.players[id].score += Number(fPts || 1); mp.players[id].hits += 1; } });
       Object.entries(pen || {}).forEach(([id, v]) => { if (mp.players[id]) mp.players[id].score -= Number(v || 0); });
     };
     for (let i = state.history.length - 1; i >= 0; i--) {
-      if (state.history[i].isMulti) apply(state.history[i].titleWinnerIds, state.history[i].artistWinnerIds, state.history[i].penalties);
+      const h = state.history[i];
+      if (h.isMulti) apply(h.titleWinnerIds, h.artistWinnerIds, h.penalties, h.filmWinnerIds, h.filmPts || 1);
     }
     if (!state.revealed && state.currentTrack && mp.roomOpen) {
-      apply(mp.currentRound.titleWinnerIds, mp.currentRound.artistWinnerIds, mp.currentRound.penalties);
+      apply(mp.currentRound.titleWinnerIds, mp.currentRound.artistWinnerIds, mp.currentRound.penalties, mp.currentRound.filmWinnerIds, state.disneyRoundPoints);
     }
   }
 
@@ -261,10 +286,13 @@
     if (state.revealed && state.history.length && state.history[0].id === state.currentTrack?.id) {
       const h = state.history[0];
       const wt = (h.titleWinnerIds || []).includes(pid), wa = (h.artistWinnerIds || []).includes(pid);
+      const wf = (h.filmWinnerIds || []).includes(pid);
       const pen = (h.penalties || {})[pid] || 0;
+      const earned = h.isDisneyFilmMode ? (wf ? Number(h.filmPts || 1) : 0) : ((wt ? 1 : 0) + (wa ? 1 : 0));
       revealData = {
         title: h.title, artist: h.artist, year: h.year, albumName: h.albumName,
-        coverUrl: h.coverUrl, roundPts: (wt ? 1 : 0) + (wa ? 1 : 0) - pen
+        coverUrl: h.coverUrl, roundPts: earned - pen,
+        filmTitle: h.isDisneyFilmMode ? h.disneyFilmLabel : ''
       };
     }
 
@@ -272,6 +300,8 @@
       type: 'STATE_SYNC',
       roomCode: mp.roomCode,
       roomMode: mp.roomMode,
+      isDisneyFilmMode: state.isDisneyFilmRound,
+      disneyPoints: state.disneyRoundPoints,
       roundId: mp.roundId,
       roundStatus: mp.roundStatus,
       remainingMs: rem,
@@ -367,27 +397,43 @@
       el.buzzPlainArea.classList.toggle('hidden', masked);
       el.btnHideHostReveal.classList.toggle('hidden', !mp.hideOnHost);
 
+      const isFilm = state.isDisneyFilmRound;
+      el.buzzSubTitleLabel.textContent = isFilm ? 'Film' : 'Titre';
+      el.buzzSubArtistWrap.classList.toggle('hidden', isFilm);
+      el.buzzAutoArtistChip.classList.toggle('hidden', isFilm);
+
       if (mp.pendingSubmission) {
         el.buzzSubTitle.textContent = mp.pendingSubmission.title || '—';
         el.buzzSubArtist.textContent = mp.pendingSubmission.artist || '—';
-        el.buzzAutoTitleChip.textContent = `Titre : ${BT.statusLabel(mp.pendingSubmission.titleStatus)}`;
+        el.buzzAutoTitleChip.textContent = `${isFilm ? 'Film' : 'Titre'} : ${BT.statusLabel(mp.pendingSubmission.titleStatus)}`;
         el.buzzAutoTitleChip.className = chipClass(mp.pendingSubmission.titleStatus);
         el.buzzAutoArtistChip.textContent = `Artiste : ${BT.statusLabel(mp.pendingSubmission.artistStatus)}`;
         el.buzzAutoArtistChip.className = chipClass(mp.pendingSubmission.artistStatus);
       }
     } else {
-      el.buzzKicker.textContent = 'A la main (réponse orale)';
+      el.buzzKicker.textContent = state.isDisneyFilmRound ? 'A la main — titre du film Disney (oral)' : 'A la main (réponse orale)';
       el.buzzWinnerMeta.textContent = 'Lecture en pause';
       el.buzzAnswerArea.classList.add('hidden');
     }
 
-    const hasT = mp.currentRound.titleWinnerIds.includes(activeP.id);
-    const hasA = mp.currentRound.artistWinnerIds.includes(activeP.id);
-    el.btnBuzzTitle.textContent = hasT ? 'Titre ✓ (+1)' : 'Titre (+1)';
-    el.btnBuzzTitle.className = hasT ? 'btn-primary btn-small' : 'btn-secondary btn-small';
-    el.btnBuzzArtist.textContent = hasA ? 'Artiste ✓ (+1)' : 'Artiste (+1)';
-    el.btnBuzzArtist.className = hasA ? 'btn-primary btn-small' : 'btn-secondary btn-small';
-    el.btnBuzzPartialResume.classList.toggle('hidden', !(hasT || hasA) || (hasT && hasA));
+    if (state.isDisneyFilmRound) {
+      const pts = state.disneyRoundPoints;
+      el.btnBuzzTitle.classList.add('hidden');
+      el.btnBuzzArtist.classList.add('hidden');
+      el.btnBuzzPartialResume.classList.add('hidden');
+      el.btnBuzzBoth.textContent = `Film exact (+${pts} pt${pts > 1 ? 's' : ''}) & révéler`;
+    } else {
+      el.btnBuzzTitle.classList.remove('hidden');
+      el.btnBuzzArtist.classList.remove('hidden');
+      el.btnBuzzBoth.textContent = 'Les deux (+2) & révéler';
+      const hasT = mp.currentRound.titleWinnerIds.includes(activeP.id);
+      const hasA = mp.currentRound.artistWinnerIds.includes(activeP.id);
+      el.btnBuzzTitle.textContent = hasT ? 'Titre ✓ (+1)' : 'Titre (+1)';
+      el.btnBuzzTitle.className = hasT ? 'btn-primary btn-small' : 'btn-secondary btn-small';
+      el.btnBuzzArtist.textContent = hasA ? 'Artiste ✓ (+1)' : 'Artiste (+1)';
+      el.btnBuzzArtist.className = hasA ? 'btn-primary btn-small' : 'btn-secondary btn-small';
+      el.btnBuzzPartialResume.classList.toggle('hidden', !(hasT || hasA) || (hasT && hasA));
+    }
     el.btnBuzzWrong.textContent = mp.wrongPenalty ? 'Mauvaise réponse (-1 pt & bloquer)' : 'Mauvaise réponse (bloquer & reprendre)';
   }
 
@@ -560,13 +606,44 @@
     const titleAlts = clean(msg.titleAlts).length ? clean(msg.titleAlts) : (title ? [title] : []);
     const artistAlts = clean(msg.artistAlts).length ? clean(msg.artistAlts) : (artist ? [artist] : []);
 
+    // Mode Disney : seul le titre du film compte (FR ou EN accepté)
+    if (state.isDisneyFilmRound) {
+      const filmInfo = state.currentDisneyInfo || BT.Spotify.extractDisneyFilmInfo(state.currentTrack);
+      const fs = BT.Spotify.evaluateDisneyFilm(title, titleAlts, filmInfo);
+      const fOk = fs === 'exact' || fs === 'close';
+      const pts = state.disneyRoundPoints;
+
+      mp.answerDeadlineTs = 0;
+      mp.pendingSubmission = { playerId: player.id, name: player.name, color: player.color, title, artist: '', titleStatus: fs, artistStatus: 'skip', isDisneyFilm: true, ts: Date.now() };
+      mp.roundStatus = 'buzzed_review';
+      mp.hostUnmasked = !mp.hideOnHost;
+
+      renderBuzzSpotlight(); renderHostPlayers(); broadcastStateSync();
+      setStatus(`${player.name} a proposé un film — arbitrage en cours (masqué aux autres joueurs).`, 'ok');
+
+      if (mp.autoJudge && filmInfo.matched) {
+        if (fOk) {
+          if (!mp.currentRound.filmWinnerIds.includes(player.id)) mp.currentRound.filmWinnerIds.push(player.id);
+          SFX.win();
+          sendToPlayer(player, { type: 'NOTICE', text: `Bravo ! Bon film (+${pts} pt${pts > 1 ? 's' : ''}) !`, kind: 'ok' });
+          mp.attempts.push({ name: player.name, color: player.color, title, artist: '', isDisneyFilm: true, outcome: `Bon film (+${pts} pt${pts > 1 ? 's' : ''})` });
+          revealCurrentTrack(false);
+        } else {
+          mp.autoActionTimer = setTimeout(() => {
+            rejectCurrentResponder(true, `${player.name} : mauvais film (auto).`);
+          }, 900);
+        }
+      }
+      return;
+    }
+
     const ts = evalBest(title, titleAlts, c => evaluateSingle(c, state.currentTrack.name, true));
     const as = evalBest(artist, artistAlts, c => evaluateArtists(c, state.currentTrack.artists));
     const tOk = ts === 'exact' || ts === 'close';
     const aOk = as === 'exact' || as === 'close';
 
     mp.answerDeadlineTs = 0;
-    mp.pendingSubmission = { playerId: player.id, name: player.name, color: player.color, title, artist, titleStatus: ts, artistStatus: as, ts: Date.now() };
+    mp.pendingSubmission = { playerId: player.id, name: player.name, color: player.color, title, artist, titleStatus: ts, artistStatus: as, isDisneyFilm: false, ts: Date.now() };
     mp.roundStatus = 'buzzed_review';
     mp.hostUnmasked = !mp.hideOnHost;
 
@@ -603,6 +680,15 @@
     if (kind === 'title') { toggle(mp.currentRound.titleWinnerIds); SFX.win(); }
     else if (kind === 'artist') { toggle(mp.currentRound.artistWinnerIds); SFX.win(); }
     else if (kind === 'both') {
+      if (state.isDisneyFilmRound) {
+        const pts = state.disneyRoundPoints;
+        if (!mp.currentRound.filmWinnerIds.includes(pid)) mp.currentRound.filmWinnerIds.push(pid);
+        if (mp.pendingSubmission) {
+          mp.attempts.push({ name: p?.name || 'Joueur', color: p?.color || '#1db954', title: mp.pendingSubmission.title, artist: '', isDisneyFilm: true, outcome: `Bon film (+${pts} pt${pts > 1 ? 's' : ''})` });
+        }
+        SFX.win(); recomputeAllPlayerScores(); renderHostPlayers(); revealCurrentTrack(false);
+        return;
+      }
       if (!mp.currentRound.titleWinnerIds.includes(pid)) mp.currentRound.titleWinnerIds.push(pid);
       if (!mp.currentRound.artistWinnerIds.includes(pid)) mp.currentRound.artistWinnerIds.push(pid);
       if (mp.pendingSubmission) {
@@ -639,12 +725,14 @@
     // Retire d'éventuels points pré-cochés auto pour cette tentative rejetée
     mp.currentRound.titleWinnerIds = mp.currentRound.titleWinnerIds.filter(id => id !== pid);
     mp.currentRound.artistWinnerIds = mp.currentRound.artistWinnerIds.filter(id => id !== pid);
+    mp.currentRound.filmWinnerIds = mp.currentRound.filmWinnerIds.filter(id => id !== pid);
 
     if (mp.pendingSubmission) {
       mp.attempts.push({
         name: p?.name || 'Joueur', color: p?.color || '#ef4444',
         title: mp.pendingSubmission.title, artist: mp.pendingSubmission.artist,
-        outcome: 'Mauvaise réponse (masquée)'
+        isDisneyFilm: Boolean(mp.pendingSubmission.isDisneyFilm),
+        outcome: mp.pendingSubmission.isDisneyFilm ? 'Mauvais film (masqué)' : 'Mauvaise réponse (masquée)'
       });
     } else if (mp.roomMode === 'buzzer_then_write' || mp.roomMode === 'buzzer_oral') {
       mp.attempts.push({ name: p?.name || 'Joueur', color: p?.color || '#ef4444', title: '—', artist: '—', outcome: statusMsg || 'Passé / Temps écoulé' });
@@ -702,6 +790,7 @@
     if (!pid) return;
     mp.currentRound.titleWinnerIds = mp.currentRound.titleWinnerIds.filter(id => id !== pid);
     mp.currentRound.artistWinnerIds = mp.currentRound.artistWinnerIds.filter(id => id !== pid);
+    mp.currentRound.filmWinnerIds = mp.currentRound.filmWinnerIds.filter(id => id !== pid);
     recomputeAllPlayerScores();
     await resumeAfterBuzz('Buzz annulé — lecture reprise.');
   }
@@ -859,6 +948,7 @@
     stopTimer();
 
     try {
+      const wantsDisneyFilm = isDisneyFilmSelected();
       const result = await BT.Spotify.findRandomTrack({
         startYear: sy, endYear: ey,
         genre: el.genreSelect.value,
@@ -867,6 +957,7 @@
         strategy: el.poolStrategy.value,
         excludeNoise: el.excludeNoise.checked,
         playedIds: state.playedIds,
+        disneyFilmMode: wantsDisneyFilm,
         onStatus: msg => setStatus(msg)
       });
       if (!result.track) {
@@ -876,6 +967,11 @@
 
       const track = result.track;
       state.playedIds.add(track.id); state.currentTrack = track; state.mode = mode;
+      state.isDisneyFilmRound = wantsDisneyFilm;
+      state.disneyRoundPoints = wantsDisneyFilm ? Number(el.disneyPointsSelect.value || 1) : 1;
+      state.currentDisneyInfo = wantsDisneyFilm
+        ? (result.disneyInfo || BT.Spotify.extractDisneyFilmInfo(track))
+        : null;
       state.activeRangeLabel = result.label;
       if (mode === 'start30') { state.startPositionMs = 0; state.snippetDurationMs = Math.min(30000, track.duration_ms); }
       else if (mode === 'end30') { state.startPositionMs = Math.max(0, track.duration_ms - 30000); state.snippetDurationMs = Math.min(30000, track.duration_ms); }
@@ -888,10 +984,10 @@
       Object.assign(mp, {
         roundId: mp.roundId + 1, roundStatus: 'playing', activeResponderId: null, answerDeadlineTs: 0,
         pendingSubmission: null, lockedOutIds: new Set(), attempts: [], buzzHold: false, hostUnmasked: false,
-        currentRound: { titleWinnerIds: [], artistWinnerIds: [], penalties: {} }
+        currentRound: { titleWinnerIds: [], artistWinnerIds: [], filmWinnerIds: [], penalties: {} }
       });
 
-      recomputeAllPlayerScores(); resetMysteryUI(); renderHostPlayers(); updateControlsUI(); broadcastStateSync();
+      recomputeAllPlayerScores(); resetMysteryUI(); updateDisneyFilterUI(); renderHostPlayers(); updateControlsUI(); broadcastStateSync();
       setStatus('Démarrage de la lecture…');
       await playTrackAtStart();
       startTimer(); broadcastStateSync();
@@ -932,18 +1028,32 @@
     const artistsText = (track.artists || []).map(a => a.name).join(', ') || 'Artiste inconnu';
     const albumName = track.album?.name || 'Album inconnu', releaseDate = track.album?.release_date || 'Date inconnue';
     const coverUrl = track.album?.images?.[0]?.url || '';
+    const isFilmMode = Boolean(state.isDisneyFilmRound);
+    const filmInfo = isFilmMode ? (state.currentDisneyInfo || BT.Spotify.extractDisneyFilmInfo(track)) : null;
     const entry = {
       id: track.id, title: track.name || 'Titre inconnu', artist: artistsText, albumName, releaseDate,
       durationMs: track.duration_ms, year: /^\d{4}/.test(releaseDate) ? releaseDate.slice(0, 4) : '',
       mode: state.mode, coverUrl, spotifyUrl: track.external_urls?.spotify || '',
-      isMulti: mp.roomOpen, titleWinnerIds: [], artistWinnerIds: [], penalties: {},
+      isMulti: mp.roomOpen,
+      isDisneyFilmMode: isFilmMode,
+      disneyFilmLabel: filmInfo ? filmInfo.display : '',
+      filmPts: isFilmMode ? Number(state.disneyRoundPoints || 1) : 1,
+      maxPts: isFilmMode ? Number(state.disneyRoundPoints || 1) : 2,
+      titleWinnerIds: [], artistWinnerIds: [], filmWinnerIds: [], penalties: {},
       attempts: [...mp.attempts], titleStatus: 'skip', artistStatus: 'skip', titlePt: 0, artistPt: 0
     };
 
     if (entry.isMulti) {
       entry.titleWinnerIds = [...mp.currentRound.titleWinnerIds];
       entry.artistWinnerIds = [...mp.currentRound.artistWinnerIds];
+      entry.filmWinnerIds = [...mp.currentRound.filmWinnerIds];
       entry.penalties = { ...mp.currentRound.penalties };
+    } else if (isFilmMode) {
+      const gf = withSoloGuess ? el.guessTitle.value.trim() : '';
+      entry.titleStatus = withSoloGuess ? BT.Spotify.evaluateDisneyFilm(gf, BT.fieldAlts.guessTitle, filmInfo) : 'skip';
+      entry.titlePt = (entry.titleStatus === 'exact' || entry.titleStatus === 'close') ? 1 : 0;
+      entry.artistStatus = 'skip';
+      entry.artistPt = 0;
     } else {
       const gt = withSoloGuess ? el.guessTitle.value.trim() : '', ga = withSoloGuess ? el.guessArtist.value.trim() : '';
       entry.titleStatus = withSoloGuess ? evalBest(gt, BT.fieldAlts.guessTitle, c => evaluateSingle(c, track.name, true)) : 'skip';
@@ -952,18 +1062,20 @@
       entry.artistPt = (entry.artistStatus === 'exact' || entry.artistStatus === 'close') ? 1 : 0;
     }
 
-    mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], penalties: {} };
+    mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], filmWinnerIds: [], penalties: {} };
     mp.attempts = [];
     state.history.unshift(entry);
 
     el.coverBox.classList.remove('mystery-active');
     if (coverUrl) { el.coverImg.src = coverUrl; el.coverImg.classList.remove('hidden'); el.coverPlaceholder.classList.add('hidden'); }
+    el.revealFilmLine.textContent = entry.isDisneyFilmMode ? `🎬 Film : ${entry.disneyFilmLabel}` : '';
+    el.revealFilmLine.classList.toggle('hidden', !entry.isDisneyFilmMode);
     el.revealTitle.textContent = entry.title; el.revealArtist.textContent = entry.artist;
     el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms)}`;
     if (entry.spotifyUrl) { el.revealLink.href = entry.spotifyUrl; el.revealLink.classList.remove('hidden'); } else el.revealLink.classList.add('hidden');
 
     recomputeAllPlayerScores(); renderRevealPanel(entry); el.revealPanel.classList.remove('hidden');
-    renderHostPlayers(); refreshStatsAndHistory(); updateControlsUI(); broadcastStateSync();
+    renderHostPlayers(); refreshStatsAndHistory(); updateControlsUI(); updateDisneyFilterUI(); broadcastStateSync();
   }
 
   function renderRevealPanel(entry) {
@@ -974,6 +1086,23 @@
     el.multiAttemptsWrap.classList.toggle('hidden', solo || !entry.attempts?.length);
 
     if (solo) {
+      if (entry.isDisneyFilmMode) {
+        const fp = Number(entry.filmPts || 1);
+        const won = entry.titlePt === 1;
+        el.verdictTitleChip.textContent = `Film : ${won ? '✓ ' : ''}${statusLabel(entry.titleStatus)}`;
+        el.verdictTitleChip.className = chipClass(entry.titleStatus);
+        el.verdictArtistChip.classList.add('hidden');
+        el.btnToggleArtistPt.classList.add('hidden');
+        el.revealVerdict.textContent = won
+          ? `Film trouvé ! (+${fp} pt${fp > 1 ? 's' : ''})`
+          : (entry.titleStatus === 'skip' ? 'Réponse révélée' : 'Film manqué (+0 pt)');
+        el.revealVerdict.className = 'verdict-banner ' + (won ? 'win' : (entry.titleStatus === 'skip' ? 'neutral' : 'miss'));
+        el.btnToggleTitlePt.classList.toggle('active', won);
+        el.btnToggleTitlePt.textContent = won ? `Film ✓ (+${fp})` : `Film +${fp}`;
+        return;
+      }
+      el.verdictArtistChip.classList.remove('hidden');
+      el.btnToggleArtistPt.classList.remove('hidden');
       const pts = entry.titlePt + entry.artistPt;
       el.verdictTitleChip.textContent = `Titre : ${entry.titlePt ? '✓ ' : ''}${statusLabel(entry.titleStatus)}`;
       el.verdictTitleChip.className = chipClass(entry.titleStatus);
@@ -987,7 +1116,7 @@
     }
 
     el.revealVerdict.className = 'verdict-banner neutral';
-    el.revealVerdict.textContent = 'Réponse révélée — ajuste les points si besoin :';
+    el.revealVerdict.textContent = entry.isDisneyFilmMode ? 'Film révélé — ajuste le gagnant si besoin :' : 'Réponse révélée — ajuste les points si besoin :';
 
     if (entry.attempts?.length) {
       el.multiAttemptsTable.textContent = '';
@@ -997,13 +1126,14 @@
         const wrap = document.createElement('div'); wrap.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:700;';
         const d = document.createElement('span'); d.className = 'p-swatch'; d.style.background = a.color;
         wrap.append(d, document.createTextNode(a.name)); tdN.appendChild(wrap);
-        const tdP = document.createElement('td'); tdP.style.color = 'var(--muted)'; tdP.textContent = `${a.title || '—'} / ${a.artist || '—'}`;
+        const tdP = document.createElement('td'); tdP.style.color = 'var(--muted)';
+        tdP.textContent = (entry.isDisneyFilmMode || a.isDisneyFilm) ? (a.title || '—') : `${a.title || '—'} / ${a.artist || '—'}`;
         const tdO = document.createElement('td'); tdO.textContent = a.outcome;
         tr.append(tdN, tdP, tdO); el.multiAttemptsTable.appendChild(tr);
       });
     }
 
-    const buildRow = (box, field, arr) => {
+    const buildRow = (box, arr) => {
       box.textContent = '';
       Object.values(mp.players).forEach(p => {
         const active = arr.includes(p.id), b = document.createElement('button');
@@ -1017,8 +1147,18 @@
         box.appendChild(b);
       });
     };
-    buildRow(el.multiTitleChips, 'title', entry.titleWinnerIds);
-    buildRow(el.multiArtistChips, 'artist', entry.artistWinnerIds);
+
+    if (entry.isDisneyFilmMode) {
+      const fp = Number(entry.filmPts || 1);
+      el.multiTitleLbl.textContent = `Film (+${fp} pt${fp > 1 ? 's' : ''}) :`;
+      el.multiArtistRow.classList.add('hidden');
+      buildRow(el.multiTitleChips, entry.filmWinnerIds);
+    } else {
+      el.multiTitleLbl.textContent = 'Titre (+1) :';
+      el.multiArtistRow.classList.remove('hidden');
+      buildRow(el.multiTitleChips, entry.titleWinnerIds);
+      buildRow(el.multiArtistChips, entry.artistWinnerIds);
+    }
   }
 
   function toggleSoloPoint(field) {
@@ -1030,9 +1170,11 @@
   }
 
   function refreshStatsAndHistory() {
-    const solo = state.history.filter(h => !h.isMulti), maxP = solo.length * 2;
-    const tot = solo.reduce((s, h) => s + h.titlePt + h.artistPt, 0);
-    let streak = 0; for (const h of solo) { if (h.titlePt + h.artistPt >= 1) streak++; else break; }
+    const solo = state.history.filter(h => !h.isMulti);
+    const maxP = solo.reduce((s, h) => s + Number(h.maxPts || 2), 0);
+    const earnedOf = h => h.isDisneyFilmMode ? (h.titlePt ? Number(h.filmPts || 1) : 0) : (h.titlePt + h.artistPt);
+    const tot = solo.reduce((s, h) => s + earnedOf(h), 0);
+    let streak = 0; for (const h of solo) { if (earnedOf(h) >= 1) streak++; else break; }
     el.hostTopScore.textContent = `${tot} / ${maxP}`; el.statScore.textContent = `${tot} / ${maxP}`;
     el.statRounds.textContent = String(state.history.length);
     el.statRate.textContent = maxP ? `${Math.round((tot / maxP) * 100)} %` : '—';
@@ -1048,16 +1190,27 @@
       if (item.coverUrl) { const im = document.createElement('img'); im.className = 'history-thumb'; im.src = item.coverUrl; im.alt = ''; left.appendChild(im); }
       const info = document.createElement('div'); info.className = 'history-info';
       const t = document.createElement('div'); t.className = 'history-title'; t.textContent = item.title;
-      const m = document.createElement('div'); m.className = 'history-meta'; m.textContent = `${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}`;
+      const m = document.createElement('div'); m.className = 'history-meta';
+      m.textContent = `${item.isDisneyFilmMode ? '🎬 ' + item.disneyFilmLabel + ' • ' : ''}${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}`;
       info.append(t, m); left.appendChild(info);
       const right = document.createElement('div'); right.className = 'history-right';
       const b = document.createElement('span');
       if (item.isMulti) {
         b.className = 'pts-badge pts-multi';
-        const nT = (item.titleWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
-        const nA = (item.artistWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
-        b.textContent = [nT.length ? `T: ${nT.join(', ')}` : '', nA.length ? `A: ${nA.join(', ')}` : ''].filter(Boolean).join(' • ') || '0 pt';
-      } else { const p = item.titlePt + item.artistPt; b.className = `pts-badge pts-${p}`; b.textContent = `${p} / 2`; }
+        if (item.isDisneyFilmMode) {
+          const nF = (item.filmWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
+          b.textContent = nF.length ? `Film : ${nF.join(', ')}` : '0 pt';
+        } else {
+          const nT = (item.titleWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
+          const nA = (item.artistWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
+          b.textContent = [nT.length ? `T: ${nT.join(', ')}` : '', nA.length ? `A: ${nA.join(', ')}` : ''].filter(Boolean).join(' • ') || '0 pt';
+        }
+      } else {
+        const p = earnedOf(item), mpMax = Number(item.maxPts || 2);
+        const clsPts = p === 0 ? 0 : (p >= mpMax ? 2 : 1);
+        b.className = `pts-badge pts-${clsPts}`;
+        b.textContent = `${p} / ${mpMax}`;
+      }
       right.appendChild(b);
       if (item.spotifyUrl) { const a = document.createElement('a'); a.href = item.spotifyUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Spotify ↗'; right.appendChild(a); }
       li.append(left, right); el.historyList.appendChild(li);
@@ -1072,7 +1225,7 @@
     }
     clearTimeout(state.resetTimer); state.resetArmed = false; el.btnResetSession.textContent = 'Réinitialiser';
     state.history = []; state.playedIds.clear(); mp.attempts = [];
-    mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], penalties: {} };
+    mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], filmWinnerIds: [], penalties: {} };
     recomputeAllPlayerScores(); renderHostPlayers(); refreshStatsAndHistory(); broadcastStateSync();
   }
 
@@ -1235,8 +1388,25 @@
       setVoiceMsg('player', BT.hasSpeechRec ? '' : 'Utilise le micro du clavier pour dicter.');
     }
 
+    const isFilmMode = Boolean(s.isDisneyFilmMode);
     el.pMyScore.textContent = String(s.myScore || 0);
-    el.pModeBadge.textContent = s.roomMode === 'buzzer_oral' ? 'Buzz oral' : 'Buzz → Réponse';
+    el.pModeBadge.textContent = isFilmMode
+      ? (s.roomMode === 'buzzer_oral' ? 'Disney • Oral' : 'Disney • Film')
+      : (s.roomMode === 'buzzer_oral' ? 'Buzz oral' : 'Buzz → Réponse');
+
+    el.pGuessTitleLabel.textContent = isFilmMode ? 'Titre du film Disney (FR ou EN)' : 'Titre du morceau';
+    el.pGuessTitle.placeholder = isFilmMode ? 'Ex : Le Roi Lion, Frozen, Vaiana...' : 'Titre...';
+    el.pGuessArtistWrap.classList.toggle('hidden', isFilmMode);
+    el.btnBigMicArtist.classList.toggle('hidden', isFilmMode || !BT.hasSpeechRec);
+    el.pVocalBtnsRow.classList.toggle('single', isFilmMode);
+    el.pMicTitleBtn.title = isFilmMode ? 'Dicter le film' : 'Dicter le titre';
+    el.btnBigMicTitle.dataset.idle = isFilmMode ? 'Dicter le film' : 'Dicter le titre';
+    if (!el.btnBigMicTitle.classList.contains('listening')) {
+      el.btnBigMicTitle.textContent = '';
+      const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🎙️';
+      const lbl = document.createElement('span'); lbl.textContent = el.btnBigMicTitle.dataset.idle;
+      el.btnBigMicTitle.append(ico, lbl);
+    }
 
     const responder = s.activeResponder;
     const isMeResponder = Boolean(responder && responder.id === pc.playerId);
@@ -1267,7 +1437,7 @@
       el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'FIN'; el.pBuzzHint.textContent = '';
     } else if (isMyWriteTurn) {
       el.pStatusBanner.className = 'player-status-banner win';
-      el.pStatusText.textContent = 'TOUS LES AUTRES SONT BLOQUÉS — Écris ou dicte ta réponse !';
+      el.pStatusText.textContent = isFilmMode ? 'TOUS BLOQUÉS — Donne juste le titre du film Disney !' : 'TOUS LES AUTRES SONT BLOQUÉS — Écris ou dicte ta réponse !';
     } else if (s.roundStatus === 'buzzed_review' && isMeResponder) {
       el.pStatusBanner.className = 'player-status-banner win';
       el.pStatusText.textContent = 'Réponse envoyée — validation en cours…';
@@ -1293,7 +1463,7 @@
     } else if (s.roundStatus === 'playing' || (s.roundStatus === 'ended' && s.allowBuzzAfterEnd)) {
       el.pStatusText.textContent = s.roundStatus === 'ended' ? 'Extrait terminé — tu peux encore buzzer !' : 'Écoute… BUZZE pour bloquer les autres et répondre !';
       el.btnBuzz.className = 'buzz-btn armed'; el.btnBuzz.disabled = false; el.btnBuzz.textContent = 'BUZZ';
-      el.pBuzzHint.textContent = 'Met la musique en pause et ouvre ton formulaire secret.';
+      el.pBuzzHint.textContent = isFilmMode ? 'Buzze pour donner uniquement le titre du film.' : 'Met la musique en pause et ouvre ton formulaire secret.';
     } else {
       el.pStatusText.textContent = s.roundStatus === 'paused' ? "Lecture en pause par l'hôte." : 'Temps écoulé !';
       el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'STOP'; el.pBuzzHint.textContent = '';
@@ -1304,6 +1474,8 @@
       const pts = Number(s.reveal.roundPts || 0);
       el.pRevealOutcome.textContent = pts > 0 ? `Bien joué ! +${pts} pt${pts > 1 ? 's' : ''}` : pts < 0 ? `${pts} pt` : 'Manche révélée';
       el.pRevealOutcome.style.color = pts > 0 ? '#86efac' : pts < 0 ? '#fca5a5' : '#bfdbfe';
+      el.pRevealFilm.textContent = s.reveal.filmTitle ? `🎬 Film : ${s.reveal.filmTitle}` : '';
+      el.pRevealFilm.classList.toggle('hidden', !s.reveal.filmTitle);
       el.pRevealTitle.textContent = s.reveal.title || '—';
       el.pRevealArtist.textContent = s.reveal.artist || '—';
       el.pRevealMeta.textContent = `${s.reveal.albumName || ''}${s.reveal.year ? ' (' + s.reveal.year + ')' : ''}`;
@@ -1362,7 +1534,8 @@
       e.preventDefault(); stopActiveVoice();
       if (!pc.conn?.open || !pc.lastSync) return;
       const title = el.pGuessTitle.value.trim(), artist = el.pGuessArtist.value.trim();
-      if (!title && !artist) { setVoiceMsg('player', 'Saisis ou dicte au moins un titre ou un artiste.', 'err'); return; }
+      const isFilm = Boolean(pc.lastSync.isDisneyFilmMode);
+      if (isFilm ? !title : (!title && !artist)) { setVoiceMsg('player', isFilm ? 'Saisis ou dicte le titre du film.' : 'Saisis ou dicte au moins un titre ou un artiste.', 'err'); return; }
       pc.conn.send({
         type: 'SUBMIT_ANSWER', roundId: pc.lastSync.roundId, title, artist,
         titleAlts: BT.fieldAlts.pGuessTitle.length ? BT.fieldAlts.pGuessTitle : (title ? [title] : []),
@@ -1450,7 +1623,16 @@
         el.startYear.value = '1950';
         el.endYear.value = String(curY);
       }
+      updateDisneyFilterUI();
     });
+    el.optDisneyFilmOnly.addEventListener('change', updateDisneyFilterUI);
+    el.disneyPointsSelect.addEventListener('change', () => {
+      if (state.currentTrack && !state.revealed && state.isDisneyFilmRound) {
+        state.disneyRoundPoints = Number(el.disneyPointsSelect.value || 1);
+        renderBuzzSpotlight(); broadcastStateSync();
+      }
+    });
+    updateDisneyFilterUI();
 
     document.addEventListener('keydown', e => {
       const tag = (document.activeElement?.tagName || '').toLowerCase();

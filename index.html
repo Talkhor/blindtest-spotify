@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=3" />
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=P1jguGK4oYhXHNHlMhUC4uOrgIXHKpB34uCqcGxUHAqrisiTfz9FyNqgw0dNU4m0GQ5myhL1bEkBBFrDIoBNF5ZwJNDGDdPiuhlIT8mJdK9Ca24KPLTdeve27KgpEDrZklSecqp1Pqb9quCPruGB5-HPnqarp92icbcUJ6Wg5aplEZ_F2iebbGDTE9ui9u8KNKD90DEcGdvvIzCJNkY4fD8ksilUuRHHGPHkN2FBSVoCFhn-neQKrw1hVr7XcB01opTYbBvi736TN32DvdTEKArDcYfkXMpixIbIrROJR5lYajT3OebKZjd6TQ6uA6fN" charset="UTF-8"></script></head>
+  <link rel="stylesheet" href="./style.css?v=4" />
+</head>
 <body>
   <!-- ============================================================
        VUE HÔTE (PC + SPOTIFY)
@@ -182,6 +182,20 @@
         Vérification renforcée : pour <em>Français</em>, <em>Anglo-saxon</em> et <em>FR ou EN</em>, l'origine de chaque artiste (y compris en featuring) est vérifiée via Wikidata (pays + langue) en plus du filtre d'accents/vocabulaire. Les titres étrangers ou non vérifiés sont écartés (résultats mis en cache).
       </p>
 
+      <div id="disneyModeOptWrap" class="disney-opt-wrap hidden">
+        <label class="check-row compact">
+          <input id="optDisneyFilmOnly" type="checkbox" checked />
+          <span>Mode Disney : <strong>le titre du film suffit</strong> pour gagner (FR ou EN accepté, sans affecter les autres styles)</span>
+        </label>
+        <div class="disney-pts-wrap">
+          <span>Points :</span>
+          <select id="disneyPointsSelect">
+            <option value="1" selected>1 pt</option>
+            <option value="2">2 pts</option>
+          </select>
+        </div>
+      </div>
+
       <div class="modes" role="radiogroup" aria-label="Mode d'écoute">
         <label class="mode-option"><input type="radio" name="playMode" value="start30" checked /><span>30 s depuis le début</span></label>
         <label class="mode-option"><input type="radio" name="playMode" value="end30" /><span>30 s avant la fin</span></label>
@@ -218,8 +232,8 @@
           </div>
           <div id="buzzPlainArea" class="buzz-plain">
             <div class="buzz-submitted-text">
-              <span>Titre : <strong id="buzzSubTitle">—</strong></span>
-              <span>Artiste : <strong id="buzzSubArtist">—</strong></span>
+              <span id="buzzSubTitleWrap"><span id="buzzSubTitleLabel">Titre</span> : <strong id="buzzSubTitle">—</strong></span>
+              <span id="buzzSubArtistWrap">Artiste : <strong id="buzzSubArtist">—</strong></span>
             </div>
             <div class="chips">
               <span id="buzzAutoTitleChip" class="chip">Titre : —</span>
@@ -268,15 +282,15 @@
           <span class="note" style="font-weight:600;">Ta réponse (solo)</span>
           <button id="soloVoiceLang" class="btn-secondary btn-small" type="button">Dictée : FR</button>
         </div>
-        <div class="guess-grid">
+        <div id="soloGuessGrid" class="guess-grid">
           <div>
-            <label for="guessTitle">Titre</label>
+            <label id="guessTitleLabel" for="guessTitle">Titre</label>
             <div class="input-mic-row">
               <input id="guessTitle" type="text" placeholder="Ex : Thriller..." disabled />
               <button type="button" class="btn-mic" data-target="guessTitle" data-group="solo" title="Dicter le titre" disabled>🎙️</button>
             </div>
           </div>
-          <div>
+          <div id="guessArtistWrap">
             <label for="guessArtist">Artiste / Groupe</label>
             <div class="input-mic-row">
               <input id="guessArtist" type="text" placeholder="Ex : Queen..." disabled />
@@ -310,6 +324,7 @@
           </div>
         </div>
         <div class="reveal-meta">
+          <p id="revealFilmLine" class="reveal-film-line hidden"></p>
           <h3 id="revealTitle">—</h3>
           <p id="revealArtist">—</p>
           <p id="revealAlbum">—</p>
@@ -323,8 +338,8 @@
           </table>
         </div>
         <div id="multiBuzzerGrading" class="grading-block hidden">
-          <div class="grading-row"><span class="lbl">Titre (+1) :</span><div id="multiTitleChips" class="chips"></div></div>
-          <div class="grading-row"><span class="lbl">Artiste (+1) :</span><div id="multiArtistChips" class="chips"></div></div>
+          <div class="grading-row"><span id="multiTitleLbl" class="lbl">Titre (+1) :</span><div id="multiTitleChips" class="chips"></div></div>
+          <div id="multiArtistRow" class="grading-row"><span class="lbl">Artiste (+1) :</span><div id="multiArtistChips" class="chips"></div></div>
         </div>
         <div class="reveal-footer">
           <div id="soloScoreToggles" class="grading-row" style="gap:8px;">
@@ -449,13 +464,13 @@
         </div>
 
         <div>
-          <label for="pGuessTitle">Titre du morceau</label>
+          <label id="pGuessTitleLabel" for="pGuessTitle">Titre du morceau</label>
           <div class="input-mic-row">
             <input id="pGuessTitle" type="text" maxlength="80" placeholder="Titre..." />
-            <button type="button" class="btn-mic p-inline-mic" data-target="pGuessTitle" data-group="player" title="Dicter le titre">🎙️</button>
+            <button id="pMicTitleBtn" type="button" class="btn-mic p-inline-mic" data-target="pGuessTitle" data-group="player" title="Dicter le titre">🎙️</button>
           </div>
         </div>
-        <div>
+        <div id="pGuessArtistWrap">
           <label for="pGuessArtist">Artiste / Groupe</label>
           <div class="input-mic-row">
             <input id="pGuessArtist" type="text" maxlength="80" placeholder="Artiste..." />
@@ -474,6 +489,7 @@
         <img id="pRevealCover" alt="" class="hidden" />
         <div style="min-width:0;">
           <div id="pRevealOutcome" style="font-size:0.78rem;font-weight:800;color:var(--accent);"></div>
+          <div id="pRevealFilm" class="hidden" style="font-size:0.84rem;font-weight:800;color:#bfdbfe;"></div>
           <div id="pRevealTitle" style="font-weight:800;font-size:1rem;">—</div>
           <div id="pRevealArtist" style="color:var(--muted);font-size:0.86rem;">—</div>
           <div id="pRevealMeta" style="color:var(--muted);font-size:0.76rem;">—</div>
@@ -492,7 +508,7 @@
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
   <script src="./utils.js?v=3"></script>
-  <script src="./spotify.js?v=3"></script>
-  <script src="./app.js?v=3"></script>
+  <script src="./spotify.js?v=4"></script>
+  <script src="./app.js?v=4"></script>
 </body>
 </html>
