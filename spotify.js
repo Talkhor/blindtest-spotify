@@ -11,23 +11,37 @@
   // Catalogues / requêtes ciblées FR, Anglo-saxon & Disney
   // ============================================================
   const DISNEY_FR_QUERIES = [
-    '"Walt Disney" vf', 'chanson disney', '"Le Roi Lion"', '"La Reine des Neiges"',
-    '"Vaiana"', '"La Petite Sirène"', '"Aladdin" disney', '"La Belle et la Bête"',
-    '"Raiponce"', '"Mulan" disney', '"Tarzan" disney', '"Hercule" disney',
-    '"Les Aristochats"', '"Le Livre de la Jungle"', '"Encanto" vf', '"Coco" disney',
-    '"Toy Story" vf', '"Frère des Ours"', '"Pocahontas" disney', '"Cendrillon" disney',
-    '"Blanche-Neige" disney', '"Peter Pan" disney', '"Lilo et Stitch" disney',
-    '"Zootopie"', '"Vice-Versa" disney', '"La Princesse et la Grenouille"'
+    '"Le Roi Lion" bande originale', '"La Reine des Neiges" bande originale',
+    '"Vaiana" bande originale', '"La Petite Sirène" bande originale',
+    '"Aladdin" bande originale française', '"La Belle et la Bête" bande originale',
+    '"Raiponce" bande originale', '"Mulan" bande originale française',
+    '"Tarzan" bande originale française', '"Hercule" bande originale française',
+    '"Les Aristochats" bande originale', '"Le Livre de la Jungle" bande originale',
+    '"Encanto" bande originale française', '"Coco" bande originale française',
+    '"Toy Story" bande originale française', '"Frère des Ours" bande originale',
+    '"Pocahontas" bande originale française', '"Cendrillon" bande originale',
+    '"Blanche-Neige" bande originale', '"Peter Pan" bande originale française',
+    '"Lilo et Stitch" bande originale', '"Zootopie" bande originale',
+    '"La Princesse et la Grenouille" bande originale', '"Le Bossu de Notre-Dame" bande originale',
+    '"Robin des Bois" bande originale disney', '"Mary Poppins" bande originale française',
+    '"Pinocchio" bande originale française', '"Kuzco" bande originale',
+    '"Rebelle" bande originale disney', '"Wish" bande originale française'
   ];
 
   const DISNEY_EN_QUERIES = [
-    '"Walt Disney Records"', 'disney soundtrack', '"The Lion King" soundtrack',
-    '"Frozen" disney', '"Moana" soundtrack', '"Tangled" disney',
-    '"Beauty and the Beast" disney', '"The Little Mermaid" disney', '"Aladdin" soundtrack',
-    '"Mulan" disney', '"Tarzan" disney', '"Hercules" disney', '"Encanto" soundtrack',
-    '"Coco" soundtrack', '"Toy Story" soundtrack', '"Zootopia" disney',
-    '"Pocahontas" disney', '"Cinderella" disney', '"The Jungle Book" disney',
-    '"The Aristocats" disney', '"A Whole New World" disney', '"High School Musical"'
+    '"The Lion King" soundtrack', '"Frozen" "Original Motion Picture Soundtrack"',
+    '"Frozen II" soundtrack', '"Moana" "Original Motion Picture Soundtrack"',
+    '"Tangled" soundtrack', '"Beauty and the Beast" soundtrack',
+    '"The Little Mermaid" soundtrack', '"Aladdin" "Original Motion Picture Soundtrack"',
+    '"Mulan" "Original Motion Picture Soundtrack"', '"Tarzan" "Original Motion Picture Soundtrack"',
+    '"Hercules" "Original Motion Picture Soundtrack"', '"Encanto" soundtrack',
+    '"Coco" "Original Motion Picture Soundtrack"', '"Toy Story" soundtrack',
+    '"Zootopia" soundtrack', '"Pocahontas" soundtrack',
+    '"Cinderella" "Walt Disney"', '"The Jungle Book" soundtrack',
+    '"The Aristocats" soundtrack', '"The Princess and the Frog" soundtrack',
+    '"The Hunchback of Notre Dame" soundtrack', '"Mary Poppins" soundtrack',
+    '"Pinocchio" "Walt Disney"', '"Brave" "Original Motion Picture Soundtrack"',
+    '"High School Musical" soundtrack', '"Hercules" "Walt Disney"'
   ];
 
   const FRENCH_GENRE_MAP = {
@@ -98,8 +112,8 @@
   // Mots anglais courants (distingue les titres anglais chez un artiste bilingue ou français)
   const ENGLISH_TITLE_MARKERS_REGEX = /\b(the|you|your|you're|my|we|our|they|their|this|that|these|those|with|without|from|into|about|just|like|what|when|where|why|how|who|have|has|had|will|would|could|should|get|got|let|say|see|stay|play|day|days|way|eyes|mind|world|good|bad|little|right|wrong|still|here|there|again|only|been|were|being|love|baby|heart|night|time|life|know|feel|make|take|want|need|come|back|down|away|never|always|forever|tonight|girl|boy|dream|dreams|sweet|crazy|happy|lonely|sorry|hello|goodbye|dancing|home|free|hold|give|tell|keep|shake|better|best|nothing|something|everything|alone|together|gonna|wanna|gotta|can't|don't|won't|didn't|isn't|wasn't|ain't|it's|i'm|i'll|i've|we're|they're|you'll)\b/i;
 
-  const DISNEY_FR_MARKER_REGEX = /(vf|version fran[cç]aise|fran[cç]aise|bande originale|roi lion|reine des neiges|vaiana|petite sir[èe]ne|belle et la b[êe]te|raiponce|aristochats|livre de la jungle|fr[èe]re des ours|cendrillon|blanche[- ]neige|zootopie|vice[- ]versa|princesse et la grenouille|aladdin|mulan|tarzan|hercule|pocahontas|encanto|coco|disney|pixar)/i;
-  const DISNEY_EN_MARKER_REGEX = /(original motion picture soundtrack|walt disney|disney|pixar|lion king|frozen|moana|tangled|beauty and the beast|little mermaid|aladdin|mulan|tarzan|hercules|encanto|coco|toy story|zootopia|pocahontas|cinderella|jungle book|aristocats|high school musical)/i;
+  const DISNEY_FR_MARKER_REGEX = /(vf|version fran[cç]aise|fran[cç]aise|bande originale|roi lion|reine des neiges|vaiana|petite sir[èe]ne|belle et la b[êe]te|belle au bois dormant|belle et le clochard|raiponce|aristochats|livre de la jungle|fr[èe]re des ours|cendrillon|blanche[- ]neige|zootopie|vice[- ]versa|princesse et la grenouille|bossu de notre[- ]dame|robin des bois|mary poppins|pinocchio|dumbo|bambi|alice au pays|plan[èe]te au tr[ée]sor|atlantide|kuzco|monstres|ratatouille|rebelle|101 dalmatiens|peter pan|lilo et stitch|aladdin|mulan|tarzan|hercule|pocahontas|encanto|coco|toy story|cars|indestructibles|nemo|dory|l[àa][- ]haut|wish|[ée]l[ée]mentaire|alerte rouge|merlin|rox et rouky|oliver et compagnie|bernard et bianca|raya|disney|pixar)/i;
+  const DISNEY_EN_MARKER_REGEX = /(original motion picture soundtrack|walt disney|disney|pixar|lion king|frozen|moana|tangled|beauty and the beast|little mermaid|sleeping beauty|lady and the tramp|princess and the frog|aladdin|mulan|tarzan|hercules|encanto|coco|toy story|zootopia|pocahontas|cinderella|jungle book|aristocats|high school musical|hunchback of notre dame|robin hood|mary poppins|pinocchio|dumbo|bambi|alice in wonderland|treasure planet|atlantis|emperor'?s new groove|monsters|ratatouille|brave|101 dalmatians|peter pan|lilo|brother bear|finding nemo|finding dory|incredibles|wreck[- ]it ralph|big hero 6|turning red|elemental|raya|enchanted|nightmare before christmas)/i;
 
   // ============================================================
   // Cache persistant d'origine d'artistes (Wikidata)
@@ -388,7 +402,7 @@
     if (!artistNames.length) return false;
 
     const fullText = `${track.name || ''} ${track.album?.name || ''}`;
-    const explicitFrDisney = isDisney && /(version fran[cç]aise|\bvf\b|bande originale fran[cç]aise|roi lion|reine des neiges|vaiana|petite sir[èe]ne|belle et la b[êe]te|raiponce|aristochats|livre de la jungle|fr[èe]re des ours|cendrillon|blanche[- ]neige|zootopie|vice[- ]versa|princesse et la grenouille)/i.test(fullText);
+    const explicitFrDisney = isDisney && (/(version fran[cç]aise|\bvf\b|bande originale fran[cç]aise|bande originale du film)/i.test(fullText) || DISNEY_FR_MARKER_REGEX.test(fullText) && !/original motion picture soundtrack/i.test(fullText));
     const explicitEnDisney = isDisney && /original motion picture soundtrack/i.test(fullText) && !explicitFrDisney;
 
     const origins = [];
@@ -541,53 +555,55 @@
 
 
   // ============================================================
-  // Dictionnaire FR/EN des films Disney / Pixar (mode "Titre du film seul")
+  // Dictionnaire FR/EN des films Disney / Pixar + chansons cultes
   // Les suites numérotées sont placées AVANT le titre de base.
+  // `shortAmb: true` = mot court/ambigu à ne PAS matcher seul dans le titre
+  //   d'une chanson (ex: "When You Wish Upon a Star" = Pinocchio, pas Wish).
   // ============================================================
   const DISNEY_FILMS = [
-    { fr: 'La Reine des Neiges 2', en: 'Frozen II', re: /\b(reine des neiges\s*(?:2|ii)|frozen\s*(?:2|ii))\b/i, aliases: ['La Reine des Neiges 2', 'La Reine des Neiges II', 'La Reine des Neiges', 'Frozen 2', 'Frozen II', 'Frozen'] },
-    { fr: 'La Reine des Neiges', en: 'Frozen', re: /\b(reine des neiges|frozen)\b/i, aliases: ['La Reine des Neiges', 'Frozen'] },
-    { fr: 'Le Roi Lion 2', en: "The Lion King II: Simba's Pride", re: /\b(roi lion\s*(?:2|ii)|lion king\s*(?:2|ii)|simba'?s pride|l'?honneur de la tribu)\b/i, aliases: ['Le Roi Lion 2', 'Le Roi Lion', "The Lion King 2", "The Lion King II", "The Lion King"] },
-    { fr: 'Le Roi Lion', en: 'The Lion King', re: /\b(roi lion|lion king)\b/i, aliases: ['Le Roi Lion', 'The Lion King'] },
+    { fr: 'La Reine des Neiges 2', en: 'Frozen II', re: /\b(reine des neiges\s*(?:2|ii)|frozen\s*(?:2|ii))\b/i, aliases: ['La Reine des Neiges 2', 'La Reine des Neiges II', 'La Reine des Neiges', 'Reine des Neiges', 'Frozen 2', 'Frozen II', 'Frozen'] },
+    { fr: 'La Reine des Neiges', en: 'Frozen', re: /\b(reine des neiges|frozen)\b/i, aliases: ['La Reine des Neiges', 'Reine des Neiges', 'Frozen'] },
+    { fr: 'Le Roi Lion 2', en: "The Lion King II: Simba's Pride", re: /\b(roi lion\s*(?:2|ii)|lion king\s*(?:2|ii)|simba'?s pride|l'?honneur de la tribu)\b/i, aliases: ['Le Roi Lion 2', 'Le Roi Lion', 'Roi Lion', 'The Lion King 2', 'The Lion King II', 'The Lion King', 'Lion King'] },
+    { fr: 'Le Roi Lion', en: 'The Lion King', re: /\b(roi lion|lion king)\b/i, aliases: ['Le Roi Lion', 'Roi Lion', 'The Lion King', 'Lion King'] },
     { fr: 'Vaiana 2', en: 'Moana 2', re: /\b(vaiana\s*(?:2|ii)|moana\s*(?:2|ii))\b/i, aliases: ['Vaiana 2', 'Vaiana', 'Moana 2', 'Moana'] },
     { fr: 'Vaiana', en: 'Moana', re: /\b(vaiana|moana)\b/i, aliases: ['Vaiana', 'Vaiana la légende du bout du monde', 'Moana'] },
     { fr: 'Toy Story 4', en: 'Toy Story 4', re: /\btoy story\s*(?:4|iv)\b/i, aliases: ['Toy Story 4', 'Toy Story'] },
     { fr: 'Toy Story 3', en: 'Toy Story 3', re: /\btoy story\s*(?:3|iii)\b/i, aliases: ['Toy Story 3', 'Toy Story'] },
     { fr: 'Toy Story 2', en: 'Toy Story 2', re: /\btoy story\s*(?:2|ii)\b/i, aliases: ['Toy Story 2', 'Toy Story'] },
     { fr: 'Toy Story', en: 'Toy Story', re: /\btoy story\b/i, aliases: ['Toy Story'] },
-    { fr: 'Vice-Versa 2', en: 'Inside Out 2', re: /\b(vice[- ]versa\s*(?:2|ii)|inside out\s*(?:2|ii))\b/i, aliases: ['Vice-Versa 2', 'Vice-Versa', 'Inside Out 2', 'Inside Out'] },
+    { fr: 'Vice-Versa 2', en: 'Inside Out 2', re: /\b(vice[- ]versa\s*(?:2|ii)|inside out\s*(?:2|ii))\b/i, aliases: ['Vice-Versa 2', 'Vice-Versa', 'Vice Versa', 'Inside Out 2', 'Inside Out'] },
     { fr: 'Vice-Versa', en: 'Inside Out', re: /\b(vice[- ]versa|inside out)\b/i, aliases: ['Vice-Versa', 'Vice Versa', 'Inside Out'] },
-    { fr: 'Les Indestructibles 2', en: 'Incredibles 2', re: /\b(indestructibles\s*(?:2|ii)|incredibles\s*(?:2|ii))\b/i, aliases: ['Les Indestructibles 2', 'Les Indestructibles', 'Incredibles 2', 'The Incredibles'] },
-    { fr: 'Les Indestructibles', en: 'The Incredibles', re: /\b(indestructibles|incredibles)\b/i, aliases: ['Les Indestructibles', 'The Incredibles'] },
+    { fr: 'Les Indestructibles 2', en: 'Incredibles 2', re: /\b(indestructibles\s*(?:2|ii)|incredibles\s*(?:2|ii))\b/i, aliases: ['Les Indestructibles 2', 'Les Indestructibles', 'Indestructibles', 'Incredibles 2', 'The Incredibles', 'Incredibles'] },
+    { fr: 'Les Indestructibles', en: 'The Incredibles', re: /\b(indestructibles|incredibles)\b/i, aliases: ['Les Indestructibles', 'Indestructibles', 'The Incredibles', 'Incredibles'] },
     { fr: 'Cars 3', en: 'Cars 3', re: /\bcars\s*(?:3|iii)\b/i, aliases: ['Cars 3', 'Cars'] },
     { fr: 'Cars 2', en: 'Cars 2', re: /\bcars\s*(?:2|ii)\b/i, aliases: ['Cars 2', 'Cars'] },
-    { fr: 'Cars', en: 'Cars', re: /\bcars\b/i, aliases: ['Cars', 'Cars Quatre Roues'] },
+    { fr: 'Cars', en: 'Cars', shortAmb: true, re: /\bcars\b/i, aliases: ['Cars', 'Cars Quatre Roues'] },
     { fr: 'High School Musical 3', en: 'High School Musical 3', re: /\bhigh school musical\s*3\b/i, aliases: ['High School Musical 3', 'High School Musical'] },
     { fr: 'High School Musical 2', en: 'High School Musical 2', re: /\bhigh school musical\s*2\b/i, aliases: ['High School Musical 2', 'High School Musical'] },
     { fr: 'High School Musical', en: 'High School Musical', re: /\bhigh school musical\b/i, aliases: ['High School Musical'] },
-    { fr: 'La Petite Sirène', en: 'The Little Mermaid', re: /\b(petite sir[èe]ne|little mermaid)\b/i, aliases: ['La Petite Sirène', 'The Little Mermaid'] },
-    { fr: 'La Belle et la Bête', en: 'Beauty and the Beast', re: /\b(belle et la b[êe]te|beauty and the beast)\b/i, aliases: ['La Belle et la Bête', 'Beauty and the Beast'] },
+    { fr: 'La Petite Sirène', en: 'The Little Mermaid', re: /\b(petite sir[èe]ne|little mermaid)\b/i, aliases: ['La Petite Sirène', 'Petite Sirène', 'The Little Mermaid', 'Little Mermaid'] },
+    { fr: 'La Belle et la Bête', en: 'Beauty and the Beast', re: /\b(belle et la b[êe]te|beauty and the beast)\b/i, aliases: ['La Belle et la Bête', 'Belle et la Bête', 'Beauty and the Beast'] },
     { fr: 'La Belle au bois dormant', en: 'Sleeping Beauty', re: /\b(belle au bois dormant|sleeping beauty)\b/i, aliases: ['La Belle au bois dormant', 'Sleeping Beauty'] },
     { fr: 'La Belle et le Clochard', en: 'Lady and the Tramp', re: /\b(belle et le clochard|lady and the tramp)\b/i, aliases: ['La Belle et le Clochard', 'Lady and the Tramp'] },
-    { fr: 'La Princesse et la Grenouille', en: 'The Princess and the Frog', re: /\b(princesse et la grenouille|princess and the frog)\b/i, aliases: ['La Princesse et la Grenouille', 'The Princess and the Frog'] },
+    { fr: 'La Princesse et la Grenouille', en: 'The Princess and the Frog', re: /\b(princesse et la grenouille|princess and the frog)\b/i, aliases: ['La Princesse et la Grenouille', 'Princesse et la Grenouille', 'The Princess and the Frog'] },
     { fr: 'Aladdin', en: 'Aladdin', re: /\baladd?in\b/i, aliases: ['Aladdin', 'Aladin'] },
     { fr: 'Raiponce', en: 'Tangled', re: /\b(raiponce|tangled)\b/i, aliases: ['Raiponce', 'Tangled'] },
     { fr: 'Mulan', en: 'Mulan', re: /\bmulan\b/i, aliases: ['Mulan'] },
     { fr: 'Tarzan', en: 'Tarzan', re: /\btarzan\b/i, aliases: ['Tarzan'] },
     { fr: 'Hercule', en: 'Hercules', re: /\b(hercule|hercules)\b/i, aliases: ['Hercule', 'Hercules'] },
-    { fr: 'Les Aristochats', en: 'The Aristocats', re: /\b(aristochats|aristocats)\b/i, aliases: ['Les Aristochats', 'The Aristocats'] },
-    { fr: 'Le Livre de la Jungle', en: 'The Jungle Book', re: /\b(livre de la jungle|jungle book)\b/i, aliases: ['Le Livre de la Jungle', 'The Jungle Book'] },
+    { fr: 'Les Aristochats', en: 'The Aristocats', re: /\b(aristochats|aristocats)\b/i, aliases: ['Les Aristochats', 'Aristochats', 'The Aristocats', 'Aristocats'] },
+    { fr: 'Le Livre de la Jungle', en: 'The Jungle Book', re: /\b(livre de la jungle|jungle book)\b/i, aliases: ['Le Livre de la Jungle', 'Livre de la Jungle', 'The Jungle Book', 'Jungle Book'] },
     { fr: 'Encanto', en: 'Encanto', re: /\bencanto\b/i, aliases: ['Encanto', 'Encanto la fantastique famille Madrigal'] },
-    { fr: 'Coco', en: 'Coco', re: /\bcoco\b/i, aliases: ['Coco'] },
+    { fr: 'Coco', en: 'Coco', shortAmb: true, re: /\bcoco\b/i, aliases: ['Coco'] },
     { fr: 'Frère des Ours', en: 'Brother Bear', re: /\b(fr[èe]re des ours|brother bear)\b/i, aliases: ['Frère des Ours', 'Brother Bear'] },
     { fr: 'Pocahontas', en: 'Pocahontas', re: /\bpocahontas\b/i, aliases: ['Pocahontas', 'Pocahontas une légende indienne'] },
     { fr: 'Cendrillon', en: 'Cinderella', re: /\b(cendrillon|cinderella)\b/i, aliases: ['Cendrillon', 'Cinderella'] },
-    { fr: 'Blanche-Neige', en: 'Snow White', re: /\b(blanche[- ]neige|snow white)\b/i, aliases: ['Blanche-Neige', 'Blanche-Neige et les Sept Nains', 'Snow White', 'Snow White and the Seven Dwarfs'] },
+    { fr: 'Blanche-Neige', en: 'Snow White', re: /\b(blanche[- ]neige|snow white)\b/i, aliases: ['Blanche-Neige', 'Blanche Neige', 'Blanche-Neige et les Sept Nains', 'Snow White', 'Snow White and the Seven Dwarfs'] },
     { fr: 'Peter Pan', en: 'Peter Pan', re: /\bpeter pan\b/i, aliases: ['Peter Pan'] },
     { fr: 'Lilo et Stitch', en: 'Lilo & Stitch', re: /\blilo\s*(?:et|&|and)\s*stitch\b/i, aliases: ['Lilo et Stitch', 'Lilo & Stitch', 'Lilo and Stitch'] },
     { fr: 'Zootopie', en: 'Zootopia', re: /\b(zootopie|zootopia|zootropolis)\b/i, aliases: ['Zootopie', 'Zootopia', 'Zootropolis'] },
-    { fr: 'Le Bossu de Notre-Dame', en: 'The Hunchback of Notre Dame', re: /\b(bossu de notre[- ]dame|hunchback of notre[- ]dame)\b/i, aliases: ['Le Bossu de Notre-Dame', 'The Hunchback of Notre Dame', 'Notre-Dame'] },
-    { fr: 'Rebelle', en: 'Brave', re: /\b(rebelle|brave)\b/i, aliases: ['Rebelle', 'Brave'] },
+    { fr: 'Le Bossu de Notre-Dame', en: 'The Hunchback of Notre Dame', re: /\b(bossu de notre[- ]dame|hunchback of notre[- ]dame)\b/i, aliases: ['Le Bossu de Notre-Dame', 'Bossu de Notre-Dame', 'The Hunchback of Notre Dame', 'Notre-Dame', 'Notre Dame'] },
+    { fr: 'Rebelle', en: 'Brave', shortAmb: true, re: /\b(rebelle|brave)\b/i, aliases: ['Rebelle', 'Brave'] },
     { fr: 'Les 101 Dalmatiens', en: '101 Dalmatians', re: /\b(101 dalmatiens|101 dalmatians|one hundred and one dalmatians)\b/i, aliases: ['Les 101 Dalmatiens', '101 Dalmatiens', '101 Dalmatians', 'One Hundred and One Dalmatians'] },
     { fr: 'Robin des Bois', en: 'Robin Hood', re: /\b(robin des bois|robin hood)\b/i, aliases: ['Robin des Bois', 'Robin Hood'] },
     { fr: 'Mary Poppins', en: 'Mary Poppins', re: /\bmary poppins\b/i, aliases: ['Mary Poppins'] },
@@ -595,31 +611,127 @@
     { fr: 'Dumbo', en: 'Dumbo', re: /\bdumbo\b/i, aliases: ['Dumbo'] },
     { fr: 'Bambi', en: 'Bambi', re: /\bbambi\b/i, aliases: ['Bambi'] },
     { fr: 'Alice au pays des merveilles', en: 'Alice in Wonderland', re: /\b(alice au pays des merveilles|alice in wonderland)\b/i, aliases: ['Alice au pays des merveilles', 'Alice in Wonderland'] },
-    { fr: 'La Planète au Trésor', en: 'Treasure Planet', re: /\b(plan[èe]te au tr[ée]sor|treasure planet)\b/i, aliases: ['La Planète au Trésor', 'Treasure Planet'] },
+    { fr: 'La Planète au Trésor', en: 'Treasure Planet', re: /\b(plan[èe]te au tr[ée]sor|treasure planet)\b/i, aliases: ['La Planète au Trésor', 'Planète au Trésor', 'Treasure Planet'] },
     { fr: "Atlantide, l'empire perdu", en: 'Atlantis: The Lost Empire', re: /\b(atlantide|atlantis)\b/i, aliases: ["Atlantide, l'empire perdu", 'Atlantide', 'Atlantis', 'Atlantis The Lost Empire'] },
     { fr: "Kuzco, l'empereur mégalo", en: "The Emperor's New Groove", re: /\b(kuzco|emperor'?s new groove)\b/i, aliases: ['Kuzco', "Kuzco, l'empereur mégalo", "The Emperor's New Groove"] },
-    { fr: 'Monstres et Cie', en: 'Monsters, Inc.', re: /\b(monstres\s*(?:et|&)\s*cie|monsters,?\s*inc\.?)\b/i, aliases: ['Monstres et Cie', 'Monstres & Cie', 'Monsters Inc', 'Monsters, Inc.'] },
+    { fr: 'Monstres et Cie', en: 'Monsters, Inc.', re: /\b(monstres\s*(?:et|&)\s*cie|monsters,?\s*inc\.?)\b/i, aliases: ['Monstres et Cie', 'Monstres & Cie', 'Monstres et Compagnie', 'Monsters Inc', 'Monsters, Inc.'] },
     { fr: 'Ratatouille', en: 'Ratatouille', re: /\bratatouille\b/i, aliases: ['Ratatouille'] },
-    { fr: 'Soul', en: 'Soul', re: /\bsoul\b/i, aliases: ['Soul'] },
-    { fr: 'Luca', en: 'Luca', re: /\bluca\b/i, aliases: ['Luca'] },
+    { fr: 'Soul', en: 'Soul', shortAmb: true, re: /\bsoul\b/i, aliases: ['Soul'] },
+    { fr: 'Luca', en: 'Luca', shortAmb: true, re: /\bluca\b/i, aliases: ['Luca'] },
     { fr: 'Alerte Rouge', en: 'Turning Red', re: /\b(alerte rouge|turning red)\b/i, aliases: ['Alerte Rouge', 'Turning Red'] },
-    { fr: 'Wish', en: 'Wish', re: /\b(wish|asha et la bonne [ée]toile)\b/i, aliases: ['Wish', 'Wish Asha et la bonne étoile'] },
-    { fr: 'Élémentaire', en: 'Elemental', re: /\b([ée]l[ée]mentaire|elemental)\b/i, aliases: ['Élémentaire', 'Elementaire', 'Elemental'] },
-    { fr: 'Là-Haut', en: 'Up', re: /\b(l[àa][- ]haut|disney.*\bup\b|\bup\b.*soundtrack)\b/i, aliases: ['Là-Haut', 'La Haut', 'Up'] },
+    { fr: 'Wish', en: 'Wish', shortAmb: true, re: /\b(wish|asha et la bonne [ée]toile)\b/i, aliases: ['Wish', 'Wish Asha et la bonne étoile', 'Asha et la bonne étoile'] },
+    { fr: 'Élémentaire', en: 'Elemental', shortAmb: true, re: /\b([ée]l[ée]mentaire|elemental)\b/i, aliases: ['Élémentaire', 'Elementaire', 'Elemental'] },
+    { fr: 'Là-Haut', en: 'Up', shortAmb: true, re: /\b(l[àa][- ]haut|^up$|up\s*\(original|disney.*\bup\b|\bup\b.*soundtrack)\b/i, aliases: ['Là-Haut', 'La Haut', 'Up'] },
     { fr: 'Les Mondes de Ralph', en: 'Wreck-It Ralph', re: /\b(mondes de ralph|wreck[- ]it ralph|ralph 2\.0)\b/i, aliases: ['Les Mondes de Ralph', 'Wreck-It Ralph', 'Ralph'] },
     { fr: 'Les Nouveaux Héros', en: 'Big Hero 6', re: /\b(nouveaux h[ée]ros|big hero 6)\b/i, aliases: ['Les Nouveaux Héros', 'Big Hero 6'] },
-    { fr: 'Le Monde de Nemo', en: 'Finding Nemo', re: /\b(monde de nemo|finding nemo)\b/i, aliases: ['Le Monde de Nemo', 'Finding Nemo', 'Nemo'] },
-    { fr: 'Le Monde de Dory', en: 'Finding Dory', re: /\b(monde de dory|finding dory)\b/i, aliases: ['Le Monde de Dory', 'Finding Dory', 'Dory'] },
+    { fr: 'Le Monde de Nemo', en: 'Finding Nemo', re: /\b(monde de nemo|finding nemo)\b/i, aliases: ['Le Monde de Nemo', 'Monde de Nemo', 'Finding Nemo', 'Nemo'] },
+    { fr: 'Le Monde de Dory', en: 'Finding Dory', re: /\b(monde de dory|finding dory)\b/i, aliases: ['Le Monde de Dory', 'Monde de Dory', 'Finding Dory', 'Dory'] },
     { fr: 'Rox et Rouky', en: 'The Fox and the Hound', re: /\b(rox et rouky|fox and the hound)\b/i, aliases: ['Rox et Rouky', 'The Fox and the Hound'] },
     { fr: 'Oliver et Compagnie', en: 'Oliver & Company', re: /\b(oliver et compagnie|oliver\s*(?:&|and)\s*company)\b/i, aliases: ['Oliver et Compagnie', 'Oliver & Company'] },
     { fr: 'Bernard et Bianca', en: 'The Rescuers', re: /\b(bernard et bianca|the rescuers)\b/i, aliases: ['Bernard et Bianca', 'The Rescuers'] },
     { fr: "Merlin l'Enchanteur", en: 'The Sword in the Stone', re: /\b(merlin l'?enchanteur|sword in the stone)\b/i, aliases: ["Merlin l'Enchanteur", 'Merlin', 'The Sword in the Stone'] },
+    { fr: 'Raya et le Dernier Dragon', en: 'Raya and the Last Dragon', re: /\b(raya et le dernier dragon|raya and the last dragon)\b/i, aliases: ['Raya et le Dernier Dragon', 'Raya'] },
+    { fr: 'Il était une fois', en: 'Enchanted', re: /\b(il [ée]tait une fois|enchanted)\b/i, aliases: ['Il était une fois', 'Enchanted'] },
+    { fr: "L'Étrange Noël de Monsieur Jack", en: 'The Nightmare Before Christmas', re: /\b([ée]trange no[ëe]l de monsieur jack|nightmare before christmas)\b/i, aliases: ["L'Étrange Noël de Monsieur Jack", 'Monsieur Jack', 'Mr Jack', 'Nightmare Before Christmas', 'The Nightmare Before Christmas'] },
+    { fr: 'Pirates des Caraïbes', en: 'Pirates of the Caribbean', re: /\b(pirates des cara[ïi]bes|pirates of the caribbean)\b/i, aliases: ['Pirates des Caraïbes', 'Pirates of the Caribbean'] },
+    { fr: 'Volt', en: 'Bolt', shortAmb: true, re: /\b(volt|bolt)\b/i, aliases: ['Volt', 'Bolt'] },
     { fr: 'Camp Rock', en: 'Camp Rock', re: /\bcamp rock\b/i, aliases: ['Camp Rock'] },
     { fr: 'WALL-E', en: 'WALL-E', re: /\bwall[-·• ]?e\b/i, aliases: ['WALL-E', 'Wall E'] },
     { fr: 'Anastasia', en: 'Anastasia', re: /\banastasia\b/i, aliases: ['Anastasia'] }
   ];
 
-  const DISNEY_COMPILATION_REGEX = /(plus belles chansons|greatest hits|best of|compilation|anthologie|essentials|classics?|collection|volume|vol\.?\s*\d|disney hits|disney channel|magic of disney|magie de disney|l'?[ée]cole des|pour enfants|chansons cultes|disney karaoke|sing[- ]along|superhits|mega hits|playlist|100% disney)/i;
+  // Index rapide de chansons Disney cultes (filet de sécurité sur compilations / singles)
+  const DISNEY_SONGS = [
+    // La Reine des Neiges / Frozen
+    { film: 'La Reine des Neiges', re: /(lib[ée]r[ée]e.*d[ée]livr[ée]e|let it go|je voudrais un bonhomme de neige|do you want to build a snowman|le renouveau|for the first time in forever|l'?amour est un cadeau|love is an open door|en [ée]t[ée]|in summer)/i },
+    { film: 'La Reine des Neiges 2', re: /(dans un autre monde|into the unknown|je te cherche|show yourself|tout r[ée]parer|lost in the woods|berceuse d'?ahtohallan|all is found)/i },
+    // Le Roi Lion / The Lion King
+    { film: 'Le Roi Lion', re: /(histoire de la vie|circle of life|hakuna matata|je voudrais d[ée]j[àa] [êe]tre roi|just can'?t wait to be king|l'?amour brille sous les [ée]toiles|can you feel the love tonight|soyez pr[êe]tes|be prepared)/i },
+    // Vaiana / Moana
+    { film: 'Vaiana', re: /(le bleu lumi[èe]re|how far i'?ll go|pour les hommes|you'?re welcome|bient[ôo]t shiny|shiny\b|notre terre|we know the way)/i },
+    // Aladdin
+    { film: 'Aladdin', re: /(ce r[êe]ve bleu|a whole new world|prince ali|un ami comme moi|friend like me|nuits d'?arabie|arabian nights|je vole|one jump ahead|parler|speechless)/i },
+    // La Petite Sirène
+    { film: 'La Petite Sirène', re: /(sous l'?oc[ée]an|under the sea|partir l[àa][- ]bas|part of your world|embrasse[- ]la|kiss the girl|pauvres [âa]mes en perdition|poor unfortunate souls)/i },
+    // La Belle et la Bête
+    { film: 'La Belle et la Bête', re: /(histoire [ée]ternelle|tale as old as time|c'?est la f[êe]te|be our guest|gaston\b|bonjour.*belle|humain [àa] nouveau)/i },
+    // Raiponce / Tangled
+    { film: 'Raiponce', re: /(je veux y croire|i see the light|o[ùu] est la vraie vie|when will my life begin|n'?[ée]coute que moi|mother knows best|j'?ai un r[êe]ve|i'?ve got a dream)/i },
+    // Mulan
+    { film: 'Mulan', re: /(comme un homme|make a man out of you|r[ée]flexion|reflection\b|une belle fille [àa] aimer|honorablement)/i },
+    // Tarzan
+    { film: 'Tarzan', re: /(en enfant de l'?homme|son of man|toujours dans mon c(?:œ|oe)ur|you'?ll be in my heart|je veux savoir|strangers like me|deux mondes|two worlds)/i },
+    // Hercule / Hercules
+    { film: 'Hercule', re: /(le monde qui est le mien|go the distance|z[ée]ro en h[ée]ros|zero to hero|jamais je n'?avouerai|i won'?t say i'?m in love)/i },
+    // Le Livre de la Jungle
+    { film: 'Le Livre de la Jungle', re: /(il en faut peu pour [êe]tre heureux|bare necessities|[êe]tre un homme comme vous|i wanna be like you|aie confiance|trust in me)/i },
+    // Les Aristochats
+    { film: 'Les Aristochats', re: /(tout le monde veut devenir un cat|ev'?rybody wants to be a cat|gammes et arp[èe]ges|thomas o'?malley)/i },
+    // Encanto
+    { film: 'Encanto', re: /(ne parlons pas de bruno|we don'?t talk about bruno|sous le sable|surface pressure|la famille madrigal|the family madrigal|dos oruguitas|what else can i do)/i },
+    // Coco
+    { film: 'Coco', re: /(ne m'?oublie pas|remember me|un poco loco|la llorona|proud corazon)/i },
+    // Toy Story
+    { film: 'Toy Story', re: /(je suis ton ami|you'?ve got a friend in me|etrange|strange things)/i },
+    // Pocahontas
+    { film: 'Pocahontas', re: /(l'?air du vent|colors of the wind|au d[ée]tour de la rivi[èe]re|just around the riverbend|sauvages|savages)/i },
+    // Cendrillon
+    { film: 'Cendrillon', re: /(bibbidi[- ]bobbidi[- ]boo|tendre r[êe]ve|a dream is a wish your heart makes)/i },
+    // Blanche-Neige
+    { film: 'Blanche-Neige', re: /(un jour mon prince viendra|someday my prince will come|heigh[- ]ho|je souhaite|siffler en travaillant|whistle while you work)/i },
+    // Pinocchio
+    { film: 'Pinocchio', re: /(when you wish upon a star|quand on prie la bonne [ée]toile|sans aucun lien|i'?ve got no strings|give a little whistle)/i },
+    // Peter Pan
+    { film: 'Peter Pan', re: /(tu t'?envoles|you can fly|la deuxi[èe]me [ée]toile|second star to the right)/i },
+    // Mary Poppins
+    { film: 'Mary Poppins', re: /(supercalifragilistic|chemin[ée]e|chim chim cher[- ]ee|un morceau de sucre|spoonful of sugar|nourrir les p'?tits oiseaux|feed the birds)/i },
+    // La Princesse et la Grenouille
+    { film: 'La Princesse et la Grenouille', re: /(au bout du r[êe]ve|almost there|mes amis de l'?au[- ]del[àa]|friends on the other side|la nouvelle[- ]orl[ée]ans)/i },
+    // Frère des Ours
+    { film: 'Frère des Ours', re: /(je m'?en vais|on my way|bienvenue.*fr[èe]re|grands esprits|great spirits|regarde dans mes yeux)/i },
+    // Zootopie
+    { film: 'Zootopie', re: /(try everything)/i },
+    // Le Bossu de Notre-Dame
+    { film: 'Le Bossu de Notre-Dame', re: /(rien qu'?un jour|out there|infernale|hellfire|les cloches de notre[- ]dame|bells of notre dame)/i },
+    // Robin des Bois
+    { film: 'Robin des Bois', re: /(oo[- ]de[- ]lally|quel beau jour vraiment|whistle stop)/i },
+    // Rebelle
+    { film: 'Rebelle', re: /(vers le ciel|touch the sky)/i },
+    // Les 101 Dalmatiens
+    { film: 'Les 101 Dalmatiens', re: /(cruella de vil|cruella d'?enfer)/i },
+    // Lilo et Stitch
+    { film: 'Lilo et Stitch', re: /(he mele no lilo|hawaiian roller coaster ride)/i },
+    // Wish
+    { film: 'Wish', re: /(this wish|je fais ce v(?:œ|oe)u)/i },
+    // High School Musical
+    { film: 'High School Musical', re: /(breaking free|we'?re all in this together|start of something new|bet on it)/i },
+    // Là-Haut / Up
+    { film: 'Là-Haut', re: /(married life)/i },
+    // L'Étrange Noël de Monsieur Jack
+    { film: "L'Étrange Noël de Monsieur Jack", re: /(bienvenue [àa] halloween|this is halloween|que vois[- ]je|what'?s this)/i },
+    // Anastasia
+    { film: 'Anastasia', re: /(loin du froid de d[ée]cembre|once upon a december|voyage to the past|au tout d[ée]but)/i },
+    // Ratatouille
+    { film: 'Ratatouille', re: /(le festin)/i },
+    // Le Monde de Nemo
+    { film: 'Le Monde de Nemo', re: /(beyond the sea|la mer.*nemo)/i },
+    // La Belle au bois dormant
+    { film: 'La Belle au bois dormant', re: /(j'?en ai r[êe]v[ée]|once upon a dream)/i },
+    // La Belle et le Clochard
+    { film: 'La Belle et le Clochard', re: /(bella notte|la chanson des siamois|siamese cat song)/i }
+  ];
+
+  // Rejette toutes les compilations / albums génériques pour ne jamais confondre un album avec le film
+  const DISNEY_COMPILATION_REGEX = /(plus belles? chansons?|plus grands?|greatest hits|greatest|best of|compilation|antholog|essentials?|classics?|classiques?|collection|volume|vol\.?\s*\d|disney hits|disney channel|magic of disney|magie (?:de )?disney|l'?[ée]cole des|pour enfants|chansons? (?:cultes?|disney|de films?)|karaok[eé]|sing[- ]along|superhits?|mega hits?|playlist|we love disney|g[ée]n[ée]ration disney|disney\s*100|100\s*ans|now that'?s what i call|disney princess|princesses? disney|ultimate|tribute|fever|kids|b[ée]b[ée]|berceuse|lullaby|party|dance|hits?\b|tubes?\b|soundtracks?\b|bandes? originales?)/i;
+
+  function findFilmEntryByFr(frName) {
+    return DISNEY_FILMS.find(f => f.fr === frName) || null;
+  }
+
+  function makeFilmResult(f) {
+    const display = f.fr.toLowerCase() === f.en.toLowerCase() ? f.fr : `${f.fr} / ${f.en}`;
+    return { display, primaryFr: f.fr, primaryEn: f.en, aliases: f.aliases.slice(), matched: true };
+  }
 
   function cleanDisneyAlbumToFilm(albumName) {
     let s = String(albumName || '');
@@ -632,66 +744,94 @@
 
   function extractQuotedFilmFromTrack(trackName) {
     const t = String(trackName || '');
-    const m = t.match(/\b(?:de|from)\s+["«“]([^"»”]{2,60})["»”]/i) || t.match(/[\(\[]\s*(?:de|from)\s+([^)\]]{2,50}?)(?:\s*\/\s*(?:soundtrack|version fran[cç]aise|vf|bande originale).*)?[\)\]]/i);
+    const m = t.match(/\b(?:de|from)\s+["«“]([^"»”]{2,60})["»”]/i)
+      || t.match(/[\(\[]\s*(?:de|from)\s+([^)\]]{2,50}?)(?:\s*\/\s*(?:soundtrack|version fran[cç]aise|vf|bande originale).*)?[\)\]]/i)
+      || t.match(/\s+[-–—]\s+(?:de|from)\s+([^(\[]+)$/i);
     if (!m) return '';
     return cleanDisneyAlbumToFilm(m[1]);
+  }
+
+  function isGenericNonFilmAlbum(cleanedAlbum, trackName) {
+    if (!cleanedAlbum || cleanedAlbum.length < 2 || cleanedAlbum.length > 55) return true;
+    if (/^disney$/i.test(cleanedAlbum)) return true;
+    if (DISNEY_COMPILATION_REGEX.test(cleanedAlbum)) return true;
+    // Écarte les singles (quand le nom de l'album = le titre de la chanson)
+    const na = BT.normalizeText(cleanedAlbum);
+    const nt = BT.normalizeText(BT.stripTrackDecorations(trackName));
+    if (na && nt && (na === nt || (na.length >= 4 && (nt.includes(na) || na.includes(nt))))) return true;
+    return false;
   }
 
   BT.Spotify.extractDisneyFilmInfo = track => {
     const tName = String(track?.name || '');
     const aName = String(track?.album?.name || '');
 
-    // 1. Cherche d'abord dans le titre (gère les compilations type "Libérée, Délivrée - De \"La Reine des Neiges\"")
-    for (const f of DISNEY_FILMS) {
-      if (f.re.test(tName)) {
-        const display = f.fr.toLowerCase() === f.en.toLowerCase() ? f.fr : `${f.fr} / ${f.en}`;
-        return { display, primaryFr: f.fr, primaryEn: f.en, aliases: f.aliases.slice(), matched: true };
-      }
-    }
-
-    // 2. Mention explicite "De \"...\"" / "From \"...\"" dans le titre
+    // 1. Mention explicite "De \"...\"" / "From \"...\"" dans le titre (prioritaire même sur compilation)
     const quoted = extractQuotedFilmFromTrack(tName);
     if (quoted && quoted.length >= 2 && !DISNEY_COMPILATION_REGEX.test(quoted)) {
       for (const f of DISNEY_FILMS) {
-        if (f.re.test(quoted)) {
-          const display = f.fr.toLowerCase() === f.en.toLowerCase() ? f.fr : `${f.fr} / ${f.en}`;
-          return { display, primaryFr: f.fr, primaryEn: f.en, aliases: f.aliases.slice(), matched: true };
-        }
+        if (f.re.test(quoted)) return makeFilmResult(f);
       }
       return { display: quoted, primaryFr: quoted, primaryEn: quoted, aliases: [quoted], matched: true };
     }
 
-    // 3. Cherche ensuite dans le nom de l'album
+    // 2. Titre de film connu dans le nom de l'album (hors compilation)
     if (!DISNEY_COMPILATION_REGEX.test(aName)) {
       for (const f of DISNEY_FILMS) {
-        if (f.re.test(aName)) {
-          const display = f.fr.toLowerCase() === f.en.toLowerCase() ? f.fr : `${f.fr} / ${f.en}`;
-          return { display, primaryFr: f.fr, primaryEn: f.en, aliases: f.aliases.slice(), matched: true };
-        }
+        if (f.re.test(aName)) return makeFilmResult(f);
       }
+    }
 
-      // 4. Repli : nom d'album nettoyé si ce n'est pas une compilation générique
-      const cleaned = cleanDisneyAlbumToFilm(aName);
-      if (cleaned && cleaned.length >= 2 && cleaned.length <= 55 && !DISNEY_COMPILATION_REGEX.test(cleaned) && !/^disney$/i.test(cleaned)) {
-        return { display: cleaned, primaryFr: cleaned, primaryEn: cleaned, aliases: [cleaned], matched: true };
+    // 3. Index de chansons Disney cultes (fiable même sur "We Love Disney", "Disney 100" ou un single)
+    const tBase = BT.stripTrackDecorations(tName);
+    for (const s of DISNEY_SONGS) {
+      if (s.re.test(tName) || s.re.test(tBase)) {
+        const f = findFilmEntryByFr(s.film);
+        if (f) return makeFilmResult(f);
       }
+    }
+
+    // 4. Titre de film NON ambigu présent dans le nom de la piste (ignore les mots courts comme "Wish", "Soul", "Up", "Cars", "Brave")
+    for (const f of DISNEY_FILMS) {
+      if (!f.shortAmb && f.re.test(tName)) return makeFilmResult(f);
+    }
+
+    // 5. Repli strict sur le nom d'album nettoyé uniquement s'il ne ressemble ni à une compilation ni à un single
+    const cleaned = cleanDisneyAlbumToFilm(aName);
+    if (!DISNEY_COMPILATION_REGEX.test(aName) && !isGenericNonFilmAlbum(cleaned, tName)) {
+      return { display: cleaned, primaryFr: cleaned, primaryEn: cleaned, aliases: [cleaned], matched: true };
     }
 
     return { display: 'Film Disney (à valider par l’hôte)', primaryFr: '', primaryEn: '', aliases: [], matched: false };
   };
 
+  function cleanDisneyGuess(raw) {
+    let s = String(raw || '').trim();
+    // Nettoie les tournures orales courantes ("c'est Le Roi Lion", "le film Aladdin", "Disney Frozen")
+    s = s.replace(/^(?:c['’]est\s+|je pense [àa]\s+|la chanson (?:est )?(?:de|du|dans)\s+|(?:du|le) film\s+|film\s+|walt disney\s+|disney\s+|de\s+|du\s+)/i, '');
+    s = s.replace(/^(?:c['’]est\s+|(?:du|le) film\s+|film\s+)/i, '');
+    s = s.replace(/[\.\!\?]+$/g, '').trim();
+    return s || String(raw || '').trim();
+  }
+
   BT.Spotify.evaluateDisneyFilm = (guessRaw, alts, filmInfo) => {
     const aliases = filmInfo?.aliases || [];
-    if (!String(guessRaw || '').trim() && (!Array.isArray(alts) || !alts.some(x => String(x || '').trim()))) {
-      return 'skip';
-    }
+    const mainClean = cleanDisneyGuess(guessRaw);
+    const allAlts = Array.isArray(alts) ? alts.map(cleanDisneyGuess).filter(Boolean) : [];
+    if (!mainClean && !allAlts.length) return 'skip';
     if (!aliases.length) return 'miss';
-    return BT.evalBest(guessRaw, alts, c => {
+
+    return BT.evalBest(mainClean, allAlts, c => {
+      const nc = BT.normalizeText(c);
+      if (!nc) return 'skip';
       let best = 'miss';
       for (const alias of aliases) {
         const st = BT.evaluateSingle(c, alias, false);
         if (st === 'exact') return 'exact';
         if (st === 'close') best = 'close';
+        // Tolère un léger écart type "Frozen 1" vs "Frozen"
+        const na = BT.normalizeText(alias);
+        if (na && nc.replace(/\s+1$/, '') === na) return 'exact';
       }
       return best;
     });
@@ -778,7 +918,7 @@
         const q = useYear ? `${base} year:${yearRange}` : base;
         if (onStatus) onStatus(`Recherche Disney${useYear ? ' (' + yearRange + ')' : ' (tous classiques)'}…`);
         // Exige un titre de film identifiable sur les 6 premiers essais en mode Disney film
-        const requireFilm = disneyFilmMode && i < 6;
+        const requireFilm = Boolean(disneyFilmMode);
         const cand = await queryAndPick(q, mode, cap, excludeNoise, origin, true, playedIds, onStatus, requireFilm);
         if (cand) {
           const disneyInfo = BT.Spotify.extractDisneyFilmInfo(cand);

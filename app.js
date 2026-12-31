@@ -403,9 +403,16 @@
       el.buzzAutoArtistChip.classList.toggle('hidden', isFilm);
 
       if (mp.pendingSubmission) {
+        const expectedInfo = isFilm ? (state.currentDisneyInfo || BT.Spotify.extractDisneyFilmInfo(state.currentTrack)) : null;
         el.buzzSubTitle.textContent = mp.pendingSubmission.title || '—';
         el.buzzSubArtist.textContent = mp.pendingSubmission.artist || '—';
-        el.buzzAutoTitleChip.textContent = `${isFilm ? 'Film' : 'Titre'} : ${BT.statusLabel(mp.pendingSubmission.titleStatus)}`;
+        if (isFilm && expectedInfo) {
+          el.buzzAutoTitleChip.textContent = expectedInfo.matched
+            ? `Film : ${BT.statusLabel(mp.pendingSubmission.titleStatus)} (attendu : ${expectedInfo.display})`
+            : 'Film non identifié auto — valide manuellement';
+        } else {
+          el.buzzAutoTitleChip.textContent = `${isFilm ? 'Film' : 'Titre'} : ${BT.statusLabel(mp.pendingSubmission.titleStatus)}`;
+        }
         el.buzzAutoTitleChip.className = chipClass(mp.pendingSubmission.titleStatus);
         el.buzzAutoArtistChip.textContent = `Artiste : ${BT.statusLabel(mp.pendingSubmission.artistStatus)}`;
         el.buzzAutoArtistChip.className = chipClass(mp.pendingSubmission.artistStatus);
@@ -991,7 +998,12 @@
       setStatus('Démarrage de la lecture…');
       await playTrackAtStart();
       startTimer(); broadcastStateSync();
-      setStatus(mp.roomOpen ? 'Écoute en cours — buzzers armés !' : "Écoute en cours — trouve le titre et l'artiste !", 'ok');
+      setStatus(
+        mp.roomOpen
+          ? (state.isDisneyFilmRound ? 'Écoute en cours — buzze pour donner le titre du film Disney !' : 'Écoute en cours — buzzers armés !')
+          : (state.isDisneyFilmRound ? 'Écoute en cours — écris ou dicte juste le titre du film Disney (FR ou EN) !' : "Écoute en cours — trouve le titre et l'artiste !"),
+        'ok'
+      );
       if (!mp.roomOpen) el.guessTitle.focus();
     } catch (err) { setStatus(err.message, 'error'); }
     finally { el.btnFindPlay.disabled = !state.deviceId; updateControlsUI(); }
