@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=6" />
+  <link rel="stylesheet" href="./style.css?v=7" />
 </head>
 <body>
   <!-- ============================================================
@@ -16,7 +16,7 @@
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v6</p>
+          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v7</p>
         </div>
       </div>
       <div class="header-pills">
@@ -125,6 +125,15 @@
     <!-- 3. Critères de tirage -->
     <section class="card">
       <h2 class="card-title">3. Critères de tirage aléatoire</h2>
+      <div class="playlist-row">
+        <div>
+          <label for="playlistSelect">Source : playlists enregistrées (optionnel)</label>
+          <select id="playlistSelect" disabled>
+            <option value="">Mode recherche automatique (critères ci-dessous)</option>
+          </select>
+        </div>
+        <button id="btnRefreshPlaylists" class="btn-secondary" type="button" disabled>Charger mes playlists</button>
+      </div>
       <div class="grid-filters">
         <div><label for="startYear">Année début</label><input id="startYear" type="number" min="1900" max="2026" value="1980" /></div>
         <div><label for="endYear">Année fin</label><input id="endYear" type="number" min="1900" max="2026" value="2026" /></div>
@@ -328,7 +337,10 @@
           <h3 id="revealTitle">—</h3>
           <p id="revealArtist">—</p>
           <p id="revealAlbum">—</p>
-          <a id="revealLink" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur Spotify ↗</a>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;">
+            <a id="revealLink" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:0;">Ouvrir sur Spotify ↗</a>
+            <button id="btnBlockArtist" class="btn-danger btn-small" type="button">🚫 Exclure cet artiste</button>
+          </div>
         </div>
         <div id="multiAttemptsWrap" class="grading-block hidden">
           <span class="note" style="font-weight:700;">Tentatives de la manche (affichées uniquement après révélation) :</span>
@@ -366,6 +378,13 @@
         <div class="stat-card"><div id="statStreak" class="stat-val">0</div><div class="stat-lbl">Série</div></div>
       </div>
       <ul id="historyList" class="history-list"><li class="note">Les morceaux révélés apparaîtront ici.</li></ul>
+      <div id="blockedArtistsBox" class="blocked-artists-box hidden">
+        <div class="players-head">
+          <span class="note" style="font-weight:700;">Artistes exclus (<span id="blockedArtistsCount">0</span>)</span>
+          <button id="btnClearBlockedArtists" class="btn-secondary btn-small" type="button">Tout réautoriser</button>
+        </div>
+        <div id="blockedArtistsChips" class="blocked-chips"></div>
+      </div>
     </section>
   </div>
 
@@ -507,8 +526,8 @@
   </div>
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
-  <script src="./utils.js?v=6"></script>
-  <script src="./spotify.js?v=6"></script>
-  <script src="./app.js?v=6"></script>
+  <script src="./utils.js?v=7"></script>
+  <script src="./spotify.js?v=7"></script>
+  <script src="./app.js?v=7"></script>
 </body>
 </html>

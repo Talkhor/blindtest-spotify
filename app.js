@@ -22,7 +22,8 @@
     roundFinished: false, revealed: false, lastStatePosition: 0,
     lastStateTimestamp: 0, lastTickSec: -1, lastSyncPush: 0,
     isDisneyFilmRound: false, disneyRoundPoints: 1, currentDisneyInfo: null,
-    timerId: null, playedIds: new Set(), history: [], resetArmed: false, resetTimer: null
+    timerId: null, playedIds: new Set(), blockedArtists: (() => { try { return new Set(JSON.parse(safeGet(STORAGE.blockedArtists) || '[]').map(x => String(x || '').toLowerCase()).filter(Boolean)); } catch (_) { return new Set(); } })(),
+    playlists: [], history: [], resetArmed: false, resetTimer: null
   };
 
   const mp = {
@@ -69,6 +70,7 @@
     optBuzzAfterEnd: $('optBuzzAfterEnd'), optSfx: $('optSfx'), optTickSfx: $('optTickSfx'),
     playersCount: $('playersCount'), playersList: $('playersList'),
 
+    playlistSelect: $('playlistSelect'), btnRefreshPlaylists: $('btnRefreshPlaylists'),
     startYear: $('startYear'), endYear: $('endYear'), originSelect: $('originSelect'),
     genreSelect: $('genreSelect'), poolStrategy: $('poolStrategy'), excludeNoise: $('excludeNoise'),
     disneyModeOptWrap: $('disneyModeOptWrap'), optDisneyFilmOnly: $('optDisneyFilmOnly'), disneyPointsSelect: $('disneyPointsSelect'),
@@ -98,13 +100,14 @@
 
     revealPanel: $('revealPanel'), revealVerdict: $('revealVerdict'), soloChips: $('soloChips'),
     verdictTitleChip: $('verdictTitleChip'), verdictArtistChip: $('verdictArtistChip'),
-    revealFilmLine: $('revealFilmLine'), revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'),
+    revealFilmLine: $('revealFilmLine'), revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'), btnBlockArtist: $('btnBlockArtist'),
     multiAttemptsWrap: $('multiAttemptsWrap'), multiAttemptsTable: $('multiAttemptsTable'),
     multiBuzzerGrading: $('multiBuzzerGrading'), multiTitleLbl: $('multiTitleLbl'), multiTitleChips: $('multiTitleChips'), multiArtistRow: $('multiArtistRow'), multiArtistChips: $('multiArtistChips'),
     soloScoreToggles: $('soloScoreToggles'), btnToggleTitlePt: $('btnToggleTitlePt'), btnToggleArtistPt: $('btnToggleArtistPt'),
     btnRevealNext: $('btnRevealNext'), hostLeaderboardWrap: $('hostLeaderboardWrap'), hostLeaderboard: $('hostLeaderboard'),
     soloStatsGrid: $('soloStatsGrid'), statScore: $('statScore'), statRounds: $('statRounds'),
     statRate: $('statRate'), statStreak: $('statStreak'), btnResetSession: $('btnResetSession'), historyList: $('historyList'),
+    blockedArtistsBox: $('blockedArtistsBox'), blockedArtistsCount: $('blockedArtistsCount'), blockedArtistsChips: $('blockedArtistsChips'), btnClearBlockedArtists: $('btnClearBlockedArtists'),
 
     // Mobile Player DOM
     pConnBadge: $('pConnBadge'), pConnBadgeText: $('pConnBadgeText'),
@@ -212,6 +215,7 @@
   async function onAuthenticated() {
     state.isAuthenticated = true;
     el.authForm.classList.add('hidden'); el.authConnected.classList.remove('hidden'); el.btnLogout.classList.remove('hidden');
+    el.btnRefreshPlaylists.disabled = false;
     setBadge('Initialisation…', 'warn');
     try {
       const res = await BT.Spotify.apiFetch('https://api.spotify.com/v1/me');
@@ -238,7 +242,8 @@
     player.addListener('ready', ({ device_id }) => {
       state.deviceId = device_id; setBadge('Lecteur prêt', 'ok');
       setStatus('Lecteur prêt ! Ouvre une salle multijoueur ou lance une manche.', 'ok');
-      el.btnFindPlay.disabled = false; updateControlsUI();
+      el.btnFindPlay.disabled = false; el.btnRefreshPlaylists.disabled = false;
+      loadUserPlaylists().catch(() => {}); updateControlsUI();
     });
     player.addListener('not_ready', () => { state.deviceId = null; setBadge('Hors ligne', 'warn'); el.btnFindPlay.disabled = true; });
     player.addListener('initialization_error', ({ message }) => { setBadge('Erreur SDK', 'err'); setStatus(`Erreur SDK : ${message}`, 'error'); });
@@ -956,17 +961,39 @@
 
     try {
       const wantsDisneyFilm = isDisneyFilmSelected();
-      const result = await BT.Spotify.findRandomTrack({
-        startYear: sy, endYear: ey,
-        genre: el.genreSelect.value,
-        origin: el.originSelect.value,
-        mode,
-        strategy: el.poolStrategy.value,
-        excludeNoise: el.excludeNoise.checked,
-        playedIds: state.playedIds,
-        disneyFilmMode: wantsDisneyFilm,
-        onStatus: msg => setStatus(msg)
-      });
+      const selectedPlaylistId = el.playlistSelect.value;
+      let result;
+      if (selectedPlaylistId) {
+        const plObj = state.playlists.find(p => p.id === selectedPlaylistId);
+        const plTrack = await BT.Spotify.fetchPlaylistCandidates(selectedPlaylistId, {
+          mode,
+          excludeNoise: el.excludeNoise.checked,
+          startYear: sy,
+          isDisney: el.genreSelect.value === 'disney',
+          playedIds: state.playedIds,
+          blockedArtists: state.blockedArtists,
+          onStatus: msg => setStatus(msg)
+        });
+        result = {
+          track: plTrack,
+          widened: false,
+          label: plObj ? `Playlist : ${plObj.name}` : 'Playlist',
+          disneyInfo: plTrack && wantsDisneyFilm ? BT.Spotify.extractDisneyFilmInfo(plTrack) : null
+        };
+      } else {
+        result = await BT.Spotify.findRandomTrack({
+          startYear: sy, endYear: ey,
+          genre: el.genreSelect.value,
+          origin: el.originSelect.value,
+          mode,
+          strategy: el.poolStrategy.value,
+          excludeNoise: el.excludeNoise.checked,
+          playedIds: state.playedIds,
+          blockedArtists: state.blockedArtists,
+          disneyFilmMode: wantsDisneyFilm,
+          onStatus: msg => setStatus(msg)
+        });
+      }
       if (!result.track) {
         setStatus("Aucun morceau trouvé avec ces filtres. Élargis la plage d'années ou passe l'origine sur « Toutes ».", 'error');
         return;
@@ -1085,6 +1112,7 @@
     el.revealTitle.textContent = entry.title; el.revealArtist.textContent = entry.artist;
     el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms)}`;
     if (entry.spotifyUrl) { el.revealLink.href = entry.spotifyUrl; el.revealLink.classList.remove('hidden'); } else el.revealLink.classList.add('hidden');
+    el.btnBlockArtist.textContent = '🚫 Exclure cet artiste'; el.btnBlockArtist.disabled = false;
 
     recomputeAllPlayerScores(); renderRevealPanel(entry); el.revealPanel.classList.remove('hidden');
     renderHostPlayers(); refreshStatsAndHistory(); updateControlsUI(); updateDisneyFilterUI(); broadcastStateSync();
@@ -1227,6 +1255,74 @@
       if (item.spotifyUrl) { const a = document.createElement('a'); a.href = item.spotifyUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Spotify ↗'; right.appendChild(a); }
       li.append(left, right); el.historyList.appendChild(li);
     });
+  }
+
+
+  function saveBlockedArtists() {
+    safeSet(STORAGE.blockedArtists, JSON.stringify(Array.from(state.blockedArtists)));
+  }
+
+  function renderBlockedArtists() {
+    const list = Array.from(state.blockedArtists).sort();
+    el.blockedArtistsBox.classList.toggle('hidden', !list.length);
+    el.blockedArtistsCount.textContent = String(list.length);
+    el.blockedArtistsChips.textContent = '';
+    list.forEach(name => {
+      const chip = document.createElement('span');
+      chip.className = 'blocked-chip';
+      const txt = document.createElement('span');
+      txt.textContent = name;
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.textContent = '×';
+      rm.title = `Réautoriser ${name}`;
+      rm.addEventListener('click', () => {
+        state.blockedArtists.delete(name);
+        saveBlockedArtists();
+        renderBlockedArtists();
+      });
+      chip.append(txt, rm);
+      el.blockedArtistsChips.appendChild(chip);
+    });
+  }
+
+  async function loadUserPlaylists() {
+    if (!state.isAuthenticated) return;
+    el.btnRefreshPlaylists.disabled = true;
+    try {
+      const pls = await BT.Spotify.listUserPlaylists(4);
+      state.playlists = pls;
+      const prevVal = el.playlistSelect.value;
+      el.playlistSelect.textContent = '';
+      const defOpt = document.createElement('option');
+      defOpt.value = '';
+      defOpt.textContent = 'Mode recherche automatique (critères ci-dessous)';
+      el.playlistSelect.appendChild(defOpt);
+      pls.forEach(pl => {
+        const opt = document.createElement('option');
+        opt.value = pl.id;
+        opt.textContent = `${pl.name} (${pl.total} titres)`;
+        el.playlistSelect.appendChild(opt);
+      });
+      el.playlistSelect.disabled = false;
+      if (prevVal && pls.some(p => p.id === prevVal)) el.playlistSelect.value = prevVal;
+    } catch (err) {
+      setStatus(err.message, 'error');
+    } finally {
+      el.btnRefreshPlaylists.disabled = !state.isAuthenticated;
+    }
+  }
+
+  function blockCurrentTrackArtists() {
+    const track = state.currentTrack;
+    const artists = (track?.artists || []).map(a => String(a?.name || '').trim().toLowerCase()).filter(Boolean);
+    if (!artists.length) return;
+    artists.forEach(a => state.blockedArtists.add(a));
+    saveBlockedArtists();
+    renderBlockedArtists();
+    el.btnBlockArtist.textContent = 'Artiste exclu ✓';
+    el.btnBlockArtist.disabled = true;
+    setStatus(`Exclu : ${artists.join(', ')} (ne ressortira plus).`, 'ok');
   }
 
   function handleResetSession() {
@@ -1626,7 +1722,11 @@
     el.btnRevealOnlyHost.addEventListener('click', () => revealCurrentTrack(false));
     el.btnToggleTitlePt.addEventListener('click', () => toggleSoloPoint('title'));
     el.btnToggleArtistPt.addEventListener('click', () => toggleSoloPoint('artist'));
+    el.btnRefreshPlaylists.addEventListener('click', () => { loadUserPlaylists(); });
+    el.btnBlockArtist.addEventListener('click', blockCurrentTrackArtists);
+    el.btnClearBlockedArtists.addEventListener('click', () => { state.blockedArtists.clear(); saveBlockedArtists(); renderBlockedArtists(); });
     el.btnResetSession.addEventListener('click', handleResetSession);
+    renderBlockedArtists();
     el.volumeSlider.addEventListener('input', () => { if (state.player) state.player.setVolume(Number(el.volumeSlider.value)).catch(() => {}); });
 
     // Adapte un indice utile quand on choisit Disney

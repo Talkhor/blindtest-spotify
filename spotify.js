@@ -550,6 +550,70 @@
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(`Erreur recherche Spotify : ${data?.error?.message || 'HTTP ' + res.status}`);
       return data.tracks || { items: [], total: 0 };
+    },
+
+    async listUserPlaylists(maxPages = 4) {
+      const all = [];
+      let nextUrl = 'https://api.spotify.com/v1/me/playlists?limit=50';
+      let pages = 0;
+      while (nextUrl && pages < maxPages) {
+        const res = await this.apiFetch(nextUrl);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(`Impossible de charger tes playlists : ${data?.error?.message || 'HTTP ' + res.status}`);
+        }
+        const items = Array.isArray(data.items) ? data.items : [];
+        items.forEach(pl => {
+          if (pl && pl.id) {
+            all.push({
+              id: pl.id,
+              name: pl.name || 'Playlist sans nom',
+              total: Number(pl.tracks?.total ?? pl.items?.total ?? 0),
+              owner: pl.owner?.display_name || ''
+            });
+          }
+        });
+        nextUrl = data.next || null;
+        pages += 1;
+      }
+      return all;
+    },
+
+    async fetchPlaylistCandidates(playlistId, { mode, excludeNoise, startYear, isDisney, playedIds, blockedArtists, onStatus }) {
+      const cleanId = String(playlistId || '').trim();
+      if (!cleanId) throw new Error('Playlist invalide.');
+      const blocked = blockedArtists || new Set();
+      const minDur = mode === 'full' ? 10000 : 31000;
+
+      let res = await this.apiFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(cleanId)}/items?limit=100`);
+      if (res.status === 404 || res.status === 400) {
+        res = await this.apiFetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(cleanId)}/tracks?limit=100`);
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(`Lecture de la playlist impossible : ${data?.error?.message || 'HTTP ' + res.status}`);
+      }
+
+      const rawItems = Array.isArray(data.items) ? data.items : [];
+      const tracks = [];
+      for (const entry of rawItems) {
+        const t = entry?.track || entry?.item || entry;
+        if (!t || !t.uri || !t.id || t.is_playable === false) continue;
+        if (t.duration_ms && t.duration_ms < minDur) continue;
+        const artists = Array.isArray(t.artists) ? t.artists : [];
+        if (artists.some(a => blocked.has(String(a?.name || '').trim().toLowerCase()))) continue;
+        if (excludeNoise) {
+          if (NOISE_REGEX.test(t.name || '') || NOISE_REGEX.test(t.album?.name || '')) continue;
+          if (!isDisney && albumMentionsOldEra(t.album?.name || '', startYear)) continue;
+        }
+        tracks.push(t);
+      }
+      if (!tracks.length) return null;
+
+      const fresh = tracks.filter(t => !playedIds.has(t.id));
+      const pool = fresh.length ? fresh : tracks;
+      if (onStatus) onStatus(`Tirage dans la playlist (${pool.length} morceau(x) éligible(s))…`);
+      return pool[Math.floor(Math.random() * pool.length)];
     }
   };
 
@@ -856,9 +920,10 @@
     return years.some(y => Number(y) < startYear - 5);
   }
 
-  async function pickVerifiedCandidate(items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900) {
+  async function pickVerifiedCandidate(items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900, blockedArtists = null) {
     const minDur = mode === 'full' ? 10000 : 31000;
-    let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDur);
+    const blocked = blockedArtists || new Set();
+    let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDur && !(t.artists || []).some(a => blocked.has(String(a?.name || '').trim().toLowerCase())));
     if (excludeNoise) {
       pool = pool.filter(t => !NOISE_REGEX.test(t.name || '') && !NOISE_REGEX.test(t.album?.name || ''));
       if (!isDisney) {
@@ -882,7 +947,7 @@
     return null;
   }
 
-  async function queryAndPick(query, mode, cap, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900) {
+  async function queryAndPick(query, mode, cap, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900, blockedArtists = null) {
     const first = await BT.Spotify.searchTracks(query, 0);
     if (!first.items?.length || first.total === 0) return null;
     const maxO = Math.max(0, Math.min(first.total, cap) - CONST.MAX_LIMIT);
@@ -890,14 +955,14 @@
     if (off > 0) {
       const p = await BT.Spotify.searchTracks(query, off);
       const hit = p.items?.length
-        ? await pickVerifiedCandidate(p.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear)
+        ? await pickVerifiedCandidate(p.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear, blockedArtists)
         : null;
       if (hit) return hit;
     }
-    return pickVerifiedCandidate(first.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear);
+    return pickVerifiedCandidate(first.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear, blockedArtists);
   }
 
-  BT.Spotify.findRandomTrack = async ({ startYear, endYear, genre, origin, mode, strategy, excludeNoise, playedIds, onStatus, disneyFilmMode = false }) => {
+  BT.Spotify.findRandomTrack = async ({ startYear, endYear, genre, origin, mode, strategy, excludeNoise, playedIds, blockedArtists = null, onStatus, disneyFilmMode = false }) => {
     const cap = strategy === 'wide' ? CONST.MAX_OFFSET_CAP : CONST.POPULAR_OFFSET_CAP;
     const isDisney = genre === 'disney';
     const yearRange = `${startYear}-${endYear}`;
@@ -928,7 +993,7 @@
         if (onStatus) onStatus(`Recherche Disney${useYear ? ' (' + yearRange + ')' : ' (tous classiques)'}…`);
         // Exige un titre de film identifiable sur les 6 premiers essais en mode Disney film
         const requireFilm = Boolean(disneyFilmMode);
-        const cand = await queryAndPick(q, mode, cap, excludeNoise, origin, true, playedIds, onStatus, requireFilm, startYear);
+        const cand = await queryAndPick(q, mode, cap, excludeNoise, origin, true, playedIds, onStatus, requireFilm, startYear, blockedArtists);
         if (cand) {
           const disneyInfo = BT.Spotify.extractDisneyFilmInfo(cand);
           return {

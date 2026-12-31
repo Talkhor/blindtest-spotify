@@ -41,11 +41,12 @@
       playerId: 'bt_mp_player_id',
       playerName: 'bt_mp_player_name',
       playerColor: 'bt_mp_player_color',
-      hideOnHost: 'bt_mp_hide_on_host'
+      hideOnHost: 'bt_mp_hide_on_host',
+      blockedArtists: 'bt_sp_blocked_artists_v1'
     }
   };
 
-  BT.NOISE_REGEX = /\b(karaok[eé]|tribute|in the style of|made famous by|soundalike|lullaby|berceuse|music box|bo[iî]te [aà] musique|parody|commentary|interview|backing track|ringtone|cover version|piano cover|guitar cover|acoustic cover|piano version|guitar version|live|remix|instrumental|demo|slowed|sped up|nightcore|8d audio|medley|originally performed by|lo-?fi|antholog(?:ie|y)|op[eé]rette|operetta|compilation|best of|greatest hits|coffret|int[eé]grale|archives?|r[ée][ée]dition|reissue|heritage|patrimoine|classiques? de|chansons? d['’]autrefois|vol\.?\s*\d+|volume\s*\d+)\b/i;
+  BT.NOISE_REGEX = /\b(karaok[eé]|tribute|in the style of|made famous by|soundalike|lullaby|berceuse|music box|bo[iî]te [aà] musique|parody|commentary|interview|backing track|ringtone|cover version|piano cover|guitar cover|acoustic cover|piano version|guitar version|live|remix|instrumental|demo|slowed|sped up|nightcore|8d audio|medley|originally performed by|lo-?fi|antholog(?:ie|y)|op[eé]rette|operetta|compilation|best of|greatest hits|coffret|int[eé]grale|archives?|r[ée][ée]dition|reissue|heritage|patrimoine|classiques? de|chansons? d['’]autrefois|vol\.?\s*\d+|volume\s*\d+|songbook|chansonnier)\b/i;
 
   BT.EDITION_WORDS_REGEX = /\b(remaster(ed)?|live|edit|mix|version|mono|stereo|deluxe|anniversary|demo|bonus|single|album|instrumental|explicit|clean|radio|extended|feat\.?|ft\.?|from|soundtrack|original|reissue|edition|acoustic|re-?recorded|vf|bande\s+originale|b\.?o\.?|extrait|(19|20)\d{2})\b/i;
 
