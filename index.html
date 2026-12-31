@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=2" />
-</head>
+  <link rel="stylesheet" href="./style.css?v=3" />
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=P1jguGK4oYhXHNHlMhUC4uOrgIXHKpB34uCqcGxUHAqrisiTfz9FyNqgw0dNU4m0GQ5myhL1bEkBBFrDIoBNF5ZwJNDGDdPiuhlIT8mJdK9Ca24KPLTdeve27KgpEDrZklSecqp1Pqb9quCPruGB5-HPnqarp92icbcUJ6Wg5aplEZ_F2iebbGDTE9ui9u8KNKD90DEcGdvvIzCJNkY4fD8ksilUuRHHGPHkN2FBSVoCFhn-neQKrw1hVr7XcB01opTYbBvi736TN32DvdTEKArDcYfkXMpixIbIrROJR5lYajT3OebKZjd6TQ6uA6fN" charset="UTF-8"></script></head>
 <body>
   <!-- ============================================================
        VUE HÔTE (PC + SPOTIFY)
@@ -179,7 +179,7 @@
       </div>
 
       <p id="filterNote" class="note" style="margin-top:8px;">
-        Astuce : Spotify ne propose pas de filtre natif par langue ; les filtres <em>Français / Anglo-saxon</em> et <em>Disney</em> combinent genres, mots-clés et filtrage d'écriture/vocabulaire (une exception peut parfois passer).
+        Vérification renforcée : pour <em>Français</em>, <em>Anglo-saxon</em> et <em>FR ou EN</em>, l'origine de chaque artiste (y compris en featuring) est vérifiée via Wikidata (pays + langue) en plus du filtre d'accents/vocabulaire. Les titres étrangers ou non vérifiés sont écartés (résultats mis en cache).
       </p>
 
       <div class="modes" role="radiogroup" aria-label="Mode d'écoute">
@@ -491,8 +491,8 @@
   </div>
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
-  <script src="./utils.js?v=2"></script>
-  <script src="./spotify.js?v=2"></script>
-  <script src="./app.js?v=2"></script>
+  <script src="./utils.js?v=3"></script>
+  <script src="./spotify.js?v=3"></script>
+  <script src="./app.js?v=3"></script>
 </body>
 </html>
