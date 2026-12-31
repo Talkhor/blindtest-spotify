@@ -46,7 +46,7 @@
 
   const FRENCH_GENRE_MAP = {
     '': ['chanson', 'french pop', 'french hip hop', 'variete francaise', 'french rock', 'french indie pop', 'french reggae'],
-    pop: ['french pop', 'chanson', 'variete francaise'],
+    pop: ['french pop', 'variete francaise'],
     rock: ['french rock', 'french indie pop', 'rock en francais'],
     'french pop': ['french pop', 'chanson'],
     chanson: ['chanson', 'variete francaise'],
@@ -850,11 +850,20 @@
     return arr[Math.floor(Math.random() * arr.length)];
   }
 
-  async function pickVerifiedCandidate(items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false) {
+  function albumMentionsOldEra(albumName, startYear) {
+    const years = String(albumName || '').match(/\b(1[6-9]\d{2}|20\d{2})\b/g);
+    if (!years) return false;
+    return years.some(y => Number(y) < startYear - 5);
+  }
+
+  async function pickVerifiedCandidate(items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900) {
     const minDur = mode === 'full' ? 10000 : 31000;
     let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDur);
     if (excludeNoise) {
       pool = pool.filter(t => !NOISE_REGEX.test(t.name || '') && !NOISE_REGEX.test(t.album?.name || ''));
+      if (!isDisney) {
+        pool = pool.filter(t => !albumMentionsOldEra(t.album?.name || '', startYear));
+      }
     }
     const fresh = shuffle(pool.filter(t => !playedIds.has(t.id)));
     const ordered = fresh.length ? fresh : shuffle(pool);
@@ -873,7 +882,7 @@
     return null;
   }
 
-  async function queryAndPick(query, mode, cap, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false) {
+  async function queryAndPick(query, mode, cap, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch = false, startYear = 1900) {
     const first = await BT.Spotify.searchTracks(query, 0);
     if (!first.items?.length || first.total === 0) return null;
     const maxO = Math.max(0, Math.min(first.total, cap) - CONST.MAX_LIMIT);
@@ -881,11 +890,11 @@
     if (off > 0) {
       const p = await BT.Spotify.searchTracks(query, off);
       const hit = p.items?.length
-        ? await pickVerifiedCandidate(p.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch)
+        ? await pickVerifiedCandidate(p.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear)
         : null;
       if (hit) return hit;
     }
-    return pickVerifiedCandidate(first.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch);
+    return pickVerifiedCandidate(first.items, mode, excludeNoise, wantedOrigin, isDisney, playedIds, onStatus, requireFilmMatch, startYear);
   }
 
   BT.Spotify.findRandomTrack = async ({ startYear, endYear, genre, origin, mode, strategy, excludeNoise, playedIds, onStatus, disneyFilmMode = false }) => {
@@ -919,7 +928,7 @@
         if (onStatus) onStatus(`Recherche Disney${useYear ? ' (' + yearRange + ')' : ' (tous classiques)'}…`);
         // Exige un titre de film identifiable sur les 6 premiers essais en mode Disney film
         const requireFilm = Boolean(disneyFilmMode);
-        const cand = await queryAndPick(q, mode, cap, excludeNoise, origin, true, playedIds, onStatus, requireFilm);
+        const cand = await queryAndPick(q, mode, cap, excludeNoise, origin, true, playedIds, onStatus, requireFilm, startYear);
         if (cand) {
           const disneyInfo = BT.Spotify.extractDisneyFilmInfo(cand);
           return {
@@ -956,16 +965,16 @@
         const letter = CONST.ALPHABET[Math.floor(Math.random() * CONST.ALPHABET.length)];
         const wq = [`${letter}*`, genrePart, `year:${year}`].filter(Boolean).join(' ');
         if (onStatus) onStatus(`Recherche élargie (${year}${gTag ? ', ' + gTag : ''}, « ${letter}* »)…`);
-        const wc = await queryAndPick(wq, mode, cap, excludeNoise, origin, false, playedIds, onStatus);
+        const wc = await queryAndPick(wq, mode, cap, excludeNoise, origin, false, playedIds, onStatus, false, startYear);
         if (wc) return { track: wc, widened: false, label: `${yearRange}${labelSuffix}` };
       }
 
       const bq = [genrePart, `year:${year}`].filter(Boolean).join(' ');
       if (onStatus) onStatus(`Recherche (${year}${gTag ? ', ' + gTag : ''})…`);
-      let cand = await queryAndPick(bq, mode, cap, excludeNoise, origin, false, playedIds, onStatus);
+      let cand = await queryAndPick(bq, mode, cap, excludeNoise, origin, false, playedIds, onStatus, false, startYear);
 
       if (!cand && queryOrigin === 'fr' && gTag !== 'chanson') {
-        cand = await queryAndPick(['genre:chanson', `year:${year}`].join(' '), mode, cap, excludeNoise, origin, false, playedIds, onStatus);
+        cand = await queryAndPick(['genre:chanson', `year:${year}`].join(' '), mode, cap, excludeNoise, origin, false, playedIds, onStatus, false, startYear);
       }
       if (cand) return { track: cand, widened: false, label: `${yearRange}${labelSuffix}` };
     }
