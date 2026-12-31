@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlindTest Spotify — Édition Complète (PKCE &amp; SDK)</title>
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --surface: #151922;
+      --surface-2: #1d222e;
+      --surface-3: #252c3b;
+      --border: #2b3344;
+      --text: #f0f3f7;
+      --muted: #9aa4b5;
+      --accent: #1db954;
+      --accent-hover: #1ed760;
+      --accent-soft: rgba(29, 185, 84, 0.14);
+      --blue: #3b82f6;
+      --blue-hover: #60a5fa;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #14221d 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), #0d7a36);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1.2rem;
+      color: #06130b;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(29, 185, 84, 0.25);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .header-pills {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .pill strong { color: var(--text); }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .pill.ok { color: #d1fae5; border-color: rgba(29, 185, 84, 0.45); }
+    .pill.ok .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .pill.warn { color: #fef3c7; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.warn .dot { background: var(--warn); }
+    .pill.err { color: #fee2e2; border-color: rgba(239, 68, 68, 0.45); }
+    .pill.err .dot { background: var(--danger); }
+
+    /* Cards & Banners */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .banner {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      color: #fde68a;
+    }
+
+    .banner.error {
+      background: rgba(239, 68, 68, 0.12);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Form Controls */
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.16);
+    }
+
+    input:disabled, select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .grid-auth {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .redirect-row {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .redirect-row code {
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      word-break: break-all;
+      background: var(--surface-3);
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .connected-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .connected-bar span { color: var(--muted); }
+    .connected-bar strong { color: var(--text); }
+
+    .grid-filters {
+      display: grid;
+      grid-template-columns: 110px 110px 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mode-option { position: relative; }
+    .mode-option input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .mode-option span {
+      display: block;
+      text-align: center;
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-option input:checked + span {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .check-row input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    button {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.15s, border-color 0.15s, opacity 0.15s;
+      font-family: inherit;
+    }
+
+    button:active:not(:disabled) { transform: scale(0.98); }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #06130b;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--surface-3);
+      border-color: #4b5563;
+    }
+
+    .btn-reveal {
+      background: var(--blue);
+      color: #fff;
+    }
+    .btn-reveal:hover:not(:disabled) { background: var(--blue-hover); }
+
+    .btn-danger {
+      background: transparent;
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      padding: 7px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .btn-small {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+    }
+
+    .btn-launch {
+      width: 100%;
+      margin-top: 16px;
+      padding: 13px 18px;
+      font-size: 1rem;
+    }
+
+    /* Player Area */
+    .player-layout {
+      display: grid;
+      grid-template-columns: 118px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .cover-box {
+      width: 118px;
+      height: 118px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #252d3e, #12161f);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #4b5563;
+      flex-shrink: 0;
+    }
+
+    .cover-box.mystery-active {
+      border-color: rgba(29, 185, 84, 0.45);
+      box-shadow: 0 0 24px rgba(29, 185, 84, 0.18);
+      color: var(--accent);
+    }
+
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .eq {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 18px;
+      padding: 3px 5px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.72);
+    }
+
+    .eq span {
+      width: 3px;
+      height: 5px;
+      border-radius: 2px;
+      background: var(--accent);
+      animation: bounce 0.72s infinite ease-in-out alternate;
+    }
+    .eq span:nth-child(2) { animation-delay: 0.2s; }
+    .eq span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      from { height: 4px; }
+      to { height: 14px; }
+    }
+
+    .timer-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .timer-display {
+      font-size: 2.4rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .mode-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-pill {
+      font-size: 0.76rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      height: 9px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      margin: 12px 0 8px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #4ade80);
+      transition: width 0.1s linear;
+    }
+
+    .status-line {
+      font-size: 0.87rem;
+      color: var(--muted);
+      min-height: 1.3em;
+    }
+    .status-line.error { color: #fca5a5; }
+    .status-line.ok { color: #86efac; }
+
+    /* Guess Box */
+    .guess-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .guess-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .guess-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .shortcut-hint {
+      margin-left: auto;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .volume-wrap {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100px;
+      accent-color: var(--accent);
+    }
+
+    /* Reveal Panel */
+    .reveal-panel {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(29, 185, 84, 0.08), rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      display: grid;
+      gap: 14px;
+    }
+
+    .reveal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .verdict-banner {
+      font-size: 0.95rem;
+      font-weight: 800;
+    }
+
+    .verdict-banner.win { color: #86efac; }
+    .verdict-banner.partial { color: #fde68a; }
+    .verdict-banner.miss { color: #fca5a5; }
+    .verdict-banner.neutral { color: #bfdbfe; }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-3);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .chip.exact { background: rgba(29, 185, 84, 0.18); border-color: rgba(29, 185, 84, 0.5); color: #86efac; }
+    .chip.close { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
+    .chip.miss { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+
+    .reveal-meta h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: -0.01em;
+    }
+
+    .reveal-meta p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .reveal-meta a {
+      display: inline-block;
+      margin-top: 8px;
+      color: var(--accent);
+      font-size: 0.84rem;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .reveal-meta a:hover { text-decoration: underline; }
+
+    .reveal-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .score-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .toggle-btn {
+      padding: 6px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .toggle-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #86efac;
+    }
+
+    /* Stats & History */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .stat-lbl {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+    }
+
+    .history-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .history-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 7px;
+      object-fit: cover;
+      background: var(--surface-3);
+      flex-shrink: 0;
+    }
+
+    .history-info {
+      min-width: 0;
+    }
+
+    .history-title {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      color: var(--muted);
+      font-size: 0.78rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .history-right a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.82rem;
+    }
+
+    .pts-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .pts-2 { background: rgba(29, 185, 84, 0.2); color: #86efac; }
+    .pts-1 { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
+    .pts-0 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    @media (max-width: 720px) {
+      .grid-filters {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .shortcut-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .grid-auth,
+      .grid-filters,
+      .modes,
+      .guess-grid {
+        grid-template-columns: 1fr;
+      }
+      .player-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        text-align: center;
+      }
+      .timer-top {
+        justify-content: center;
+      }
+      .volume-wrap {
+        margin-left: 0;
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">♪</div>
+        <div>
+          <h1>BlindTest Spotify</h1>
+          <p class="subtitle">Interface complète + connexion Spotify Premium (PKCE &amp; Web Playback SDK)</p>
+        </div>
+      </div>
+
+      <div class="header-pills">
+        <div class="pill">Score : <strong id="topScoreValue">0 / 0</strong></div>
+        <div class="pill">Série : <strong id="topStreakValue">0</strong></div>
+        <div id="statusBadge" class="pill">
+          <span class="dot"></span>
+          <span id="statusBadgeText">Non connecté</span>
+        </div>
+      </div>
+    </header>
+
+    <div id="envWarning" class="banner hidden"></div>
+    <div id="accountWarning" class="banner error hidden"></div>
+
+    <!-- 1. Connexion Spotify -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>1. Connexion Spotify Premium</span>
+        <button id="btnLogout" class="btn-danger hidden" type="button">Déconnexion</button>
+      </h2>
+
+      <div id="authForm">
+        <div class="grid-auth">
+          <div>
+            <label for="clientIdInput">Client ID de ton app Spotify Developer</label>
+            <input id="clientIdInput" type="text" placeholder="Ex : 3f8a1c9d... (sans Client Secret)" autocomplete="off" />
+          </div>
+          <button id="btnLogin" class="btn-primary" type="button">Se connecter à Spotify</button>
+        </div>
+
+        <div class="redirect-row">
+          <span>Redirect URI exacte à déclarer dans Spotify : <code id="redirectUriText"></code></span>
+          <button id="btnCopyUri" class="btn-secondary btn-small" type="button">Copier</button>
+        </div>
+      </div>
+
+      <div id="authConnected" class="hidden">
+        <div class="connected-bar">
+          <div>
+            <span>Connecté : </span>
+            <strong id="userName">—</strong>
+            <span id="userPlan"></span>
+          </div>
+          <span style="font-size: 0.8rem;">OAuth 2.0 PKCE actif</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Critères de tirage -->
+    <section class="card">
+      <h2 class="card-title">2. Critères de tirage aléatoire</h2>
+
+      <div class="grid-filters">
+        <div>
+          <label for="startYear">Année début</label>
+          <input id="startYear" type="number" min="1900" max="2026" value="1980" />
+        </div>
+        <div>
+          <label for="endYear">Année fin</label>
+          <input id="endYear" type="number" min="1900" max="2026" value="2009" />
+        </div>
+        <div>
+          <label for="genreSelect">Style musical</label>
+          <select id="genreSelect">
+            <option value="">Tous les styles</option>
+            <option value="pop">Pop</option>
+            <option value="rock" selected>Rock</option>
+            <option value="french pop">Pop française</option>
+            <option value="chanson">Chanson française</option>
+            <option value="hip-hop">Hip-Hop / Rap</option>
+            <option value="electronic">Électro / Electronic</option>
+            <option value="dance">Dance</option>
+            <option value="house">House</option>
+            <option value="techno">Techno</option>
+            <option value="disco">Disco</option>
+            <option value="funk">Funk</option>
+            <option value="soul">Soul</option>
+            <option value="r-n-b">R&amp;B</option>
+            <option value="metal">Metal</option>
+            <option value="punk">Punk</option>
+            <option value="indie">Indie</option>
+            <option value="alternative">Alternative</option>
+            <option value="jazz">Jazz</option>
+            <option value="blues">Blues</option>
+            <option value="reggae">Reggae</option>
+            <option value="country">Country</option>
+            <option value="folk">Folk</option>
+            <option value="latin">Latino</option>
+            <option value="classical">Classique</option>
+            <option value="soundtrack">Musique de film</option>
+          </select>
+        </div>
+        <div>
+          <label for="poolStrategy">Étendue du tirage</label>
+          <select id="poolStrategy">
+            <option value="popular" selected>Populaire (top 200 / an)</option>
+            <option value="wide">Catalogue élargi (offset 1 000 + lettre)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="modes" role="radiogroup" aria-label="Mode d'écoute">
+        <label class="mode-option">
+          <input type="radio" name="playMode" value="start30" checked />
+          <span>30 s depuis le début</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="playMode" value="end30" />
+          <span>30 s avant la fin</span>
+        </label>
+        <label class="mode-option">
+          <input type="radio" name="playMode" value="full" />
+          <span>Morceau complet</span>
+        </label>
+      </div>
+
+      <label class="check-row">
+        <input id="excludeNoise" type="checkbox" checked />
+        <span>
+          Exclure karaoké, tributes, reprises, live, remix, versions instrumentales et démos
+          <span style="color: var(--muted); opacity: 0.85;">(les classiques tagués « Remaster » restent autorisés et ce mot est ignoré à la vérification)</span>
+        </span>
+      </label>
+
+      <button id="btnFindPlay" class="btn-primary btn-launch" type="button" disabled>
+        Trouver &amp; lancer un morceau aléatoire
+      </button>
+    </section>
+
+    <!-- 3. Manche en cours, écoute & réponse -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>3. Écoute, décompte &amp; réponse</span>
+        <span id="roundLabel" class="mini-pill">Aucune manche lancée</span>
+      </h2>
+
+      <div class="player-layout">
+        <div class="cover-box" id="coverBox">
+          <span id="coverPlaceholder">?</span>
+          <img id="coverImg" class="hidden" alt="Pochette de l'album" />
+          <div id="eqAnim" class="eq hidden" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div style="width: 100%;">
+          <div class="timer-top">
+            <div id="timerDisplay" class="timer-display">00:30</div>
+            <div class="mode-badges">
+              <span id="modePill" class="mini-pill">En attente</span>
+              <span id="criteriaHintPill" class="mini-pill hidden">—</span>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+
+          <div id="statusLine" class="status-line">
+            Connecte ton compte Spotify Premium pour activer le lecteur intégré.
+          </div>
+        </div>
+      </div>
+
+      <!-- Champ de saisie de réponse -->
+      <form id="guessForm" class="guess-box" autocomplete="off">
+        <div class="guess-grid">
+          <div>
+            <label for="guessTitle">Ta réponse — Titre du morceau</label>
+            <input id="guessTitle" type="text" placeholder="Ex : Thriller, Bohemian Rhapsody..." disabled />
+          </div>
+          <div>
+            <label for="guessArtist">Ta réponse — Artiste / Groupe</label>
+            <input id="guessArtist" type="text" placeholder="Ex : Michael Jackson, Queen..." disabled />
+          </div>
+        </div>
+
+        <div class="guess-actions">
+          <button id="btnVerify" class="btn-primary" type="submit" disabled>Vérifier &amp; révéler</button>
+          <button id="btnRevealOnly" class="btn-reveal" type="button" disabled>Révéler sans répondre</button>
+          <span class="shortcut-hint">Entrée : valider • Espace : pause/reprise</span>
+        </div>
+      </form>
+
+      <div class="controls-row">
+        <button id="btnPauseResume" class="btn-secondary" type="button" disabled>Pause</button>
+        <button id="btnReplay" class="btn-secondary" type="button" disabled>Rejouer l'extrait</button>
+        <button id="btnNextTrack" class="btn-secondary" type="button" disabled>Morceau suivant</button>
+
+        <div class="volume-wrap">
+          <span>Vol.</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" />
+        </div>
+      </div>
+
+      <!-- Panneau de révélation -->
+      <div id="revealPanel" class="reveal-panel hidden">
+        <div class="reveal-head">
+          <div id="revealVerdict" class="verdict-banner neutral">—</div>
+          <div class="chips">
+            <span id="verdictTitleChip" class="chip">Titre : —</span>
+            <span id="verdictArtistChip" class="chip">Artiste : —</span>
+          </div>
+        </div>
+
+        <div class="reveal-meta">
+          <h3 id="revealTitle">—</h3>
+          <p id="revealArtist">—</p>
+          <p id="revealAlbum">—</p>
+          <a id="revealLink" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur Spotify ↗</a>
+        </div>
+
+        <div class="reveal-footer">
+          <div class="score-toggles">
+            <span>Ajuster manuellement :</span>
+            <button id="btnToggleTitlePt" class="toggle-btn" type="button">Titre +1</button>
+            <button id="btnToggleArtistPt" class="toggle-btn" type="button">Artiste +1</button>
+          </div>
+          <button id="btnRevealNext" class="btn-primary btn-small" type="button">Morceau suivant ↻</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Score & Historique -->
+    <section class="card">
+      <h2 class="card-title">
+        <span>4. Score &amp; historique de session</span>
+        <button id="btnResetSession" class="btn-secondary btn-small" type="button">Réinitialiser la session</button>
+      </h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div id="statScore" class="stat-val">0 / 0</div>
+          <div class="stat-lbl">Points (2 max / manche)</div>
+        </div>
+        <div class="stat-card">
+          <div id="statRounds" class="stat-val">0</div>
+          <div class="stat-lbl">Manches révélées</div>
+        </div>
+        <div class="stat-card">
+          <div id="statRate" class="stat-val">—</div>
+          <div class="stat-lbl">Taux de réussite</div>
+        </div>
+        <div class="stat-card">
+          <div id="statStreak" class="stat-val">0</div>
+          <div class="stat-lbl">Série en cours</div>
+        </div>
+      </div>
+
+      <ul id="historyList" class="history-list">
+        <li class="note">Les morceaux révélés apparaîtront ici avec ton résultat.</li>
+      </ul>
+    </section>
+
+    <p class="note">
+      Usage personnel / prototype privé : masquer la pochette et le titre pendant l'écoute convient pour jouer entre proches avec son propre compte Premium, tandis qu'une mise en ligne publique grand public est soumise à la Developer Policy de Spotify (affichage des métadonnées et validation Business).
+    </p>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // Configuration & constantes Spotify / PKCE
+      // ============================================================
+      const DEFAULT_CLIENT_ID = ''; // Optionnel : tu peux coller ton Client ID ici avant mise en ligne
+      const SCOPES = [
+        'streaming',
+        'user-read-email',
+        'user-read-private',
+        'user-read-playback-state',
+        'user-modify-playback-state'
+      ].join(' ');
+
+      const MAX_LIMIT = 10;          // Plafond par requête Search Spotify (maj fév. 2026)
+      const MAX_OFFSET_CAP = 1000;   // Plafond offset + limit sur /v1/search
+      const POPULAR_OFFSET_CAP = 200;
+      const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+
+      const STORAGE = {
+        clientId: 'bt_sp_client_id',
+        verifier: 'bt_sp_pkce_verifier',
+        oauthState: 'bt_sp_oauth_state',
+        accessToken: 'bt_sp_access_token',
+        refreshToken: 'bt_sp_refresh_token',
+        expiresAt: 'bt_sp_expires_at'
+      };
+
+      const NOISE_REGEX = /\b(karaok[eé]|tribute|in the style of|made famous by|soundalike|lullaby|parody|commentary|interview|backing track|ringtone|cover version|piano cover|guitar cover|acoustic cover|live|remix|instrumental|demo|slowed|sped up|nightcore|8d audio|medley)\b/i;
+
+      const EDITION_WORDS_REGEX = /\b(remaster(ed)?|live|edit|mix|version|mono|stereo|deluxe|anniversary|demo|bonus|single|album|instrumental|explicit|clean|radio|extended|feat\.?|ft\.?|from|soundtrack|original|reissue|edition|acoustic|re-?recorded|(19|20)\d{2})\b/i;
+
+      const state = {
+        sdkLoaded: false,
+        sdkReady: false,
+        isAuthenticated: false,
+        refreshPromise: null,
+        player: null,
+        deviceId: null,
+
+        currentTrack: null,
+        mode: 'start30',
+        activeRangeLabel: '',
+        startPositionMs: 0,
+        snippetDurationMs: 30000,
+
+        isPlaying: false,
+        hasStartedAudio: false,
+        hasEnteredWindow: false,
+        roundFinished: false,
+        revealed: false,
+        lastStatePosition: 0,
+        lastStateTimestamp: 0,
+        timerId: null,
+
+        playedIds: new Set(),
+        history: [],
+        resetArmed: false,
+        resetTimer: null
+      };
+
+      // Références DOM
+      const el = {
+        topScoreValue: document.getElementById('topScoreValue'),
+        topStreakValue: document.getElementById('topStreakValue'),
+        statusBadge: document.getElementById('statusBadge'),
+        statusBadgeText: document.getElementById('statusBadgeText'),
+        envWarning: document.getElementById('envWarning'),
+        accountWarning: document.getElementById('accountWarning'),
+
+        authForm: document.getElementById('authForm'),
+        authConnected: document.getElementById('authConnected'),
+        clientIdInput: document.getElementById('clientIdInput'),
+        btnLogin: document.getElementById('btnLogin'),
+        btnLogout: document.getElementById('btnLogout'),
+        redirectUriText: document.getElementById('redirectUriText'),
+        btnCopyUri: document.getElementById('btnCopyUri'),
+        userName: document.getElementById('userName'),
+        userPlan: document.getElementById('userPlan'),
+
+        startYear: document.getElementById('startYear'),
+        endYear: document.getElementById('endYear'),
+        genreSelect: document.getElementById('genreSelect'),
+        poolStrategy: document.getElementById('poolStrategy'),
+        excludeNoise: document.getElementById('excludeNoise'),
+        btnFindPlay: document.getElementById('btnFindPlay'),
+
+        roundLabel: document.getElementById('roundLabel'),
+        coverBox: document.getElementById('coverBox'),
+        coverPlaceholder: document.getElementById('coverPlaceholder'),
+        coverImg: document.getElementById('coverImg'),
+        eqAnim: document.getElementById('eqAnim'),
+        timerDisplay: document.getElementById('timerDisplay'),
+        modePill: document.getElementById('modePill'),
+        criteriaHintPill: document.getElementById('criteriaHintPill'),
+        progressFill: document.getElementById('progressFill'),
+        statusLine: document.getElementById('statusLine'),
+
+        guessForm: document.getElementById('guessForm'),
+        guessTitle: document.getElementById('guessTitle'),
+        guessArtist: document.getElementById('guessArtist'),
+        btnVerify: document.getElementById('btnVerify'),
+        btnRevealOnly: document.getElementById('btnRevealOnly'),
+
+        btnPauseResume: document.getElementById('btnPauseResume'),
+        btnReplay: document.getElementById('btnReplay'),
+        btnNextTrack: document.getElementById('btnNextTrack'),
+        volumeSlider: document.getElementById('volumeSlider'),
+
+        revealPanel: document.getElementById('revealPanel'),
+        revealVerdict: document.getElementById('revealVerdict'),
+        verdictTitleChip: document.getElementById('verdictTitleChip'),
+        verdictArtistChip: document.getElementById('verdictArtistChip'),
+        revealTitle: document.getElementById('revealTitle'),
+        revealArtist: document.getElementById('revealArtist'),
+        revealAlbum: document.getElementById('revealAlbum'),
+        revealLink: document.getElementById('revealLink'),
+        btnToggleTitlePt: document.getElementById('btnToggleTitlePt'),
+        btnToggleArtistPt: document.getElementById('btnToggleArtistPt'),
+        btnRevealNext: document.getElementById('btnRevealNext'),
+
+        statScore: document.getElementById('statScore'),
+        statRounds: document.getElementById('statRounds'),
+        statRate: document.getElementById('statRate'),
+        statStreak: document.getElementById('statStreak'),
+        btnResetSession: document.getElementById('btnResetSession'),
+        historyList: document.getElementById('historyList')
+      };
+
+      // ============================================================
+      // Stockage & utilitaires
+      // ============================================================
+      function safeGet(k) {
+        try { return localStorage.getItem(k); } catch (_) { return null; }
+      }
+      function safeSet(k, v) {
+        try { localStorage.setItem(k, v); } catch (_) {}
+      }
+      function safeRemove(k) {
+        try { localStorage.removeItem(k); } catch (_) {}
+      }
+
+      function getRedirectUri() {
+        return window.location.origin + window.location.pathname;
+      }
+
+      function setBadge(text, kind = '') {
+        el.statusBadgeText.textContent = text;
+        el.statusBadge.className = 'pill' + (kind ? ` ${kind}` : '');
+      }
+
+      function setStatus(text, kind = '') {
+        el.statusLine.textContent = text;
+        el.statusLine.className = 'status-line' + (kind ? ` ${kind}` : '');
+      }
+
+      function formatTime(ms, roundUp = false) {
+        const rawSec = Math.max(0, ms / 1000);
+        const totalSec = roundUp ? Math.ceil(rawSec) : Math.round(rawSec);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function getSelectedMode() {
+        const checked = document.querySelector('input[name="playMode"]:checked');
+        return checked ? checked.value : 'start30';
+      }
+
+      function modeLabel(mode) {
+        if (mode === 'start30') return '30 s début';
+        if (mode === 'end30') return '30 s fin';
+        return 'Complet';
+      }
+
+      function getClientId() {
+        return (el.clientIdInput.value || safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID).trim();
+      }
+
+      // ============================================================
+      // Normalisation & vérification floue des réponses
+      // ============================================================
+      function stripTrackDecorations(title) {
+        let s = String(title || '');
+        // Supprime les parenthèses/crochets d'édition ("(Remastered 2009)", "[feat. X]", etc.)
+        s = s.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, (match, inner) => {
+          return EDITION_WORDS_REGEX.test(inner) ? '' : match;
+        });
+        // Supprime les suffixes " - Remastered 2011", " - Radio Edit", etc.
+        const dashIdx = s.search(/\s+[-–—]\s+/);
+        if (dashIdx > 0) {
+          const tail = s.slice(dashIdx);
+          if (EDITION_WORDS_REGEX.test(tail)) {
+            s = s.slice(0, dashIdx);
+          }
+        }
+        return s.trim() || String(title || '').trim();
+      }
+
+      function normalizeText(str) {
+        let s = String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/['’`]/g, ' ')
+          .replace(/&/g, ' ')
+          .replace(/[^a-z0-9\s]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        // Ignore un article initial courant
+        s = s.replace(/^(the|a|an|le|la|les|l|un|une|des)\s+/, '');
+        return s;
+      }
+
+      function levenshtein(a, b) {
+        const m = a.length;
+        const n = b.length;
+        if (!m) return n;
+        if (!n) return m;
+        const prev = new Array(n + 1);
+        const curr = new Array(n + 1);
+        for (let j = 0; j <= n; j++) prev[j] = j;
+
+        for (let i = 1; i <= m; i++) {
+          curr[0] = i;
+          for (let j = 1; j <= n; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            curr[j] = Math.min(
+              prev[j] + 1,
+              curr[j - 1] + 1,
+              prev[j - 1] + cost
+            );
+          }
+          for (let j = 0; j <= n; j++) prev[j] = curr[j];
+        }
+        return prev[n];
+      }
+
+      function evaluateSingle(guessRaw, targetRaw, isTitle = false) {
+        const ng = normalizeText(guessRaw);
+        if (!ng) return 'skip';
+
+        const cleanedTarget = isTitle ? stripTrackDecorations(targetRaw) : targetRaw;
+        const candidates = [normalizeText(cleanedTarget)];
+        if (isTitle) {
+          const fullNorm = normalizeText(targetRaw);
+          if (fullNorm && fullNorm !== candidates[0]) candidates.push(fullNorm);
+        }
+
+        let best = 'miss';
+        for (const nt of candidates) {
+          if (!nt) continue;
+          if (ng === nt) return 'exact';
+
+          const maxLen = Math.max(ng.length, nt.length);
+          const dist = levenshtein(ng, nt);
+          const sim = 1 - dist / maxLen;
+
+          if (sim >= 0.84) return 'exact';
+          if (sim >= 0.65 && ng.length >= 3) {
+            best = 'close';
+          } else if (
+            ng.length >= 4 &&
+            (nt.includes(ng) || ng.includes(nt)) &&
+            Math.min(ng.length, nt.length) / maxLen >= 0.58
+          ) {
+            if (best !== 'exact') best = 'close';
+          }
+        }
+        return best;
+      }
+
+      function evaluateArtists(guessRaw, artistsArr) {
+        const ng = normalizeText(guessRaw);
+        if (!ng) return 'skip';
+
+        const names = (artistsArr || []).map(a => a.name).filter(Boolean);
+        if (!names.length) return 'miss';
+
+        const combined = names.join(' ');
+        const tests = [...names, combined];
+
+        let best = 'miss';
+        for (const name of tests) {
+          const status = evaluateSingle(guessRaw, name, false);
+          if (status === 'exact') return 'exact';
+          if (status === 'close') best = 'close';
+        }
+        return best;
+      }
+
+      function statusLabel(status) {
+        if (status === 'exact') return 'Exact';
+        if (status === 'close') return 'Proche (toléré)';
+        if (status === 'skip') return 'Non renseigné';
+        return 'Raté';
+      }
+
+      // ============================================================
+      // OAuth 2.0 PKCE (avec state anti-CSRF & refresh automatique)
+      // ============================================================
+      function generateRandomString(len = 64) {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
+        const bytes = crypto.getRandomValues(new Uint8Array(len));
+        return Array.from(bytes, b => chars[b % chars.length]).join('');
+      }
+
+      async function generateCodeChallenge(verifier) {
+        const data = new TextEncoder().encode(verifier);
+        const digest = await crypto.subtle.digest('SHA-256', data);
+        const bytes = new Uint8Array(digest);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      async function startLogin() {
+        const clientId = el.clientIdInput.value.trim() || DEFAULT_CLIENT_ID;
+        if (!clientId) {
+          setStatus('Colle d\'abord ton Client ID Spotify.', 'error');
+          el.clientIdInput.focus();
+          return;
+        }
+        if (window.location.protocol === 'file:' || window.location.hostname === 'localhost') {
+          setStatus('Utilise une URL HTTPS ou http://127.0.0.1:<port>/ pour OAuth Spotify.', 'error');
+          return;
+        }
+
+        safeSet(STORAGE.clientId, clientId);
+
+        const verifier = generateRandomString(64);
+        const challenge = await generateCodeChallenge(verifier);
+        const oauthState = generateRandomString(24);
+
+        safeSet(STORAGE.verifier, verifier);
+        safeSet(STORAGE.oauthState, oauthState);
+
+        const params = new URLSearchParams({
+          client_id: clientId,
+          response_type: 'code',
+          redirect_uri: getRedirectUri(),
+          scope: SCOPES,
+          state: oauthState,
+          code_challenge_method: 'S256',
+          code_challenge: challenge
+        });
+
+        window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
+      }
+
+      async function exchangeCodeForToken(code, returnedState) {
+        const expectedState = safeGet(STORAGE.oauthState);
+        if (expectedState && returnedState !== expectedState) {
+          throw new Error('Paramètre OAuth "state" invalide. Réessaie la connexion.');
+        }
+
+        const clientId = getClientId();
+        const verifier = safeGet(STORAGE.verifier);
+        if (!clientId || !verifier) {
+          throw new Error('Session PKCE incomplète (Client ID ou code_verifier manquant).');
+        }
+
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: getRedirectUri(),
+            code_verifier: verifier
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error_description || data.error || `Erreur token HTTP ${res.status}`);
+        }
+
+        saveTokens(data);
+        safeRemove(STORAGE.verifier);
+        safeRemove(STORAGE.oauthState);
+      }
+
+      function saveTokens(data) {
+        safeSet(STORAGE.accessToken, data.access_token);
+        if (data.refresh_token) safeSet(STORAGE.refreshToken, data.refresh_token);
+        const expiresAt = Date.now() + ((data.expires_in || 3600) * 1000) - 60000;
+        safeSet(STORAGE.expiresAt, String(expiresAt));
+      }
+
+      async function ensureValidAccessToken(forceRefresh = false) {
+        if (!forceRefresh) {
+          const token = safeGet(STORAGE.accessToken);
+          const expiresAt = Number(safeGet(STORAGE.expiresAt) || '0');
+          if (token && Date.now() < expiresAt) return token;
+        }
+
+        const refreshToken = safeGet(STORAGE.refreshToken);
+        const clientId = getClientId();
+        if (!refreshToken || !clientId) return null;
+
+        if (!state.refreshPromise) {
+          state.refreshPromise = (async () => {
+            try {
+              const res = await fetch('https://accounts.spotify.com/api/token', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({
+                  client_id: clientId,
+                  grant_type: 'refresh_token',
+                  refresh_token: refreshToken
+                })
+              });
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error_description || 'Refresh échoué');
+              saveTokens(data);
+              return data.access_token;
+            } catch (err) {
+              console.error('Erreur refresh token:', err);
+              return null;
+            } finally {
+              state.refreshPromise = null;
+            }
+          })();
+        }
+        return state.refreshPromise;
+      }
+
+      async function apiFetch(url, options = {}, retried401 = false) {
+        const token = await ensureValidAccessToken(retried401);
+        if (!token) {
+          throw new Error('Session expirée. Clique sur Déconnexion puis reconnecte-toi.');
+        }
+
+        const headers = new Headers(options.headers || {});
+        headers.set('Authorization', `Bearer ${token}`);
+        if (options.body && !headers.has('Content-Type')) {
+          headers.set('Content-Type', 'application/json');
+        }
+
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401 && !retried401) {
+          return apiFetch(url, options, true);
+        }
+        return res;
+      }
+
+      function logout() {
+        stopTimer();
+        if (state.player) {
+          try { state.player.disconnect(); } catch (_) {}
+          state.player = null;
+        }
+        state.deviceId = null;
+        state.isAuthenticated = false;
+        state.currentTrack = null;
+        state.isPlaying = false;
+        state.revealed = false;
+        state.roundFinished = false;
+
+        safeRemove(STORAGE.accessToken);
+        safeRemove(STORAGE.refreshToken);
+        safeRemove(STORAGE.expiresAt);
+        safeRemove(STORAGE.verifier);
+        safeRemove(STORAGE.oauthState);
+
+        el.authForm.classList.remove('hidden');
+        el.authConnected.classList.add('hidden');
+        el.btnLogout.classList.add('hidden');
+        el.accountWarning.classList.add('hidden');
+        el.revealPanel.classList.add('hidden');
+        el.criteriaHintPill.classList.add('hidden');
+        el.coverImg.classList.add('hidden');
+        el.coverPlaceholder.classList.remove('hidden');
+        el.coverBox.classList.remove('mystery-active');
+        el.roundLabel.textContent = 'Aucune manche lancée';
+        el.timerDisplay.textContent = '00:30';
+        el.progressFill.style.width = '0%';
+        el.modePill.textContent = 'En attente';
+        el.btnFindPlay.disabled = true;
+
+        updateControlsUI();
+        setBadge('Non connecté');
+        setStatus('Déconnecté.');
+      }
+
+      // ============================================================
+      // Chargement dynamique du Spotify Web Playback SDK
+      // ============================================================
+      window.onSpotifyWebPlaybackSDKReady = () => {
+        state.sdkReady = true;
+        if (state.isAuthenticated && !state.player) {
+          initSpotifyPlayer();
+        }
+      };
+
+      function loadSpotifySDK() {
+        if (state.sdkLoaded || window.Spotify) {
+          if (window.Spotify) state.sdkReady = true;
+          return;
+        }
+        state.sdkLoaded = true;
+        const script = document.createElement('script');
+        script.src = 'https://sdk.scdn.co/spotify-player.js';
+        script.async = true;
+        script.onerror = () => {
+          setBadge('SDK bloqué', 'err');
+          setStatus(
+            'Impossible de charger le Spotify Web Playback SDK (vérifie ton bloqueur de publicité ou ta connexion).',
+            'error'
+          );
+        };
+        document.body.appendChild(script);
+      }
+
+      async function onAuthenticated() {
+        state.isAuthenticated = true;
+        el.authForm.classList.add('hidden');
+        el.authConnected.classList.remove('hidden');
+        el.btnLogout.classList.remove('hidden');
+        setBadge('Initialisation…', 'warn');
+
+        try {
+          const res = await apiFetch('https://api.spotify.com/v1/me');
+          if (!res.ok) throw new Error(`Impossible de lire ton profil Spotify (HTTP ${res.status}).`);
+          const profile = await res.json();
+          el.userName.textContent = profile.display_name || profile.id || 'Utilisateur';
+          el.userPlan.textContent = profile.product ? ` — forfait : ${profile.product}` : '';
+
+          if (profile.product && profile.product !== 'premium') {
+            el.accountWarning.textContent =
+              'Ce compte ne semble pas être Spotify Premium : le lecteur intégré risque de refuser la lecture audio.';
+            el.accountWarning.classList.remove('hidden');
+          } else {
+            el.accountWarning.classList.add('hidden');
+          }
+        } catch (err) {
+          setStatus(err.message, 'error');
+        }
+
+        if (state.sdkReady && !state.player) {
+          initSpotifyPlayer();
+        } else {
+          setStatus('Chargement du lecteur Spotify intégré…');
+          loadSpotifySDK();
+        }
+      }
+
+      function initSpotifyPlayer() {
+        if (!window.Spotify || state.player) return;
+
+        const player = new Spotify.Player({
+          name: 'BlindTest Spotify Web Player',
+          getOAuthToken: cb => {
+            ensureValidAccessToken().then(token => {
+              if (token) cb(token);
+            });
+          },
+          volume: Number(el.volumeSlider.value)
+        });
+
+        player.addListener('ready', ({ device_id }) => {
+          state.deviceId = device_id;
+          setBadge('Lecteur prêt', 'ok');
+          setStatus('Lecteur prêt. Règle tes critères et clique sur « Trouver & lancer un morceau aléatoire ».', 'ok');
+          el.btnFindPlay.disabled = false;
+        });
+
+        player.addListener('not_ready', () => {
+          state.deviceId = null;
+          setBadge('Hors ligne', 'warn');
+          el.btnFindPlay.disabled = true;
+        });
+
+        player.addListener('initialization_error', ({ message }) => {
+          setBadge('Erreur SDK', 'err');
+          setStatus(`Erreur d'initialisation du lecteur (DRM/navigateur) : ${message}`, 'error');
+        });
+
+        player.addListener('authentication_error', ({ message }) => {
+          setBadge('Erreur auth', 'err');
+          setStatus(`Erreur d'authentification du lecteur : ${message}`, 'error');
+        });
+
+        player.addListener('account_error', ({ message }) => {
+          setBadge('Premium requis', 'err');
+          el.accountWarning.textContent = `Compte Spotify Premium requis pour la lecture : ${message}`;
+          el.accountWarning.classList.remove('hidden');
+          setStatus('Lecture impossible sans Spotify Premium.', 'error');
+        });
+
+        player.addListener('playback_error', ({ message }) => {
+          setStatus(`Erreur de lecture Spotify : ${message}`, 'error');
+        });
+
+        player.addListener('player_state_changed', handlePlayerStateChanged);
+
+        player.connect().then(ok => {
+          if (!ok) {
+            setBadge('Échec connexion', 'err');
+            setStatus('Le lecteur Spotify n\'a pas pu se connecter.', 'error');
+          }
+        });
+
+        state.player = player;
+      }
+
+      // ============================================================
+      // Recherche aléatoire filtrée (popular / catalogue élargi)
+      // ============================================================
+      function buildSearchQuery(year, genre, prefixLetter = '') {
+        const parts = [];
+        if (prefixLetter) parts.push(`${prefixLetter}*`);
+        if (genre) {
+          parts.push(genre.includes(' ') ? `genre:"${genre}"` : `genre:${genre}`);
+        }
+        parts.push(`year:${year}`);
+        return parts.join(' ');
+      }
+
+      async function searchTracks(query, offset) {
+        const params = new URLSearchParams({
+          q: query,
+          type: 'track',
+          market: 'from_token',
+          limit: String(MAX_LIMIT),
+          offset: String(offset)
+        });
+        const res = await apiFetch(`https://api.spotify.com/v1/search?${params.toString()}`);
+        if (res.status === 429) {
+          throw new Error('Limite temporaire d\'appels Spotify atteinte (429). Patiente quelques secondes et réessaie.');
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = data?.error?.message || `HTTP ${res.status}`;
+          throw new Error(`Erreur de recherche Spotify : ${msg}`);
+        }
+        return data.tracks || { items: [], total: 0 };
+      }
+
+      function isNoisyTrack(track) {
+        const title = track?.name || '';
+        const album = track?.album?.name || '';
+        return NOISE_REGEX.test(title) || NOISE_REGEX.test(album);
+      }
+
+      function pickCandidate(items, mode, excludeNoise) {
+        const minDuration = mode === 'full' ? 10000 : 31000;
+        let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDuration);
+
+        if (excludeNoise) {
+          const clean = pool.filter(t => !isNoisyTrack(t));
+          if (clean.length) pool = clean;
+          else return null; // force une autre page/année si la page ne contient que des live/karaokés
+        }
+
+        if (!pool.length) return null;
+
+        const fresh = pool.filter(t => !state.playedIds.has(t.id));
+        const finalPool = fresh.length ? fresh : pool;
+        return finalPool[Math.floor(Math.random() * finalPool.length)];
+      }
+
+      async function queryAndPick(query, mode, cap, excludeNoise) {
+        const firstPage = await searchTracks(query, 0);
+        if (!firstPage.items?.length || firstPage.total === 0) return null;
+
+        const effectiveTotal = Math.min(firstPage.total, cap);
+        const maxOffset = Math.max(0, effectiveTotal - MAX_LIMIT);
+        const randomOffset = maxOffset > 0 ? Math.floor(Math.random() * (maxOffset + 1)) : 0;
+
+        let candidate = null;
+        if (randomOffset > 0) {
+          const page = await searchTracks(query, randomOffset);
+          if (page.items?.length) {
+            candidate = pickCandidate(page.items, mode, excludeNoise);
+          }
+        }
+        if (!candidate) {
+          candidate = pickCandidate(firstPage.items, mode, excludeNoise);
+        }
+        return candidate;
+      }
+
+      async function findRandomTrack(startYear, endYear, genre, mode, strategy, excludeNoise) {
+        const years = [];
+        for (let y = startYear; y <= endYear; y++) years.push(y);
+
+        const cap = strategy === 'wide' ? MAX_OFFSET_CAP : POPULAR_OFFSET_CAP;
+        const maxAttempts = Math.min(6, years.length);
+
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const idx = Math.floor(Math.random() * years.length);
+          const year = years.splice(idx, 1)[0];
+
+          let candidate = null;
+
+          // En mode "Catalogue élargi", on tente d'abord une lettre aléatoire pour dépasser les 1 000 premiers résultats
+          if (strategy === 'wide') {
+            const letter = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+            const wideQuery = buildSearchQuery(year, genre, letter);
+            setStatus(`Recherche élargie (${year}${genre ? ', ' + genre : ''}, « ${letter}* »)…`);
+            candidate = await queryAndPick(wideQuery, mode, cap, excludeNoise);
+          }
+
+          if (!candidate) {
+            const baseQuery = buildSearchQuery(year, genre);
+            setStatus(`Recherche aléatoire (${year}${genre ? ', ' + genre : ''})…`);
+            candidate = await queryAndPick(baseQuery, mode, cap, excludeNoise);
+          }
+
+          // Si aucun titre propre trouvé avec le filtre strict, repli sans exclusion sur la même année
+          if (!candidate && excludeNoise && attempt === maxAttempts - 1) {
+            const fallbackQuery = buildSearchQuery(year, genre);
+            candidate = await queryAndPick(fallbackQuery, mode, cap, false);
+          }
+
+          if (candidate) return candidate;
+        }
+
+        return null;
+      }
+
+      // ============================================================
+      // Lecture, décompte synchronisé, vérification & score
+      // ============================================================
+      function startTimer() {
+        stopTimer();
+        state.timerId = setInterval(tickTimer, 100);
+      }
+
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function getEstimatedPositionMs() {
+        if (!state.hasStartedAudio) return state.startPositionMs;
+        if (state.isPlaying) {
+          return state.lastStatePosition + (performance.now() - state.lastStateTimestamp);
+        }
+        return state.lastStatePosition;
+      }
+
+      function tickTimer() {
+        if (!state.currentTrack || state.roundFinished) return;
+
+        const livePos = getEstimatedPositionMs();
+        const elapsed = Math.max(0, livePos - state.startPositionMs);
+        const remaining = Math.max(0, state.snippetDurationMs - elapsed);
+        const pct = state.snippetDurationMs > 0
+          ? Math.min(100, (elapsed / state.snippetDurationMs) * 100)
+          : 0;
+
+        el.timerDisplay.textContent = formatTime(remaining, true);
+        el.progressFill.style.width = `${pct.toFixed(1)}%`;
+
+        if (state.hasStartedAudio && state.isPlaying && remaining <= 0) {
+          finishSnippet();
+        }
+      }
+
+      function handlePlayerStateChanged(pState) {
+        if (!pState || !state.currentTrack) return;
+        const playingTrack = pState.track_window?.current_track;
+        if (!playingTrack || playingTrack.id !== state.currentTrack.id) return;
+
+        const pos = pState.position;
+        const paused = pState.paused;
+
+        // Fin naturelle du morceau (retour à 0 et pause)
+        if (paused && pos === 0 && state.hasEnteredWindow && !state.roundFinished && state.isPlaying) {
+          finishSnippet();
+          return;
+        }
+
+        // En mode "30 s avant la fin", ignore le bref position=0 avant le saut vers (duration - 30000)
+        const inWindow = state.mode === 'end30'
+          ? pos >= Math.max(0, state.startPositionMs - 2500)
+          : true;
+
+        if (inWindow) {
+          state.hasEnteredWindow = true;
+          state.lastStatePosition = pos;
+          state.lastStateTimestamp = performance.now();
+        } else if (!paused) {
+          state.lastStatePosition = state.startPositionMs;
+          state.lastStateTimestamp = performance.now();
+        }
+
+        if (!paused && inWindow && !state.roundFinished) {
+          state.hasStartedAudio = true;
+        }
+
+        state.isPlaying = !paused;
+        updateControlsUI();
+        tickTimer();
+      }
+
+      function finishSnippet() {
+        if (state.roundFinished) return;
+        state.roundFinished = true;
+        state.isPlaying = false;
+        stopTimer();
+
+        el.timerDisplay.textContent = '00:00';
+        el.progressFill.style.width = '100%';
+        setStatus(
+          state.revealed
+            ? 'Extrait terminé. Lance le morceau suivant quand tu veux !'
+            : 'Temps écoulé ! Saisis ta réponse ci-dessous ou clique sur « Révéler ».'
+        );
+
+        if (state.player) state.player.pause().catch(() => {});
+        updateControlsUI();
+      }
+
+      async function playTrackAtStart(retried = false) {
+        const res = await apiFetch(
+          `https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(state.deviceId)}`,
+          {
+            method: 'PUT',
+            body: JSON.stringify({
+              uris: [state.currentTrack.uri],
+              position_ms: state.startPositionMs
+            })
+          }
+        );
+
+        if (res.status === 404 && !retried) {
+          await new Promise(r => setTimeout(r, 700));
+          return playTrackAtStart(true);
+        }
+
+        if (!res.ok && res.status !== 204) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(`Impossible de lancer la lecture : ${data?.error?.message || 'HTTP ' + res.status}`);
+        }
+      }
+
+      function updateControlsUI() {
+        const hasTrack = Boolean(state.currentTrack);
+        const canGuess = hasTrack && !state.revealed;
+
+        el.guessTitle.disabled = !canGuess;
+        el.guessArtist.disabled = !canGuess;
+        el.btnVerify.disabled = !canGuess;
+        el.btnRevealOnly.disabled = !canGuess;
+
+        el.btnPauseResume.disabled = !hasTrack || state.roundFinished;
+        el.btnPauseResume.textContent = state.isPlaying ? 'Pause' : 'Reprendre';
+        el.btnReplay.disabled = !hasTrack;
+        el.btnNextTrack.disabled = !state.deviceId;
+        el.btnRevealNext.disabled = !state.deviceId;
+        el.eqAnim.classList.toggle('hidden', !state.isPlaying);
+      }
+
+      function resetMysteryUI() {
+        el.coverImg.classList.add('hidden');
+        el.coverImg.removeAttribute('src');
+        el.coverPlaceholder.classList.remove('hidden');
+        el.coverBox.classList.add('mystery-active');
+        el.revealPanel.classList.add('hidden');
+        el.guessTitle.value = '';
+        el.guessArtist.value = '';
+        el.timerDisplay.textContent = formatTime(state.snippetDurationMs, true);
+        el.progressFill.style.width = '0%';
+        el.modePill.textContent = modeLabel(state.mode);
+        el.criteriaHintPill.textContent = state.activeRangeLabel;
+        el.criteriaHintPill.classList.remove('hidden');
+        el.roundLabel.textContent = `Manche #${state.history.length + 1}`;
+      }
+
+      async function startRandomRound() {
+        if (!state.deviceId) {
+          setStatus('Le lecteur Spotify n\'est pas encore prêt.', 'error');
+          return;
+        }
+
+        // Nécessaire dans le clic utilisateur pour débloquer l'audio (Safari / mobiles)
+        if (state.player && typeof state.player.activateElement === 'function') {
+          try { await state.player.activateElement(); } catch (_) {}
+        }
+
+        const currentYear = new Date().getFullYear();
+        let startYear = Number(el.startYear.value);
+        let endYear = Number(el.endYear.value);
+        if (!Number.isInteger(startYear) || !Number.isInteger(endYear) || startYear < 1900 || endYear > currentYear) {
+          setStatus(`Entre des années valides entre 1900 et ${currentYear}.`, 'error');
+          return;
+        }
+        if (startYear > endYear) {
+          [startYear, endYear] = [endYear, startYear];
+          el.startYear.value = String(startYear);
+          el.endYear.value = String(endYear);
+        }
+
+        const genre = el.genreSelect.value;
+        const genreText = el.genreSelect.options[el.genreSelect.selectedIndex]?.text || '';
+        const mode = getSelectedMode();
+        const strategy = el.poolStrategy.value;
+        const excludeNoise = el.excludeNoise.checked;
+
+        el.btnFindPlay.disabled = true;
+        el.btnNextTrack.disabled = true;
+        el.btnRevealNext.disabled = true;
+        stopTimer();
+
+        try {
+          const track = await findRandomTrack(startYear, endYear, genre, mode, strategy, excludeNoise);
+          if (!track) {
+            setStatus(
+              'Aucun morceau trouvé avec ces critères. Élargis la plage d\'années ou sélectionne « Tous les styles ».',
+              'error'
+            );
+            return;
+          }
+
+          state.playedIds.add(track.id);
+          state.currentTrack = track;
+          state.mode = mode;
+          state.activeRangeLabel = `${startYear}–${endYear}` + (genre ? ` • ${genreText}` : '');
+
+          if (mode === 'start30') {
+            state.startPositionMs = 0;
+            state.snippetDurationMs = Math.min(30000, track.duration_ms);
+          } else if (mode === 'end30') {
+            state.startPositionMs = Math.max(0, track.duration_ms - 30000);
+            state.snippetDurationMs = Math.min(30000, track.duration_ms);
+          } else {
+            state.startPositionMs = 0;
+            state.snippetDurationMs = track.duration_ms;
+          }
+
+          state.isPlaying = false;
+          state.hasStartedAudio = false;
+          state.hasEnteredWindow = false;
+          state.roundFinished = false;
+          state.revealed = false;
+          state.lastStatePosition = state.startPositionMs;
+          state.lastStateTimestamp = performance.now();
+
+          resetMysteryUI();
+          updateControlsUI();
+          setStatus('Démarrage de la lecture…');
+
+          await playTrackAtStart();
+          startTimer();
+          setStatus('Écoute en cours — trouve le titre et l\'artiste !', 'ok');
+          el.guessTitle.focus();
+        } catch (err) {
+          setStatus(err.message, 'error');
+        } finally {
+          el.btnFindPlay.disabled = !state.deviceId;
+          updateControlsUI();
+        }
+      }
+
+      async function togglePauseResume() {
+        if (!state.player || !state.currentTrack || state.roundFinished) return;
+        try {
+          if (typeof state.player.activateElement === 'function') {
+            await state.player.activateElement();
+          }
+          await state.player.togglePlay();
+        } catch (err) {
+          setStatus(`Erreur pause/reprise : ${err.message}`, 'error');
+        }
+      }
+
+      async function replaySnippet() {
+        if (!state.currentTrack || !state.deviceId) return;
+        try {
+          if (state.player && typeof state.player.activateElement === 'function') {
+            await state.player.activateElement();
+          }
+          state.roundFinished = false;
+          state.hasStartedAudio = false;
+          state.hasEnteredWindow = false;
+          state.lastStatePosition = state.startPositionMs;
+          state.lastStateTimestamp = performance.now();
+          el.timerDisplay.textContent = formatTime(state.snippetDurationMs, true);
+          el.progressFill.style.width = '0%';
+          startTimer();
+          await playTrackAtStart();
+          setStatus('Extrait relancé.', 'ok');
+          updateControlsUI();
+        } catch (err) {
+          setStatus(err.message, 'error');
+        }
+      }
+
+      function revealCurrentTrack(withGuess) {
+        const track = state.currentTrack;
+        if (!track || state.revealed) return;
+        state.revealed = true;
+
+        const guessTitle = withGuess ? el.guessTitle.value.trim() : '';
+        const guessArtist = withGuess ? el.guessArtist.value.trim() : '';
+
+        const titleStatus = withGuess ? evaluateSingle(guessTitle, track.name, true) : 'skip';
+        const artistStatus = withGuess ? evaluateArtists(guessArtist, track.artists) : 'skip';
+
+        const titlePt = (titleStatus === 'exact' || titleStatus === 'close') ? 1 : 0;
+        const artistPt = (artistStatus === 'exact' || artistStatus === 'close') ? 1 : 0;
+
+        const artistsText = (track.artists || []).map(a => a.name).join(', ') || 'Artiste inconnu';
+        const albumName = track.album?.name || 'Album inconnu';
+        const releaseDate = track.album?.release_date || 'Date inconnue';
+        const year = /^\d{4}/.test(releaseDate) ? releaseDate.slice(0, 4) : '';
+        const coverUrl = track.album?.images?.[0]?.url || '';
+        const spotifyUrl = track.external_urls?.spotify || '';
+
+        const entry = {
+          id: track.id,
+          title: track.name || 'Titre inconnu',
+          artist: artistsText,
+          albumName,
+          releaseDate,
+          durationMs: track.duration_ms,
+          year,
+          mode: state.mode,
+          coverUrl,
+          spotifyUrl,
+          titleStatus,
+          artistStatus,
+          titlePt,
+          artistPt
+        };
+
+        state.history.unshift(entry);
+
+        // Affichage pochette & métadonnées
+        el.coverBox.classList.remove('mystery-active');
+        if (coverUrl) {
+          el.coverImg.src = coverUrl;
+          el.coverImg.classList.remove('hidden');
+          el.coverPlaceholder.classList.add('hidden');
+        }
+
+        el.revealTitle.textContent = entry.title;
+        el.revealArtist.textContent = entry.artist;
+        el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms, false)}`;
+
+        if (spotifyUrl) {
+          el.revealLink.href = spotifyUrl;
+          el.revealLink.classList.remove('hidden');
+        } else {
+          el.revealLink.classList.add('hidden');
+        }
+
+        renderRevealVerdict(entry);
+        el.revealPanel.classList.remove('hidden');
+
+        refreshStatsAndHistory();
+        updateControlsUI();
+      }
+
+      function renderRevealVerdict(entry) {
+        const pts = entry.titlePt + entry.artistPt;
+
+        el.verdictTitleChip.textContent = `Titre : ${entry.titlePt ? '✓ ' : ''}${statusLabel(entry.titleStatus)}`;
+        el.verdictTitleChip.className = 'chip ' + (
+          entry.titleStatus === 'exact' ? 'exact' :
+          entry.titleStatus === 'close' ? 'close' :
+          entry.titleStatus === 'miss' ? 'miss' : ''
+        );
+
+        el.verdictArtistChip.textContent = `Artiste : ${entry.artistPt ? '✓ ' : ''}${statusLabel(entry.artistStatus)}`;
+        el.verdictArtistChip.className = 'chip ' + (
+          entry.artistStatus === 'exact' ? 'exact' :
+          entry.artistStatus === 'close' ? 'close' :
+          entry.artistStatus === 'miss' ? 'miss' : ''
+        );
+
+        if (pts === 2) {
+          el.revealVerdict.textContent = 'Carton plein ! (+2 pts)';
+          el.revealVerdict.className = 'verdict-banner win';
+        } else if (pts === 1) {
+          el.revealVerdict.textContent = 'Bien joué, moitié trouvé ! (+1 pt)';
+          el.revealVerdict.className = 'verdict-banner partial';
+        } else if (entry.titleStatus === 'skip' && entry.artistStatus === 'skip') {
+          el.revealVerdict.textContent = 'Réponse révélée (tu peux cocher tes points si tu joues à l\'oral)';
+          el.revealVerdict.className = 'verdict-banner neutral';
+        } else {
+          el.revealVerdict.textContent = 'Manqué cette fois (+0 pt)';
+          el.revealVerdict.className = 'verdict-banner miss';
+        }
+
+        el.btnToggleTitlePt.classList.toggle('active', entry.titlePt === 1);
+        el.btnToggleTitlePt.textContent = entry.titlePt === 1 ? 'Titre ✓ (+1)' : 'Titre +1';
+        el.btnToggleArtistPt.classList.toggle('active', entry.artistPt === 1);
+        el.btnToggleArtistPt.textContent = entry.artistPt === 1 ? 'Artiste ✓ (+1)' : 'Artiste +1';
+      }
+
+      function toggleCurrentPoint(field) {
+        if (!state.revealed || !state.history.length) return;
+        const latest = state.history[0];
+        if (field === 'title') {
+          latest.titlePt = latest.titlePt ? 0 : 1;
+          if (latest.titlePt && latest.titleStatus !== 'exact') latest.titleStatus = 'exact';
+          if (!latest.titlePt && latest.titleStatus === 'exact') latest.titleStatus = 'miss';
+        } else {
+          latest.artistPt = latest.artistPt ? 0 : 1;
+          if (latest.artistPt && latest.artistStatus !== 'exact') latest.artistStatus = 'exact';
+          if (!latest.artistPt && latest.artistStatus === 'exact') latest.artistStatus = 'miss';
+        }
+        renderRevealVerdict(latest);
+        refreshStatsAndHistory();
+      }
+
+      function refreshStatsAndHistory() {
+        const rounds = state.history.length;
+        const maxPts = rounds * 2;
+        const totalPts = state.history.reduce((sum, h) => sum + h.titlePt + h.artistPt, 0);
+
+        let streak = 0;
+        for (const h of state.history) {
+          if (h.titlePt + h.artistPt >= 1) streak += 1;
+          else break;
+        }
+
+        el.topScoreValue.textContent = `${totalPts} / ${maxPts}`;
+        el.topStreakValue.textContent = String(streak);
+        el.statScore.textContent = `${totalPts} / ${maxPts}`;
+        el.statRounds.textContent = String(rounds);
+        el.statRate.textContent = maxPts > 0 ? `${Math.round((totalPts / maxPts) * 100)} %` : '—';
+        el.statStreak.textContent = String(streak);
+
+        el.historyList.textContent = '';
+        if (!rounds) {
+          const empty = document.createElement('li');
+          empty.className = 'note';
+          empty.textContent = 'Les morceaux révélés apparaîtront ici avec ton résultat.';
+          el.historyList.appendChild(empty);
+          return;
+        }
+
+        state.history.slice(0, 25).forEach(item => {
+          const li = document.createElement('li');
+          li.className = 'history-item';
+
+          const left = document.createElement('div');
+          left.className = 'history-left';
+
+          if (item.coverUrl) {
+            const img = document.createElement('img');
+            img.className = 'history-thumb';
+            img.src = item.coverUrl;
+            img.alt = '';
+            left.appendChild(img);
+          }
+
+          const info = document.createElement('div');
+          info.className = 'history-info';
+          const title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = item.title;
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+          meta.textContent = `${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}`;
+          info.appendChild(title);
+          info.appendChild(meta);
+          left.appendChild(info);
+
+          const right = document.createElement('div');
+          right.className = 'history-right';
+
+          const pts = item.titlePt + item.artistPt;
+          const badge = document.createElement('span');
+          badge.className = `pts-badge pts-${pts}`;
+          badge.textContent = `${pts} / 2`;
+          right.appendChild(badge);
+
+          if (item.spotifyUrl) {
+            const a = document.createElement('a');
+            a.href = item.spotifyUrl;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.textContent = 'Spotify ↗';
+            right.appendChild(a);
+          }
+
+          li.appendChild(left);
+          li.appendChild(right);
+          el.historyList.appendChild(li);
+        });
+      }
+
+      function handleResetSession() {
+        if (!state.resetArmed) {
+          state.resetArmed = true;
+          el.btnResetSession.textContent = 'Cliquer pour confirmer';
+          state.resetTimer = setTimeout(() => {
+            state.resetArmed = false;
+            el.btnResetSession.textContent = 'Réinitialiser la session';
+          }, 3000);
+          return;
+        }
+        clearTimeout(state.resetTimer);
+        state.resetArmed = false;
+        el.btnResetSession.textContent = 'Réinitialiser la session';
+        state.history = [];
+        state.playedIds.clear();
+        refreshStatsAndHistory();
+        el.roundLabel.textContent = state.currentTrack ? 'Manche actuelle' : 'Aucune manche lancée';
+      }
+
+      // ============================================================
+      // Initialisation
+      // ============================================================
+      async function boot() {
+        const currentYear = new Date().getFullYear();
+        el.startYear.max = String(currentYear);
+        el.endYear.max = String(currentYear);
+
+        el.redirectUriText.textContent = getRedirectUri();
+        el.clientIdInput.value = safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID;
+
+        if (window.location.protocol === 'file:') {
+          el.envWarning.textContent =
+            'Fichier ouvert en local (file://) : héberge cette page sur Netlify Drop / GitHub Pages (HTTPS) ou sur http://127.0.0.1:8000/ pour activer la connexion Spotify.';
+          el.envWarning.classList.remove('hidden');
+        } else if (window.location.hostname === 'localhost') {
+          el.envWarning.textContent =
+            'Spotify refuse "localhost" comme Redirect URI : ouvre plutôt http://127.0.0.1:' +
+            (window.location.port || '8000') + window.location.pathname;
+          el.envWarning.classList.remove('hidden');
+        }
+
+        // Événements UI
+        el.btnLogin.addEventListener('click', startLogin);
+        el.btnLogout.addEventListener('click', logout);
+        el.btnCopyUri.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(getRedirectUri());
+            el.btnCopyUri.textContent = 'Copié ✓';
+            setTimeout(() => { el.btnCopyUri.textContent = 'Copier'; }, 1500);
+          } catch (_) {
+            setStatus('Sélectionne et copie l\'adresse manuellement.', 'error');
+          }
+        });
+
+        el.btnFindPlay.addEventListener('click', startRandomRound);
+        el.btnNextTrack.addEventListener('click', startRandomRound);
+        el.btnRevealNext.addEventListener('click', startRandomRound);
+        el.btnPauseResume.addEventListener('click', togglePauseResume);
+        el.btnReplay.addEventListener('click', replaySnippet);
+
+        el.guessForm.addEventListener('submit', e => {
+          e.preventDefault();
+          revealCurrentTrack(true);
+        });
+        el.btnRevealOnly.addEventListener('click', () => revealCurrentTrack(false));
+
+        el.btnToggleTitlePt.addEventListener('click', () => toggleCurrentPoint('title'));
+        el.btnToggleArtistPt.addEventListener('click', () => toggleCurrentPoint('artist'));
+        el.btnResetSession.addEventListener('click', handleResetSession);
+
+        el.volumeSlider.addEventListener('input', () => {
+          if (state.player) {
+            state.player.setVolume(Number(el.volumeSlider.value)).catch(() => {});
+          }
+        });
+
+        // Raccourci Espace (pause/reprise hors champ de saisie)
+        document.addEventListener('keydown', e => {
+          if (e.code !== 'Space') return;
+          const tag = (document.activeElement?.tagName || '').toLowerCase();
+          if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
+          if (!state.currentTrack || state.roundFinished) return;
+          e.preventDefault();
+          togglePauseResume();
+        });
+
+        // Gestion du retour OAuth (?code=... ou ?error=...)
+        const params = new URLSearchParams(window.location.search);
+        const oauthError = params.get('error');
+        const code = params.get('code');
+        const returnedState = params.get('state');
+
+        if (oauthError) {
+          history.replaceState({}, document.title, getRedirectUri());
+          setBadge('Auth refusée', 'err');
+          setStatus(`Autorisation Spotify annulée ou refusée : ${oauthError}`, 'error');
+          return;
+        }
+
+        if (code) {
+          try {
+            setBadge('Échange token…', 'warn');
+            await exchangeCodeForToken(code, returnedState);
+            history.replaceState({}, document.title, getRedirectUri());
+            await onAuthenticated();
+          } catch (err) {
+            history.replaceState({}, document.title, getRedirectUri());
+            setBadge('Erreur auth', 'err');
+            setStatus(err.message, 'error');
+          }
+          return;
+        }
+
+        // Session existante déjà enregistrée ?
+        const existingToken = await ensureValidAccessToken();
+        if (existingToken) {
+          await onAuthenticated();
+        }
+      }
+
+      document.addEventListener('DOMContentLoaded', boot);
+    })();
+  </script>
+</body>
+</html>
