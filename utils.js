@@ -10,8 +10,10 @@
       'user-read-email',
       'user-read-private',
       'user-read-playback-state',
-      'user-modify-playback-state'
-    ].join(' '),
+      'user-modify-playback-state',
+      'playlist-read-private',
+      'playlist-read-collaborative'
+      ].join(' '),
     MAX_LIMIT: 10,
     MAX_OFFSET_CAP: 1000,
     POPULAR_OFFSET_CAP: 200,
