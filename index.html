@@ -3,392 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BlindTest Spotify — Solo, Buzzer, Écrit &amp; Vocal</title>
-  <style>
-    :root {
-      --bg: #0b0e13; --surface: #141821; --surface-2: #1c222e; --surface-3: #242c3c;
-      --border: #2a3346; --text: #f1f4f8; --muted: #9aa5b8;
-      --accent: #1db954; --accent-hover: #1ed760; --accent-soft: rgba(29, 185, 84, 0.14);
-      --blue: #3b82f6; --blue-hover: #60a5fa; --warn: #f59e0b; --danger: #ef4444;
-      --radius: 14px;
-    }
-    * { box-sizing: border-box; }
-    .hidden { display: none !important; }
-    body {
-      margin: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #13231c 0%, var(--bg) 48%);
-      color: var(--text); min-height: 100vh; padding: 18px 14px 56px; line-height: 1.45;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .container { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
-    .container.mobile-narrow { max-width: 500px; }
-
-    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-icon {
-      width: 42px; height: 42px; border-radius: 12px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--accent), #0b7432);
-      display: grid; place-items: center; font-weight: 900; font-size: 1.25rem; color: #05130a;
-      box-shadow: 0 6px 18px rgba(29, 185, 84, 0.28);
-    }
-    h1 { margin: 0; font-size: 1.38rem; letter-spacing: -0.02em; }
-    .subtitle { margin: 2px 0 0; color: var(--muted); font-size: 0.84rem; }
-
-    .header-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .pill {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
-      border-radius: 999px; font-size: 0.8rem; font-weight: 600;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .pill strong { color: var(--text); }
-    .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0; }
-    .pill.ok { color: #d1fae5; border-color: rgba(29, 185, 84, 0.45); }
-    .pill.ok .dot { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
-    .pill.warn { color: #fef3c7; border-color: rgba(245, 158, 11, 0.45); }
-    .pill.warn .dot { background: var(--warn); }
-    .pill.err { color: #fee2e2; border-color: rgba(239, 68, 68, 0.45); }
-    .pill.err .dot { background: var(--danger); }
-    .pill.info { color: #dbeafe; border-color: rgba(59, 130, 246, 0.45); }
-    .pill.info .dot { background: var(--blue); }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 18px; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
-    }
-    .card-title {
-      margin: 0 0 14px; font-size: 1rem; font-weight: 700;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    .banner {
-      padding: 12px 14px; border-radius: 10px; font-size: 0.87rem;
-      background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.42); color: #fde68a;
-    }
-    .banner.error { background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.45); color: #fecaca; }
-
-    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-    input[type="text"], input[type="number"], select {
-      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--surface-2); color: var(--text); font-size: 0.94rem; outline: none; font-family: inherit;
-      transition: border-color 0.15s, box-shadow 0.15s;
-    }
-    input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29, 185, 84, 0.16); }
-    input:disabled, select:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    .input-mic-row { display: flex; gap: 8px; align-items: center; }
-    .input-mic-row input { flex: 1; min-width: 0; }
-    .btn-mic {
-      width: 42px; height: 42px; padding: 0; border-radius: 10px; flex-shrink: 0;
-      display: grid; place-items: center; font-size: 1.12rem;
-      background: var(--surface-3); border: 1px solid var(--border); color: var(--text);
-    }
-    .btn-mic.listening, .btn-big-mic.listening {
-      background: rgba(239, 68, 68, 0.28) !important; border-color: var(--danger) !important;
-      color: #fee2e2 !important; animation: micPulse 0.85s infinite alternate;
-    }
-    @keyframes micPulse { from { transform: scale(1); } to { transform: scale(1.04); } }
-
-    .voice-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .voice-status { font-size: 0.8rem; color: var(--muted); min-height: 1.15em; }
-    .voice-status.err { color: #fca5a5; }
-    .voice-status.ok { color: #86efac; }
-
-    button {
-      border: 0; border-radius: 10px; padding: 10px 15px; font-size: 0.9rem; font-weight: 700;
-      cursor: pointer; font-family: inherit; transition: transform 0.08s, background 0.15s, border-color 0.15s, opacity 0.15s;
-    }
-    button:active:not(:disabled) { transform: scale(0.97); }
-    button:disabled { opacity: 0.42; cursor: not-allowed; }
-    .btn-primary { background: var(--accent); color: #05130a; }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-secondary:hover:not(:disabled) { background: var(--surface-3); border-color: #4b5563; }
-    .btn-reveal { background: var(--blue); color: #fff; }
-    .btn-reveal:hover:not(:disabled) { background: var(--blue-hover); }
-    .btn-danger { background: transparent; color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.42); padding: 7px 12px; font-size: 0.8rem; }
-    .btn-danger-solid { background: var(--danger); color: #fff; }
-    .btn-small { padding: 6px 10px; font-size: 0.78rem; }
-    .btn-launch { width: 100%; margin-top: 14px; padding: 13px 18px; font-size: 1rem; }
-
-    .grid-auth { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; }
-    .redirect-row {
-      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
-      background: var(--surface-2); border: 1px dashed var(--border);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      font-size: 0.82rem; color: var(--muted);
-    }
-    .redirect-row code {
-      color: var(--text); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      word-break: break-all; background: var(--surface-3); padding: 2px 6px; border-radius: 6px;
-    }
-    .connected-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
-    .connected-bar span { color: var(--muted); }
-    .connected-bar strong { color: var(--text); }
-
-    .grid-filters { display: grid; grid-template-columns: 108px 108px 1fr 1fr; gap: 12px; }
-    .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
-    .mode-option { position: relative; }
-    .mode-option input { position: absolute; opacity: 0; pointer-events: none; }
-    .mode-option span {
-      display: block; text-align: center; padding: 10px 8px; border-radius: 10px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      font-size: 0.85rem; font-weight: 600; color: var(--muted); cursor: pointer;
-    }
-    .mode-option input:checked + span { border-color: var(--accent); background: var(--accent-soft); color: var(--text); }
-
-    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 0.83rem; color: var(--muted); cursor: pointer; font-weight: 500; }
-    .check-row input { accent-color: var(--accent); width: 16px; height: 16px; margin-top: 2px; flex-shrink: 0; }
-
-    /* Room Card */
-    .room-layout { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: start; }
-    .room-qr-box {
-      display: grid; justify-items: center; gap: 8px; padding: 14px;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; min-width: 170px;
-    }
-    .room-code-big {
-      font-size: 1.75rem; font-weight: 900; letter-spacing: 0.14em; padding-left: 0.14em;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--accent); line-height: 1;
-    }
-    .qr-frame {
-      background: #fff; padding: 8px; border-radius: 10px; width: 152px; height: 152px;
-      display: flex; align-items: center; justify-content: center; color: #334155; font-size: 0.72rem; text-align: center;
-    }
-    .qr-frame img, .qr-frame canvas { display: block; max-width: 100%; max-height: 100%; }
-    .room-controls-col { display: grid; gap: 12px; }
-    .room-url-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .room-url-bar code {
-      flex: 1 1 180px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      padding: 8px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.8rem;
-    }
-    .room-opts-grid {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px;
-      padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border);
-    }
-    .players-box { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); }
-    .players-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .player-chip {
-      display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px;
-      border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.82rem;
-    }
-    .player-chip.offline { opacity: 0.5; }
-    .player-chip.submitted { border-color: rgba(29, 185, 84, 0.65); background: var(--accent-soft); }
-    .p-swatch { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
-    .p-ping { font-size: 0.72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-    .p-kick { padding: 1px 6px; font-size: 0.75rem; border-radius: 999px; background: transparent; color: var(--muted); }
-    .p-kick:hover { color: #fca5a5; background: rgba(239, 68, 68, 0.16); }
-
-    /* Buzz Spotlight & Written Bar */
-    .buzz-spotlight {
-      margin-bottom: 16px; padding: 16px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(29, 185, 84, 0.12));
-      border: 2px solid var(--warn); display: grid; gap: 12px;
-    }
-    .buzz-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .buzz-winner { display: flex; align-items: center; gap: 10px; }
-    .buzz-winner-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; }
-    .buzz-winner-name { font-size: 1.4rem; font-weight: 900; }
-    .buzz-queue { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; color: var(--muted); }
-    .buzz-queue-item { padding: 3px 9px; border-radius: 999px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.12); }
-    .buzz-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    .written-progress {
-      margin-bottom: 14px; padding: 10px 14px; border-radius: 10px;
-      background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.4);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.86rem;
-    }
-    .written-dots { display: flex; flex-wrap: wrap; gap: 6px; }
-
-    /* Player Area (Host) */
-    .player-layout { display: grid; grid-template-columns: 118px 1fr; gap: 18px; align-items: center; }
-    .cover-box {
-      width: 118px; height: 118px; border-radius: 14px;
-      background: linear-gradient(135deg, #252d3e, #12161f); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-      position: relative; font-size: 2.8rem; font-weight: 800; color: #4b5563; flex-shrink: 0;
-    }
-    .cover-box.mystery-active { border-color: rgba(29, 185, 84, 0.45); box-shadow: 0 0 24px rgba(29, 185, 84, 0.18); color: var(--accent); }
-    .cover-box img { width: 100%; height: 100%; object-fit: cover; }
-    .eq {
-      position: absolute; bottom: 8px; right: 8px; display: flex; align-items: flex-end; gap: 3px;
-      height: 18px; padding: 3px 5px; border-radius: 6px; background: rgba(0, 0, 0, 0.72);
-    }
-    .eq span { width: 3px; height: 5px; border-radius: 2px; background: var(--accent); animation: bounce 0.72s infinite ease-in-out alternate; }
-    .eq span:nth-child(2) { animation-delay: 0.2s; }
-    .eq span:nth-child(3) { animation-delay: 0.4s; }
-    @keyframes bounce { from { height: 4px; } to { height: 14px; } }
-
-    .timer-top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px; }
-    .timer-display { font-size: 2.35rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
-    .mode-badges { display: flex; flex-wrap: wrap; gap: 6px; }
-    .mini-pill {
-      font-size: 0.76rem; color: var(--muted); background: var(--surface-2);
-      border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-weight: 600;
-    }
-    .progress-track { height: 9px; width: 100%; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin: 12px 0 8px; border: 1px solid var(--border); }
-    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #4ade80); transition: width 0.1s linear; }
-    .status-line { font-size: 0.87rem; color: var(--muted); min-height: 1.3em; }
-    .status-line.error { color: #fca5a5; }
-    .status-line.ok { color: #86efac; }
-
-    .guess-box { margin-top: 16px; padding: 15px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
-    .guess-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .guess-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
-    .shortcut-hint { margin-left: auto; font-size: 0.75rem; color: var(--muted); }
-    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
-    .volume-wrap { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 0.8rem; color: var(--muted); }
-    input[type="range"] { width: 96px; accent-color: var(--accent); }
-
-    /* Reveal */
-    .reveal-panel {
-      margin-top: 16px; padding: 16px; border-radius: 12px;
-      background: linear-gradient(135deg, rgba(29, 185, 84, 0.08), rgba(59, 130, 246, 0.08));
-      border: 1px solid rgba(59, 130, 246, 0.45); display: grid; gap: 14px;
-    }
-    .reveal-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
-    .verdict-banner { font-size: 0.96rem; font-weight: 800; }
-    .verdict-banner.win { color: #86efac; }
-    .verdict-banner.partial { color: #fde68a; }
-    .verdict-banner.miss { color: #fca5a5; }
-    .verdict-banner.neutral { color: #bfdbfe; }
-    .chips { display: flex; flex-wrap: wrap; gap: 7px; }
-    .chip { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: var(--surface-3); color: var(--muted); border: 1px solid var(--border); }
-    .chip.exact { background: rgba(29, 185, 84, 0.18); border-color: rgba(29, 185, 84, 0.5); color: #86efac; }
-    .chip.close { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; }
-    .chip.miss { background: rgba(239, 68, 68, 0.14); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
-    .reveal-meta h3 { margin: 0; font-size: 1.22rem; }
-    .reveal-meta p { margin: 4px 0 0; font-size: 0.89rem; color: var(--muted); }
-    .reveal-meta a { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 0.84rem; font-weight: 700; text-decoration: none; }
-    .grading-block { padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.1); display: grid; gap: 10px; }
-    .grading-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.82rem; }
-    .grading-row .lbl { min-width: 96px; color: var(--muted); font-weight: 700; }
-    .toggle-btn {
-      padding: 6px 10px; font-size: 0.78rem; border-radius: 8px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-      display: inline-flex; align-items: center; gap: 6px;
-    }
-    .toggle-btn.active { background: var(--accent-soft); border-color: var(--accent); color: #86efac; }
-    .written-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
-    .written-table th, .written-table td { padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); text-align: left; vertical-align: middle; }
-    .written-table th { color: var(--muted); font-weight: 600; font-size: 0.76rem; }
-    .reveal-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
-
-    /* Leaderboard & History */
-    .leaderboard { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 8px; }
-    .lb-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 13px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.9rem; }
-    .lb-row.rank-1 { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), var(--surface-2)); }
-    .lb-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
-    .lb-rank { width: 28px; text-align: center; font-weight: 800; flex-shrink: 0; }
-    .lb-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .lb-score { font-size: 1rem; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); flex-shrink: 0; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
-    .stat-card { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 11px; text-align: center; }
-    .stat-val { font-size: 1.3rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-    .stat-lbl { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
-    .history-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
-    .history-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.85rem; }
-    .history-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .history-thumb { width: 40px; height: 40px; border-radius: 7px; object-fit: cover; background: var(--surface-3); flex-shrink: 0; }
-    .history-info { min-width: 0; }
-    .history-title { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .history-meta { color: var(--muted); font-size: 0.77rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .history-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; font-weight: 700; font-size: 0.8rem; }
-    .history-right a { color: var(--accent); text-decoration: none; }
-    .pts-badge { padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-    .pts-2 { background: rgba(29, 185, 84, 0.2); color: #86efac; }
-    .pts-1 { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
-    .pts-0 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
-    .pts-multi { background: rgba(59, 130, 246, 0.18); color: #bfdbfe; }
-    .note { font-size: 0.78rem; color: var(--muted); margin: 0; }
-
-    /* Mobile Player View */
-    .color-picker { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-    .color-dot-btn { width: 34px; height: 34px; border-radius: 50%; padding: 0; border: 3px solid transparent; }
-    .color-dot-btn.selected { border-color: #fff; transform: scale(1.1); box-shadow: 0 0 12px rgba(255, 255, 255, 0.45); }
-    .player-status-banner {
-      text-align: center; padding: 13px; border-radius: 12px;
-      background: var(--surface-2); border: 1px solid var(--border); display: grid; gap: 4px;
-    }
-    .player-status-banner.win { background: rgba(29, 185, 84, 0.2); border-color: var(--accent); color: #dcfce7; }
-    .player-status-banner.late { background: rgba(245, 158, 11, 0.15); border-color: var(--warn); color: #fef3c7; }
-    .player-status-banner.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fee2e2; }
-    .p-timer { font-size: 1.85rem; font-weight: 900; font-variant-numeric: tabular-nums; line-height: 1.1; }
-
-    /* Tabs on Phone (Buzzer / Écrit / Vocal) */
-    .input-tabs {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px;
-      padding: 5px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
-    }
-    .tab-btn {
-      padding: 10px 8px; border-radius: 9px; font-size: 0.86rem; font-weight: 700;
-      background: transparent; color: var(--muted); border: 1px solid transparent;
-    }
-    .tab-btn.active {
-      background: var(--accent-soft); color: var(--text); border-color: rgba(29, 185, 84, 0.65);
-    }
-
-    .vocal-big-box {
-      padding: 12px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border);
-      display: grid; gap: 10px;
-    }
-    .vocal-btns-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-big-mic {
-      display: grid; justify-items: center; gap: 4px; padding: 14px 8px;
-      border-radius: 12px; background: var(--surface-3); border: 1px solid var(--border);
-      color: var(--text); font-size: 0.85rem; font-weight: 700;
-    }
-    .btn-big-mic .ico { font-size: 1.65rem; line-height: 1; }
-
-    .buzzer-stage { display: grid; justify-items: center; gap: 10px; padding: 12px 0 6px; }
-    .buzz-btn {
-      width: min(240px, 70vw); height: min(240px, 70vw); border-radius: 50%;
-      font-size: 1.75rem; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; color: #fff;
-      background: radial-gradient(circle at 35% 28%, #ff6b6b 0%, #dc2626 58%, #991b1b 100%);
-      border: 8px solid #3f1818;
-      box-shadow: 0 14px 0 #7f1d1d, 0 20px 34px rgba(220, 38, 38, 0.45), inset 0 6px 14px rgba(255, 255, 255, 0.25);
-      touch-action: manipulation; user-select: none; -webkit-user-select: none;
-    }
-    .buzz-btn.armed { animation: pulseBuzz 1.6s infinite ease-in-out; }
-    @keyframes pulseBuzz {
-      0%, 100% { box-shadow: 0 14px 0 #7f1d1d, 0 20px 34px rgba(220, 38, 38, 0.42), inset 0 6px 14px rgba(255, 255, 255, 0.25); }
-      50% { box-shadow: 0 14px 0 #7f1d1d, 0 24px 46px rgba(239, 68, 68, 0.7), inset 0 6px 18px rgba(255, 255, 255, 0.35); }
-    }
-    .buzz-btn:active:not(:disabled) { transform: translateY(10px) scale(0.98); box-shadow: 0 4px 0 #7f1d1d, 0 8px 18px rgba(220, 38, 38, 0.35); }
-    .buzz-btn.winner {
-      background: radial-gradient(circle at 35% 28%, #4ade80 0%, #16a34a 60%, #14532d 100%);
-      border-color: #143d22; box-shadow: 0 12px 0 #14532d, 0 0 40px rgba(34, 197, 94, 0.65);
-      color: #052e16; animation: none; opacity: 1 !important;
-    }
-    .buzz-btn.locked, .buzz-btn:disabled {
-      background: radial-gradient(circle at 35% 28%, #475569 0%, #334155 60%, #1e293b 100%);
-      border-color: #0f172a; box-shadow: 0 8px 0 #0f172a; color: #94a3b8; animation: none; opacity: 0.75;
-    }
-    .p-reveal-box {
-      display: flex; gap: 12px; align-items: center; padding: 12px;
-      border-radius: 12px; background: var(--surface-2); border: 1px solid rgba(59, 130, 246, 0.45);
-    }
-    .p-reveal-box img { width: 62px; height: 62px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
-
-    @media (max-width: 760px) {
-      .grid-filters, .stats-grid { grid-template-columns: 1fr 1fr; }
-      .room-layout, .room-opts-grid { grid-template-columns: 1fr; }
-      .shortcut-hint { display: none; }
-    }
-    @media (max-width: 560px) {
-      .grid-auth, .grid-filters, .modes, .guess-grid { grid-template-columns: 1fr; }
-      .player-layout { grid-template-columns: 1fr; justify-items: center; text-align: center; }
-      .timer-top { justify-content: center; }
-      .volume-wrap { margin-left: 0; width: 100%; justify-content: center; }
-    }
-  </style>
+  <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
+  <link rel="stylesheet" href="./style.css?v=2" />
 </head>
 <body>
-  <!-- VUE HÔTE (PC + SPOTIFY) -->
+  <!-- ============================================================
+       VUE HÔTE (PC + SPOTIFY)
+       ============================================================ -->
   <div id="hostView" class="container">
     <header>
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Hôte Premium + Téléphones (Buzzer, Écrit &amp; Vocal)</p>
+          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney</p>
         </div>
       </div>
       <div class="header-pills">
@@ -424,7 +52,7 @@
       <div id="authConnected" class="hidden">
         <div class="connected-bar">
           <div><span>Connecté : </span><strong id="userName">—</strong><span id="userPlan"></span></div>
-          <span style="font-size:0.8rem;">OAuth 2.0 PKCE actif</span>
+          <span class="note">OAuth 2.0 PKCE actif</span>
         </div>
       </div>
     </section>
@@ -432,14 +60,16 @@
     <!-- 2. Salle Multijoueur -->
     <section class="card">
       <h2 class="card-title">
-        <span>2. Salle Multijoueur — Téléphones</span>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <span>2. Salle Multijoueur — Buzz puis réponse masquée</span>
+        <div class="title-actions">
           <span id="roomStatusBadge" class="pill"><span class="dot"></span><span>Fermée (mode solo)</span></span>
           <button id="btnOpenRoom" class="btn-primary btn-small" type="button">Ouvrir une salle</button>
           <button id="btnCloseRoom" class="btn-danger hidden" type="button">Fermer la salle</button>
         </div>
       </h2>
-      <p id="roomClosedHint" class="note">Ouvre une salle pour obtenir un QR code et un code à 5 caractères. Par défaut, chaque joueur choisit librement sur son téléphone entre Buzzer, Écrit et Vocal (sans compte Spotify).</p>
+      <p id="roomClosedHint" class="note">
+        Ouvre une salle pour obtenir un QR code et un code à 5 caractères. Pour répondre, un joueur doit <strong>d'abord buzzer</strong> : il met la musique en pause, bloque tous les autres, saisit/dicte sa réponse en secret, et s'il se trompe il est éliminé de la manche pendant que les autres reprennent la main.
+      </p>
 
       <div id="roomOpenBody" class="hidden">
         <div class="room-layout">
@@ -454,26 +84,36 @@
               <button id="btnCopyRoomUrl" class="btn-secondary btn-small" type="button">Copier</button>
               <button id="btnOpenTestPlayer" class="btn-secondary btn-small" type="button">Tester ↗</button>
             </div>
-            <div>
-              <label for="roomModeSelect">Mode des téléphones</label>
-              <select id="roomModeSelect">
-                <option value="hybrid" selected>Libre (au choix sur téléphone : Buzzer, Écrit ou Vocal)</option>
-                <option value="written">Écrit &amp; Vocal uniquement (réponses secrètes)</option>
-                <option value="buzzer">Buzzer oral uniquement (pause auto au 1er appui)</option>
-              </select>
+            <div class="room-selects-grid">
+              <div>
+                <label for="roomModeSelect">Mécanisme de réponse</label>
+                <select id="roomModeSelect">
+                  <option value="buzzer_then_write" selected>Buzz → Écrire / Dicter (secret)</option>
+                  <option value="buzzer_oral">Buzz oral classique</option>
+                </select>
+              </div>
+              <div>
+                <label for="answerTimeSelect">Délai après buzz</label>
+                <select id="answerTimeSelect">
+                  <option value="20">20 secondes</option>
+                  <option value="30" selected>30 secondes</option>
+                  <option value="45">45 secondes</option>
+                  <option value="0">Illimité</option>
+                </select>
+              </div>
             </div>
             <div class="room-opts-grid">
-              <label class="check-row" style="margin-top:0;"><input id="optLockFirstAnswer" type="checkbox" checked /><span>1re réponse : pause &amp; blocage des autres</span></label>
-              <label class="check-row" style="margin-top:0;"><input id="optLockoutWrong" type="checkbox" checked /><span>Bloquer le joueur après erreur</span></label>
-              <label class="check-row" style="margin-top:0;"><input id="optWrongPenalty" type="checkbox" /><span>Pénalité erreur (-1 pt)</span></label>
-              <label class="check-row" style="margin-top:0;"><input id="optBuzzAfterEnd" type="checkbox" checked /><span>Répondre / buzzer après les 30 s</span></label>
-              <label class="check-row" style="margin-top:0;"><input id="optSfx" type="checkbox" checked /><span>Sons buzzer / victoire</span></label>
-              <label class="check-row" style="margin-top:0;"><input id="optTickSfx" type="checkbox" /><span>Bip 5 dernières secondes</span></label>
+              <label class="check-row compact"><input id="optHideOnHost" type="checkbox" checked /><span>Masquer la proposition sur le PC (anti-spoiler TV)</span></label>
+              <label class="check-row compact"><input id="optAutoJudge" type="checkbox" /><span>Arbitrage auto (gagne si 2/2, rejette si 0/2)</span></label>
+              <label class="check-row compact"><input id="optWrongPenalty" type="checkbox" /><span>Pénalité mauvaise réponse (-1 pt)</span></label>
+              <label class="check-row compact"><input id="optBuzzAfterEnd" type="checkbox" checked /><span>Autoriser le buzz après les 30 s</span></label>
+              <label class="check-row compact"><input id="optSfx" type="checkbox" checked /><span>Sons buzzer / victoire / erreur</span></label>
+              <label class="check-row compact"><input id="optTickSfx" type="checkbox" /><span>Bip 5 dernières secondes</span></label>
             </div>
           </div>
         </div>
         <div class="players-box">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="players-head">
             <span class="note"><strong id="playersCount" style="color:var(--text);">0</strong> joueur(s)</span>
             <span class="note">Si un Wi-Fi bloque PeerJS : passe en 4G/5G ou change le DNS privé.</span>
           </div>
@@ -482,18 +122,28 @@
       </div>
     </section>
 
-    <!-- 3. Critères -->
+    <!-- 3. Critères de tirage -->
     <section class="card">
       <h2 class="card-title">3. Critères de tirage aléatoire</h2>
       <div class="grid-filters">
         <div><label for="startYear">Année début</label><input id="startYear" type="number" min="1900" max="2026" value="1980" /></div>
-        <div><label for="endYear">Année fin</label><input id="endYear" type="number" min="1900" max="2026" value="2009" /></div>
+        <div><label for="endYear">Année fin</label><input id="endYear" type="number" min="1900" max="2026" value="2026" /></div>
+        <div>
+          <label for="originSelect">Langue / Origine</label>
+          <select id="originSelect">
+            <option value="all">Toutes origines</option>
+            <option value="fr_en" selected>Uniquement français ou anglo-saxon</option>
+            <option value="fr">Uniquement français</option>
+            <option value="en">Uniquement anglo-saxon</option>
+          </select>
+        </div>
         <div>
           <label for="genreSelect">Style musical</label>
           <select id="genreSelect">
             <option value="">Tous les styles</option>
+            <option value="disney">Musiques Disney</option>
             <option value="pop">Pop</option>
-            <option value="rock" selected>Rock</option>
+            <option value="rock">Rock</option>
             <option value="french pop">Pop française</option>
             <option value="chanson">Chanson française</option>
             <option value="hip-hop">Hip-Hop / Rap</option>
@@ -522,51 +172,75 @@
         <div>
           <label for="poolStrategy">Étendue du tirage</label>
           <select id="poolStrategy">
-            <option value="popular" selected>Populaire (top 200 / an)</option>
-            <option value="wide">Catalogue élargi (offset 1 000 + lettre)</option>
+            <option value="popular" selected>Populaire</option>
+            <option value="wide">Catalogue élargi</option>
           </select>
         </div>
       </div>
+
+      <p id="filterNote" class="note" style="margin-top:8px;">
+        Astuce : Spotify ne propose pas de filtre natif par langue ; les filtres <em>Français / Anglo-saxon</em> et <em>Disney</em> combinent genres, mots-clés et filtrage d'écriture/vocabulaire (une exception peut parfois passer).
+      </p>
+
       <div class="modes" role="radiogroup" aria-label="Mode d'écoute">
         <label class="mode-option"><input type="radio" name="playMode" value="start30" checked /><span>30 s depuis le début</span></label>
         <label class="mode-option"><input type="radio" name="playMode" value="end30" /><span>30 s avant la fin</span></label>
         <label class="mode-option"><input type="radio" name="playMode" value="full" /><span>Morceau complet</span></label>
       </div>
-      <label class="check-row"><input id="excludeNoise" type="checkbox" checked /><span>Exclure karaoké, tributes, reprises, live, remix, instrumentales et démos</span></label>
+      <label class="check-row"><input id="excludeNoise" type="checkbox" checked /><span>Exclure karaoké, tributes, reprises, boîtes à musique, berceuses, live, remix, instrumentales et démos</span></label>
       <button id="btnFindPlay" class="btn-primary btn-launch" type="button" disabled>Trouver &amp; lancer un morceau aléatoire</button>
     </section>
 
     <!-- 4. Manche en cours -->
     <section class="card">
       <h2 class="card-title">
-        <span>4. Écoute, décompte &amp; réponses</span>
+        <span>4. Écoute, décompte &amp; arbitrage</span>
         <span id="roundLabel" class="mini-pill">Aucune manche lancée</span>
       </h2>
 
+      <!-- Encadré d'arbitrage actif (buzz / réponse soumise) -->
       <div id="buzzSpotlight" class="buzz-spotlight hidden">
         <div class="buzz-head">
           <div class="buzz-winner">
             <span id="buzzWinnerDot" class="buzz-winner-dot"></span>
             <div>
-              <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.08em;color:#fde68a;font-weight:800;">A la main !</div>
+              <div id="buzzKicker" class="buzz-kicker">A la main !</div>
               <div id="buzzWinnerName" class="buzz-winner-name">—</div>
             </div>
           </div>
           <span id="buzzWinnerMeta" class="mini-pill">Lecture en pause</span>
         </div>
-        <div id="buzzQueueList" class="buzz-queue"></div>
+
+        <div id="buzzAnswerArea" class="buzz-answer-area hidden">
+          <div id="buzzMaskedBanner" class="buzz-masked hidden">
+            <span>Proposition masquée (mode anti-spoiler TV)</span>
+            <button id="btnToggleHostReveal" class="btn-secondary btn-small" type="button">👁️ Afficher pour l'hôte</button>
+          </div>
+          <div id="buzzPlainArea" class="buzz-plain">
+            <div class="buzz-submitted-text">
+              <span>Titre : <strong id="buzzSubTitle">—</strong></span>
+              <span>Artiste : <strong id="buzzSubArtist">—</strong></span>
+            </div>
+            <div class="chips">
+              <span id="buzzAutoTitleChip" class="chip">Titre : —</span>
+              <span id="buzzAutoArtistChip" class="chip">Artiste : —</span>
+              <button id="btnHideHostReveal" class="btn-secondary btn-small hidden" type="button">🙈 Remasquer</button>
+            </div>
+          </div>
+        </div>
+
         <div class="buzz-actions">
           <button id="btnBuzzTitle" class="btn-secondary btn-small" type="button">Titre (+1)</button>
           <button id="btnBuzzArtist" class="btn-secondary btn-small" type="button">Artiste (+1)</button>
           <button id="btnBuzzBoth" class="btn-primary btn-small" type="button">Les deux (+2) &amp; révéler</button>
-          <button id="btnBuzzWrong" class="btn-danger-solid btn-small" type="button">Mauvaise réponse</button>
-          <button id="btnBuzzCancel" class="btn-secondary btn-small" type="button">Annuler &amp; reprendre</button>
+          <button id="btnBuzzPartialResume" class="btn-reveal btn-small hidden" type="button">Valider point(s) &amp; reprendre</button>
+          <button id="btnBuzzWrong" class="btn-danger-solid btn-small" type="button">Mauvaise réponse (bloquer &amp; reprendre)</button>
+          <button id="btnBuzzCancel" class="btn-secondary btn-small" type="button">Annuler buzz</button>
         </div>
       </div>
 
-      <div id="writtenProgressBar" class="written-progress hidden">
-        <span id="writtenProgressText">0 / 0 réponse(s) reçue(s)</span>
-        <div id="writtenDots" class="written-dots"></div>
+      <div id="allLockedBanner" class="banner hidden" style="margin-bottom:12px;">
+        Tous les joueurs connectés ont tenté leur chance sans trouver — clique sur <strong>Révéler</strong> pour afficher la réponse.
       </div>
 
       <div class="player-layout">
@@ -588,6 +262,7 @@
         </div>
       </div>
 
+      <!-- Saisie Solo (uniquement quand la salle est fermée) -->
       <form id="guessForm" class="guess-box" autocomplete="off">
         <div class="voice-header" style="margin-bottom:8px;">
           <span class="note" style="font-weight:600;">Ta réponse (solo)</span>
@@ -625,6 +300,7 @@
         <div class="volume-wrap"><span>Vol.</span><input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" /></div>
       </div>
 
+      <!-- Panneau de révélation finale -->
       <div id="revealPanel" class="reveal-panel hidden">
         <div class="reveal-head">
           <div id="revealVerdict" class="verdict-banner neutral">—</div>
@@ -639,10 +315,11 @@
           <p id="revealAlbum">—</p>
           <a id="revealLink" href="#" target="_blank" rel="noopener noreferrer">Ouvrir sur Spotify ↗</a>
         </div>
-        <div id="multiWrittenGrading" class="grading-block hidden">
+        <div id="multiAttemptsWrap" class="grading-block hidden">
+          <span class="note" style="font-weight:700;">Tentatives de la manche (affichées uniquement après révélation) :</span>
           <table class="written-table">
-            <thead><tr><th>Joueur</th><th>Réponse saisie / dictée</th><th>Titre</th><th>Artiste</th></tr></thead>
-            <tbody id="writtenGradingTable"></tbody>
+            <thead><tr><th>Joueur</th><th>Proposition</th><th>Résultat</th></tr></thead>
+            <tbody id="multiAttemptsTable"></tbody>
           </table>
         </div>
         <div id="multiBuzzerGrading" class="grading-block hidden">
@@ -677,14 +354,16 @@
     </section>
   </div>
 
-  <!-- VUE TÉLÉPHONE / JOUEUR -->
+  <!-- ============================================================
+       VUE TÉLÉPHONE / JOUEUR
+       ============================================================ -->
   <div id="joinView" class="container mobile-narrow hidden">
     <header>
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Joueur</h1>
-          <p class="subtitle">Buzzer, saisie écrite &amp; dictée vocale</p>
+          <p class="subtitle">Buzze d'abord, écris ou dicte ensuite</p>
         </div>
       </div>
       <div class="header-pills">
@@ -697,7 +376,7 @@
       <div style="display:grid;gap:12px;">
         <div>
           <label for="joinCodeInput">Code de salle (5 caractères)</label>
-          <input id="joinCodeInput" type="text" maxlength="6" placeholder="EX : 4XTHF" style="text-transform:uppercase;letter-spacing:0.14em;font-weight:800;text-align:center;font-size:1.25rem;" />
+          <input id="joinCodeInput" type="text" maxlength="6" placeholder="EX : 4XTHF" class="code-input" />
         </div>
         <div>
           <label for="joinNameInput">Ton pseudo</label>
@@ -714,7 +393,7 @@
     </section>
 
     <section id="playerRoomCard" class="card hidden" style="display:grid;gap:12px;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+      <div class="player-topbar">
         <div style="display:flex;align-items:center;gap:8px;">
           <span id="pMyColorDot" class="p-swatch"></span>
           <strong id="pMyName">—</strong>
@@ -730,65 +409,67 @@
         <div id="pStatusText" style="font-weight:800;">En attente du lancement…</div>
         <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
           <span id="pTimer" class="p-timer">--:--</span>
-          <span id="pModeBadge" class="mini-pill">Écrit</span>
+          <span id="pModeBadge" class="mini-pill">Buzzer</span>
         </div>
       </div>
 
-      <!-- Choix du mode directement sur le téléphone -->
-      <div id="pInputTabs" class="input-tabs" role="tablist" aria-label="Mode de réponse">
-        <button id="tabBuzzer" class="tab-btn" type="button" data-tab="buzzer">⚡ Buzzer</button>
-        <button id="tabWritten" class="tab-btn active" type="button" data-tab="written">⌨️ Écrit</button>
-        <button id="tabVocal" class="tab-btn" type="button" data-tab="vocal">🎙️ Vocal</button>
-      </div>
+      <!-- Notification temporaire privée / neutre -->
+      <div id="pFeedbackBanner" class="banner hidden"></div>
 
-      <!-- Panneau Buzzer -->
-      <div id="pBuzzerStage" class="buzzer-stage hidden">
+      <!-- 1. Zone Buzzer (visible tant que personne n'écrit ou si bloqué/en attente) -->
+      <div id="pBuzzerStage" class="buzzer-stage">
         <button id="btnBuzz" class="buzz-btn" type="button" disabled>PRÊT</button>
-        <span id="pBuzzHint" class="note">Le buzzer s'active dès que la musique démarre.</span>
+        <span id="pBuzzHint" class="note">Buzze en premier pour bloquer les autres et saisir ta réponse.</span>
       </div>
 
-      <!-- Panneau Écrit + Vocal (champs partagés) -->
-      <form id="pAnswerForm" style="display:grid;gap:10px;" autocomplete="off">
+      <!-- 2. Zone Réponse (S'OUVRE UNIQUEMENT APRÈS AVOIR BUZZÉ EN PREMIER) -->
+      <form id="pAnswerForm" class="answer-sheet hidden" autocomplete="off">
+        <div class="input-tabs" role="tablist">
+          <button id="tabWritten" class="tab-btn active" type="button" data-tab="written">⌨️ Écrit</button>
+          <button id="tabVocal" class="tab-btn" type="button" data-tab="vocal">🎙️ Vocal</button>
+        </div>
+
         <div class="voice-header">
-          <span class="note" style="font-weight:700;">Ta réponse (modifiable jusqu'à la révélation)</span>
+          <span class="note" style="font-weight:700;">Tu as la main ! <strong id="pAnswerCountdown" style="color:var(--warn);"></strong></span>
           <button id="pVoiceLang" class="btn-secondary btn-small" type="button">Langue : FR</button>
         </div>
 
-        <!-- Gros contrôles visibles dans l'onglet Vocal -->
         <div id="pVocalBigControls" class="vocal-big-box hidden">
           <div id="pVocalNoApi" class="banner hidden">
-            La reconnaissance vocale intégrée n'est pas disponible sur ce navigateur (ex. Firefox Android). Ouvre cette page dans <strong>Chrome</strong>, <strong>Samsung Internet</strong> ou <strong>Safari</strong>, ou utilise le micro de ton clavier dans les champs ci-dessous.
+            Dictée vocale intégrée indisponible sur ce navigateur. Utilise le micro du clavier ou bascule sur <strong>Chrome</strong> / <strong>Safari</strong>.
           </div>
           <div id="pVocalBtnsRow" class="vocal-btns-row">
-            <button id="btnBigMicTitle" class="btn-big-mic" type="button" data-target="pGuessTitle" data-group="player" data-idle="Dicter le titre" disabled>
+            <button id="btnBigMicTitle" class="btn-big-mic" type="button" data-target="pGuessTitle" data-group="player" data-idle="Dicter le titre">
               <span class="ico">🎙️</span><span>Dicter le titre</span>
             </button>
-            <button id="btnBigMicArtist" class="btn-big-mic" type="button" data-target="pGuessArtist" data-group="player" data-idle="Dicter l'artiste" disabled>
+            <button id="btnBigMicArtist" class="btn-big-mic" type="button" data-target="pGuessArtist" data-group="player" data-idle="Dicter l'artiste">
               <span class="ico">🎙️</span><span>Dicter l'artiste</span>
             </button>
           </div>
-          <span class="note">Si la musique gêne le micro, parle près du téléphone. Vérifie le texte rempli ci-dessous puis envoie.</span>
         </div>
 
         <div>
           <label for="pGuessTitle">Titre du morceau</label>
           <div class="input-mic-row">
-            <input id="pGuessTitle" type="text" maxlength="80" placeholder="Saisis ou dicte le titre..." disabled />
-            <button type="button" class="btn-mic p-inline-mic" data-target="pGuessTitle" data-group="player" title="Dicter le titre" disabled>🎙️</button>
+            <input id="pGuessTitle" type="text" maxlength="80" placeholder="Titre..." />
+            <button type="button" class="btn-mic p-inline-mic" data-target="pGuessTitle" data-group="player" title="Dicter le titre">🎙️</button>
           </div>
         </div>
         <div>
           <label for="pGuessArtist">Artiste / Groupe</label>
           <div class="input-mic-row">
-            <input id="pGuessArtist" type="text" maxlength="80" placeholder="Saisis ou dicte l'artiste..." disabled />
-            <button type="button" class="btn-mic p-inline-mic" data-target="pGuessArtist" data-group="player" title="Dicter l'artiste" disabled>🎙️</button>
+            <input id="pGuessArtist" type="text" maxlength="80" placeholder="Artiste..." />
+            <button type="button" class="btn-mic p-inline-mic" data-target="pGuessArtist" data-group="player" title="Dicter l'artiste">🎙️</button>
           </div>
         </div>
         <div id="pVoiceStatus" class="voice-status"></div>
-        <button id="btnSubmitWritten" class="btn-primary" type="submit" disabled>Envoyer ma réponse</button>
-        <div id="pWrittenFeedback" class="note" style="text-align:center;color:#86efac;"></div>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;">
+          <button id="btnSubmitAnswer" class="btn-primary" type="submit">Envoyer ma réponse</button>
+          <button id="btnPassTurn" class="btn-secondary" type="button">Passer</button>
+        </div>
       </form>
 
+      <!-- Révélation finale (uniquement une fois la manche révélée) -->
       <div id="pRevealBox" class="p-reveal-box hidden">
         <img id="pRevealCover" alt="" class="hidden" />
         <div style="min-width:0;">
@@ -809,1441 +490,9 @@
     </section>
   </div>
 
-  <script>
-    (() => {
-      'use strict';
-
-      const DEFAULT_CLIENT_ID = '';
-      const SCOPES = ['streaming', 'user-read-email', 'user-read-private', 'user-read-playback-state', 'user-modify-playback-state'].join(' ');
-      const MAX_LIMIT = 10, MAX_OFFSET_CAP = 1000, POPULAR_OFFSET_CAP = 200;
-      const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
-      const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      const PLAYER_COLORS = ['#1db954', '#3b82f6', '#f59e0b', '#ec4899', '#a855f7', '#06b6d4', '#f97316', '#84cc16'];
-      const PEERJS_CDNS = ['https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js', 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
-      const QR_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
-      const ICE_SERVERS = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }];
-      const STORAGE = {
-        clientId: 'bt_sp_client_id', verifier: 'bt_sp_pkce_verifier', oauthState: 'bt_sp_oauth_state',
-        accessToken: 'bt_sp_access_token', refreshToken: 'bt_sp_refresh_token', expiresAt: 'bt_sp_expires_at',
-        playerId: 'bt_mp_player_id', playerName: 'bt_mp_player_name', playerColor: 'bt_mp_player_color'
-      };
-      const NOISE_REGEX = /\b(karaok[eé]|tribute|in the style of|made famous by|soundalike|lullaby|parody|commentary|interview|backing track|ringtone|cover version|piano cover|guitar cover|acoustic cover|live|remix|instrumental|demo|slowed|sped up|nightcore|8d audio|medley)\b/i;
-      const EDITION_WORDS_REGEX = /\b(remaster(ed)?|live|edit|mix|version|mono|stereo|deluxe|anniversary|demo|bonus|single|album|instrumental|explicit|clean|radio|extended|feat\.?|ft\.?|from|soundtrack|original|reissue|edition|acoustic|re-?recorded|(19|20)\d{2})\b/i;
-
-      const SFX = {
-        ctx: null, enabled: true,
-        unlock() {
-          try {
-            if (!this.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) this.ctx = new AC(); }
-            if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
-          } catch (_) {}
-        },
-        tone(freq, dur, type = 'sine', vol = 0.16, delay = 0) {
-          if (!this.enabled || !this.ctx) return;
-          try {
-            const now = this.ctx.currentTime + delay, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-            osc.type = type; osc.frequency.setValueAtTime(freq, now);
-            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
-            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            osc.connect(g); g.connect(this.ctx.destination); osc.start(now); osc.stop(now + dur + 0.02);
-          } catch (_) {}
-        },
-        buzz() { this.tone(587.33, 0.22, 'triangle', 0.22, 0); this.tone(880, 0.28, 'sine', 0.18, 0.04); },
-        queue() { this.tone(520, 0.09, 'sine', 0.1, 0); },
-        win() { this.tone(523.25, 0.14, 'triangle', 0.16, 0); this.tone(659.25, 0.14, 'triangle', 0.16, 0.08); this.tone(783.99, 0.26, 'triangle', 0.18, 0.16); },
-        wrong() { this.tone(185, 0.18, 'sawtooth', 0.12, 0); this.tone(138, 0.28, 'sawtooth', 0.12, 0.12); },
-        tick() { this.tone(900, 0.05, 'sine', 0.07, 0); }
-      };
-
-      const $ = id => document.getElementById(id);
-      const safeGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } };
-      const safeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
-      const safeRemove = k => { try { localStorage.removeItem(k); } catch (_) {} };
-      const getRedirectUri = () => window.location.origin + window.location.pathname;
-
-      function getRoomPrefix() {
-        const str = `${window.location.hostname}${window.location.pathname.replace(/index\.html$/i, '').replace(/\/+$/, '')}`;
-        let h = 2166136261;
-        for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
-        return `btsp-${(h >>> 0).toString(36).slice(0, 6)}`;
-      }
-      const makeHostPeerId = code => `${getRoomPrefix()}-${String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '')}`;
-      const generateRoomCode = (len = 5) => Array.from(crypto.getRandomValues(new Uint8Array(len)), b => ROOM_CHARS[b % ROOM_CHARS.length]).join('');
-      function getOrCreatePlayerId() {
-        let id = safeGet(STORAGE.playerId);
-        if (!id) { id = 'p_' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, '0')).join(''); safeSet(STORAGE.playerId, id); }
-        return id;
-      }
-
-      function loadScript(src) {
-        return new Promise((res, rej) => {
-          const s = document.createElement('script'); s.src = src; s.async = true;
-          s.onload = () => res(true); s.onerror = () => rej(new Error(`Chargement échoué : ${src}`));
-          document.head.appendChild(s);
-        });
-      }
-      async function ensurePeerJsLoaded() {
-        if (typeof window.Peer !== 'undefined') return true;
-        for (const url of PEERJS_CDNS) { try { await loadScript(url); if (typeof window.Peer !== 'undefined') return true; } catch (_) {} }
-        throw new Error('Impossible de charger PeerJS (vérifie le bloqueur ou la connexion).');
-      }
-      async function ensureQrLoaded() {
-        if (typeof window.QRCode !== 'undefined') return true;
-        try { await loadScript(QR_CDN); return typeof window.QRCode !== 'undefined'; } catch (_) { return false; }
-      }
-      function formatTime(ms, roundUp = false) {
-        const s = roundUp ? Math.ceil(Math.max(0, ms / 1000)) : Math.round(Math.max(0, ms / 1000));
-        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-      }
-      const modeLabel = m => (m === 'start30' ? '30 s début' : m === 'end30' ? '30 s fin' : 'Complet');
-
-      // Vérification floue (Levenshtein + variantes vocales)
-      function stripTrackDecorations(title) {
-        let s = String(title || '').replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, (m, inner) => EDITION_WORDS_REGEX.test(inner) ? '' : m);
-        const d = s.search(/\s+[-–—]\s+/);
-        if (d > 0 && EDITION_WORDS_REGEX.test(s.slice(d))) s = s.slice(0, d);
-        return s.trim() || String(title || '').trim();
-      }
-      function normalizeText(str) {
-        return String(str || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          .replace(/['’`]/g, ' ').replace(/&/g, ' ').replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim()
-          .replace(/^(the|a|an|le|la|les|l|un|une|des)\s+/, '');
-      }
-      function levenshtein(a, b) {
-        const m = a.length, n = b.length; if (!m) return n; if (!n) return m;
-        let prev = Array.from({ length: n + 1 }, (_, j) => j);
-        for (let i = 1; i <= m; i++) {
-          const curr = [i];
-          for (let j = 1; j <= n; j++) curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-          prev = curr;
-        }
-        return prev[n];
-      }
-      function evaluateSingle(guessRaw, targetRaw, isTitle = false) {
-        const ng = normalizeText(guessRaw); if (!ng) return 'skip';
-        const cands = [normalizeText(isTitle ? stripTrackDecorations(targetRaw) : targetRaw)];
-        if (isTitle) { const fn = normalizeText(targetRaw); if (fn && fn !== cands[0]) cands.push(fn); }
-        let best = 'miss';
-        for (const nt of cands) {
-          if (!nt) continue; if (ng === nt) return 'exact';
-          const maxLen = Math.max(ng.length, nt.length), sim = 1 - levenshtein(ng, nt) / maxLen;
-          if (sim >= 0.84) return 'exact';
-          if (sim >= 0.65 && ng.length >= 3) best = 'close';
-          else if (ng.length >= 4 && (nt.includes(ng) || ng.includes(nt)) && Math.min(ng.length, nt.length) / maxLen >= 0.58) best = 'close';
-        }
-        return best;
-      }
-      function evaluateArtists(guessRaw, artistsArr) {
-        if (!normalizeText(guessRaw)) return 'skip';
-        const names = (artistsArr || []).map(a => a.name).filter(Boolean); if (!names.length) return 'miss';
-        let best = 'miss';
-        for (const nm of [...names, names.join(' ')]) {
-          const st = evaluateSingle(guessRaw, nm, false);
-          if (st === 'exact') return 'exact'; if (st === 'close') best = 'close';
-        }
-        return best;
-      }
-      function evalBest(main, alts, fn) {
-        const list = Array.isArray(alts) && alts.length ? [main, ...alts] : [main];
-        let best = 'skip';
-        for (const c of list) {
-          if (!c || !String(c).trim()) continue;
-          const st = fn(c); if (st === 'exact') return 'exact';
-          if (st === 'close') best = 'close'; else if (best === 'skip') best = 'miss';
-        }
-        return best;
-      }
-      const statusLabel = st => st === 'exact' ? 'Exact' : st === 'close' ? 'Proche (toléré)' : st === 'skip' ? 'Non renseigné' : 'Raté';
-
-      // ============================================================
-      // Dictée vocale partagée (Web Speech API)
-      // ============================================================
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      const fieldAlts = { guessTitle: [], guessArtist: [], pGuessTitle: [], pGuessArtist: [] };
-      const voiceGroups = {
-        solo: { lang: 'fr-FR', langBtnId: 'soloVoiceLang', statusId: 'soloVoiceStatus', prefix: 'Dictée' },
-        player: { lang: 'fr-FR', langBtnId: 'pVoiceLang', statusId: 'pVoiceStatus', prefix: 'Langue' }
-      };
-      let activeRec = null, activeMicBtn = null;
-
-      function restoreMicBtn(btn) {
-        if (!btn) return;
-        btn.classList.remove('listening');
-        if (btn.dataset.idle) {
-          btn.textContent = '';
-          const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🎙️';
-          const lbl = document.createElement('span'); lbl.textContent = btn.dataset.idle;
-          btn.append(ico, lbl);
-        } else btn.textContent = '🎙️';
-      }
-      function setMicBtnListening(btn) {
-        btn.classList.add('listening');
-        if (btn.dataset.idle) {
-          btn.textContent = '';
-          const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '⏹️';
-          const lbl = document.createElement('span'); lbl.textContent = 'Arrêter';
-          btn.append(ico, lbl);
-        } else btn.textContent = '⏹️';
-      }
-      function stopActiveVoice() {
-        if (activeRec) { try { activeRec.abort(); } catch (_) {} }
-        if (activeMicBtn) restoreMicBtn(activeMicBtn);
-        activeRec = null; activeMicBtn = null;
-      }
-      function setVoiceMsg(gKey, text, kind = '') {
-        const box = $(voiceGroups[gKey].statusId); if (!box) return;
-        box.textContent = text; box.className = 'voice-status' + (kind ? ` ${kind}` : '');
-      }
-      function clearVoiceAlts(ids) { ids.forEach(id => { fieldAlts[id] = []; }); }
-
-      function initVoiceDictation() {
-        ['guessTitle', 'guessArtist', 'pGuessTitle', 'pGuessArtist'].forEach(id => {
-          const inp = $(id); if (inp) inp.addEventListener('input', () => { fieldAlts[id] = []; });
-        });
-        Object.values(voiceGroups).forEach(cfg => {
-          const btn = $(cfg.langBtnId); if (!btn) return;
-          if (!SpeechRec) { btn.classList.add('hidden'); return; }
-          btn.addEventListener('click', () => {
-            cfg.lang = cfg.lang === 'fr-FR' ? 'en-US' : 'fr-FR';
-            btn.textContent = `${cfg.prefix} : ${cfg.lang === 'fr-FR' ? 'FR' : 'EN'}`;
-          });
-        });
-
-        const allMicBtns = document.querySelectorAll('.btn-mic, .btn-big-mic');
-        if (!SpeechRec) {
-          allMicBtns.forEach(b => b.classList.add('hidden'));
-          $('pVocalNoApi')?.classList.remove('hidden');
-          $('pVocalBtnsRow')?.classList.add('hidden');
-          setVoiceMsg('player', 'Dictée intégrée indisponible ici : utilise le micro de ton clavier.');
-          return;
-        }
-        allMicBtns.forEach(btn => {
-          btn.addEventListener('click', () => {
-            const gKey = btn.dataset.group, targetId = btn.dataset.target, input = $(targetId);
-            if (!input || input.disabled) return;
-            if (activeRec && activeMicBtn === btn) { try { activeRec.stop(); } catch (_) {} return; }
-            stopActiveVoice();
-
-            const lang = voiceGroups[gKey].lang, rec = new SpeechRec();
-            rec.lang = lang; rec.continuous = false; rec.interimResults = true; rec.maxAlternatives = 3;
-            activeRec = rec; activeMicBtn = btn; setMicBtnListening(btn);
-            setVoiceMsg(gKey, `Écoute en cours (${lang === 'fr-FR' ? 'FR' : 'EN'})… parle près du micro.`, 'ok');
-
-            rec.onresult = ev => {
-              let fin = '', inter = ''; const alts = new Set();
-              for (let i = 0; i < ev.results.length; i++) {
-                const r = ev.results[i];
-                if (r.isFinal) {
-                  fin += r[0].transcript + ' ';
-                  for (let j = 0; j < r.length; j++) { const t = (r[j].transcript || '').trim(); if (t) alts.add(t); }
-                } else inter += r[0].transcript;
-              }
-              if (fin.trim()) { input.value = fin.trim(); fieldAlts[targetId] = Array.from(alts).slice(0, 5); }
-              else if (inter.trim()) input.value = inter.trim();
-            };
-            rec.onerror = ev => {
-              const msgs = {
-                'not-allowed': 'Autorisation micro refusée dans le navigateur.',
-                'audio-capture': 'Aucun micro détecté.',
-                'no-speech': 'Aucune voix détectée — réessaie plus près du micro.',
-                'network': 'Erreur réseau pendant la reconnaissance vocale.'
-              };
-              setVoiceMsg(gKey, msgs[ev.error] || `Erreur micro : ${ev.error}`, 'err');
-            };
-            rec.onend = () => {
-              if ($(voiceGroups[gKey].statusId)?.textContent.startsWith('Écoute')) {
-                setVoiceMsg(gKey, input.value ? 'Vérifie le texte puis clique sur Envoyer.' : '');
-              }
-              if (activeMicBtn === btn) { restoreMicBtn(btn); activeRec = null; activeMicBtn = null; }
-            };
-            try { rec.start(); } catch (_) { setVoiceMsg(gKey, 'Impossible de démarrer le micro.', 'err'); stopActiveVoice(); }
-          });
-        });
-      }
-
-      // ============================================================
-      // État global
-      // ============================================================
-      const state = {
-        sdkLoaded: false, sdkReady: false, isAuthenticated: false, refreshPromise: null,
-        player: null, deviceId: null, currentTrack: null, mode: 'start30', activeRangeLabel: '',
-        startPositionMs: 0, snippetDurationMs: 30000, isPlaying: false, hasStartedAudio: false,
-        hasEnteredWindow: false, roundFinished: false, revealed: false,
-        lastStatePosition: 0, lastStateTimestamp: 0, lastTickSec: -1, lastSyncPush: 0, timerId: null,
-        playedIds: new Set(), history: [], resetArmed: false, resetTimer: null
-      };
-      const mp = {
-        roomOpen: false, roomCode: '', roomMode: 'hybrid', peer: null, players: {},
-        roundId: 0, roundStatus: 'idle', buzzQueue: [], lockedOutIds: new Set(),
-        submittedAnswers: {}, currentRound: { titleWinnerIds: [], artistWinnerIds: [], penalties: {} },
-        buzzHold: false, lockFirstAnswer: true, lockoutWrong: true, wrongPenalty: false, allowBuzzAfterEnd: true, tickSfx: false, cleanupTimer: null
-      };
-
-      const el = {
-        hostView: $('hostView'), joinView: $('joinView'), btnSwitchToJoin: $('btnSwitchToJoin'), btnBackToHost: $('btnBackToHost'),
-        hostTopPlayersPill: $('hostTopPlayersPill'), hostTopPlayers: $('hostTopPlayers'),
-        hostTopScorePill: $('hostTopScorePill'), hostTopScore: $('hostTopScore'),
-        statusBadge: $('statusBadge'), statusBadgeText: $('statusBadgeText'),
-        envWarning: $('envWarning'), accountWarning: $('accountWarning'),
-        authForm: $('authForm'), authConnected: $('authConnected'), clientIdInput: $('clientIdInput'),
-        btnLogin: $('btnLogin'), btnLogout: $('btnLogout'), redirectUriText: $('redirectUriText'), btnCopyUri: $('btnCopyUri'),
-        userName: $('userName'), userPlan: $('userPlan'),
-        roomStatusBadge: $('roomStatusBadge'), btnOpenRoom: $('btnOpenRoom'), btnCloseRoom: $('btnCloseRoom'),
-        roomClosedHint: $('roomClosedHint'), roomOpenBody: $('roomOpenBody'), roomCodeBig: $('roomCodeBig'),
-        qrContainer: $('qrContainer'), roomJoinUrl: $('roomJoinUrl'), btnCopyRoomUrl: $('btnCopyRoomUrl'),
-        btnOpenTestPlayer: $('btnOpenTestPlayer'), roomModeSelect: $('roomModeSelect'),
-        optLockFirstAnswer: $('optLockFirstAnswer'), optLockoutWrong: $('optLockoutWrong'), optWrongPenalty: $('optWrongPenalty'), optBuzzAfterEnd: $('optBuzzAfterEnd'),
-        optSfx: $('optSfx'), optTickSfx: $('optTickSfx'), playersCount: $('playersCount'), playersList: $('playersList'),
-        startYear: $('startYear'), endYear: $('endYear'), genreSelect: $('genreSelect'),
-        poolStrategy: $('poolStrategy'), excludeNoise: $('excludeNoise'), btnFindPlay: $('btnFindPlay'),
-        roundLabel: $('roundLabel'), buzzSpotlight: $('buzzSpotlight'), buzzWinnerDot: $('buzzWinnerDot'),
-        buzzWinnerName: $('buzzWinnerName'), buzzWinnerMeta: $('buzzWinnerMeta'), buzzQueueList: $('buzzQueueList'),
-        btnBuzzTitle: $('btnBuzzTitle'), btnBuzzArtist: $('btnBuzzArtist'), btnBuzzBoth: $('btnBuzzBoth'),
-        btnBuzzWrong: $('btnBuzzWrong'), btnBuzzCancel: $('btnBuzzCancel'),
-        writtenProgressBar: $('writtenProgressBar'), writtenProgressText: $('writtenProgressText'), writtenDots: $('writtenDots'),
-        coverBox: $('coverBox'), coverPlaceholder: $('coverPlaceholder'), coverImg: $('coverImg'), eqAnim: $('eqAnim'),
-        timerDisplay: $('timerDisplay'), modePill: $('modePill'), criteriaHintPill: $('criteriaHintPill'),
-        progressFill: $('progressFill'), statusLine: $('statusLine'),
-        guessForm: $('guessForm'), guessTitle: $('guessTitle'), guessArtist: $('guessArtist'),
-        btnVerify: $('btnVerify'), btnRevealOnlyHost: $('btnRevealOnlyHost'),
-        btnPauseResume: $('btnPauseResume'), btnReplay: $('btnReplay'), btnRevealTop: $('btnRevealTop'),
-        btnNextTrack: $('btnNextTrack'), volumeSlider: $('volumeSlider'),
-        revealPanel: $('revealPanel'), revealVerdict: $('revealVerdict'), soloChips: $('soloChips'),
-        verdictTitleChip: $('verdictTitleChip'), verdictArtistChip: $('verdictArtistChip'),
-        revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'),
-        multiBuzzerGrading: $('multiBuzzerGrading'), multiTitleChips: $('multiTitleChips'), multiArtistChips: $('multiArtistChips'),
-        multiWrittenGrading: $('multiWrittenGrading'), writtenGradingTable: $('writtenGradingTable'),
-        soloScoreToggles: $('soloScoreToggles'), btnToggleTitlePt: $('btnToggleTitlePt'), btnToggleArtistPt: $('btnToggleArtistPt'),
-        btnRevealNext: $('btnRevealNext'), hostLeaderboardWrap: $('hostLeaderboardWrap'), hostLeaderboard: $('hostLeaderboard'),
-        soloStatsGrid: $('soloStatsGrid'), statScore: $('statScore'), statRounds: $('statRounds'),
-        statRate: $('statRate'), statStreak: $('statStreak'), btnResetSession: $('btnResetSession'), historyList: $('historyList'),
-        pConnBadge: $('pConnBadge'), pConnBadgeText: $('pConnBadgeText'),
-        joinFormCard: $('joinFormCard'), joinCodeInput: $('joinCodeInput'), joinNameInput: $('joinNameInput'),
-        joinColorPicker: $('joinColorPicker'), joinError: $('joinError'), btnJoinRoom: $('btnJoinRoom'),
-        playerRoomCard: $('playerRoomCard'), pMyColorDot: $('pMyColorDot'), pMyName: $('pMyName'),
-        pRoomCodeLabel: $('pRoomCodeLabel'), pMyScore: $('pMyScore'), btnLeaveRoom: $('btnLeaveRoom'),
-        pStatusBanner: $('pStatusBanner'), pStatusText: $('pStatusText'), pTimer: $('pTimer'), pModeBadge: $('pModeBadge'),
-        pInputTabs: $('pInputTabs'), tabBuzzer: $('tabBuzzer'), tabWritten: $('tabWritten'), tabVocal: $('tabVocal'),
-        pBuzzerStage: $('pBuzzerStage'), btnBuzz: $('btnBuzz'), pBuzzHint: $('pBuzzHint'),
-        pAnswerForm: $('pAnswerForm'), pVocalBigControls: $('pVocalBigControls'),
-        btnBigMicTitle: $('btnBigMicTitle'), btnBigMicArtist: $('btnBigMicArtist'),
-        pGuessTitle: $('pGuessTitle'), pGuessArtist: $('pGuessArtist'),
-        btnSubmitWritten: $('btnSubmitWritten'), pWrittenFeedback: $('pWrittenFeedback'),
-        pRevealBox: $('pRevealBox'), pRevealCover: $('pRevealCover'), pRevealOutcome: $('pRevealOutcome'),
-        pRevealTitle: $('pRevealTitle'), pRevealArtist: $('pRevealArtist'), pRevealMeta: $('pRevealMeta'),
-        pLeaderboard: $('pLeaderboard'), btnWakeLock: $('btnWakeLock')
-      };
-
-      const setBadge = (t, k = '') => { el.statusBadgeText.textContent = t; el.statusBadge.className = 'pill' + (k ? ` ${k}` : ''); };
-      const setStatus = (t, k = '') => { el.statusLine.textContent = t; el.statusLine.className = 'status-line' + (k ? ` ${k}` : ''); };
-      const setRoomBadge = (t, k = '') => { el.roomStatusBadge.className = 'pill' + (k ? ` ${k}` : ''); const s = el.roomStatusBadge.querySelector('span:last-child'); if (s) s.textContent = t; };
-      const getSelectedMode = () => document.querySelector('input[name="playMode"]:checked')?.value || 'start30';
-      const getClientId = () => (el.clientIdInput.value || safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID).trim();
-
-      function getSortedLeaderboard() {
-        return Object.values(mp.players)
-          .sort((a, b) => (b.score - a.score) || (b.hits - a.hits) || a.name.localeCompare(b.name))
-          .map((p, i) => ({ id: p.id, name: p.name, color: p.color, score: p.score, hits: p.hits, online: p.online, rank: i + 1 }));
-      }
-      function recomputeAllPlayerScores() {
-        Object.values(mp.players).forEach(p => { p.score = 0; p.hits = 0; });
-        const apply = (tw = [], aw = [], pen = {}) => {
-          tw.forEach(id => { if (mp.players[id]) { mp.players[id].score += 1; mp.players[id].hits += 1; } });
-          aw.forEach(id => { if (mp.players[id]) { mp.players[id].score += 1; mp.players[id].hits += 1; } });
-          Object.entries(pen || {}).forEach(([id, v]) => { if (mp.players[id]) mp.players[id].score -= Number(v || 0); });
-        };
-        for (let i = state.history.length - 1; i >= 0; i--) if (state.history[i].isMulti) apply(state.history[i].titleWinnerIds, state.history[i].artistWinnerIds, state.history[i].penalties);
-        if (!state.revealed && state.currentTrack && mp.roomOpen) apply(mp.currentRound.titleWinnerIds, mp.currentRound.artistWinnerIds, mp.currentRound.penalties);
-      }
-      function renderLeaderboardInto(ul, lb, highlightId = '') {
-        ul.textContent = '';
-        if (!lb.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = 'En attente de joueurs…'; ul.appendChild(li); return; }
-        lb.forEach(e => {
-          const li = document.createElement('li'); li.className = 'lb-row' + (e.rank === 1 && e.score > 0 ? ' rank-1' : '');
-          if (highlightId && e.id === highlightId) li.style.borderColor = e.color;
-          const left = document.createElement('div'); left.className = 'lb-left';
-          const rk = document.createElement('span'); rk.className = 'lb-rank'; rk.textContent = e.score > 0 && e.rank <= 3 ? ['🥇', '🥈', '🥉'][e.rank - 1] : `#${e.rank}`;
-          const dot = document.createElement('span'); dot.className = 'p-swatch'; dot.style.background = e.color;
-          const nm = document.createElement('span'); nm.className = 'lb-name'; nm.textContent = e.name + (e.online ? '' : ' (hors ligne)');
-          left.append(rk, dot, nm);
-          const sc = document.createElement('span'); sc.className = 'lb-score'; sc.textContent = `${e.score} pt${Math.abs(e.score) > 1 ? 's' : ''}`;
-          li.append(left, sc); ul.appendChild(li);
-        });
-      }
-
-      // ============================================================
-      // OAuth 2.0 PKCE Spotify
-      // ============================================================
-      function randomStr(len = 64) {
-        const c = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
-        return Array.from(crypto.getRandomValues(new Uint8Array(len)), b => c[b % c.length]).join('');
-      }
-      async function codeChallenge(verifier) {
-        const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-        let bin = ''; new Uint8Array(digest).forEach(b => { bin += String.fromCharCode(b); });
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-      async function startLogin() {
-        const cid = el.clientIdInput.value.trim() || DEFAULT_CLIENT_ID;
-        if (!cid) { setStatus('Colle d\'abord ton Client ID Spotify.', 'error'); el.clientIdInput.focus(); return; }
-        if (location.protocol === 'file:' || location.hostname === 'localhost') { setStatus('Utilise une URL HTTPS ou http://127.0.0.1:<port>/ pour OAuth.', 'error'); return; }
-        safeSet(STORAGE.clientId, cid);
-        const ver = randomStr(64), chal = await codeChallenge(ver), st = randomStr(24);
-        safeSet(STORAGE.verifier, ver); safeSet(STORAGE.oauthState, st);
-        location.href = `https://accounts.spotify.com/authorize?${new URLSearchParams({ client_id: cid, response_type: 'code', redirect_uri: getRedirectUri(), scope: SCOPES, state: st, code_challenge_method: 'S256', code_challenge: chal })}`;
-      }
-      async function exchangeCodeForToken(code, retState) {
-        const exp = safeGet(STORAGE.oauthState); if (exp && retState !== exp) throw new Error('Paramètre OAuth "state" invalide.');
-        const cid = getClientId(), ver = safeGet(STORAGE.verifier); if (!cid || !ver) throw new Error('Session PKCE incomplète.');
-        const res = await fetch('https://accounts.spotify.com/api/token', {
-          method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({ client_id: cid, grant_type: 'authorization_code', code, redirect_uri: getRedirectUri(), code_verifier: ver })
-        });
-        const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error(d.error_description || d.error || `HTTP ${res.status}`);
-        saveTokens(d); safeRemove(STORAGE.verifier); safeRemove(STORAGE.oauthState);
-      }
-      function saveTokens(d) {
-        safeSet(STORAGE.accessToken, d.access_token);
-        if (d.refresh_token) safeSet(STORAGE.refreshToken, d.refresh_token);
-        safeSet(STORAGE.expiresAt, String(Date.now() + ((d.expires_in || 3600) * 1000) - 60000));
-      }
-      async function ensureValidAccessToken(force = false) {
-        if (!force) { const t = safeGet(STORAGE.accessToken), exp = Number(safeGet(STORAGE.expiresAt) || '0'); if (t && Date.now() < exp) return t; }
-        const rt = safeGet(STORAGE.refreshToken), cid = getClientId(); if (!rt || !cid) return null;
-        if (!state.refreshPromise) {
-          state.refreshPromise = (async () => {
-            try {
-              const res = await fetch('https://accounts.spotify.com/api/token', {
-                method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: new URLSearchParams({ client_id: cid, grant_type: 'refresh_token', refresh_token: rt })
-              });
-              const d = await res.json().catch(() => ({})); if (!res.ok) throw new Error('Refresh échoué');
-              saveTokens(d); return d.access_token;
-            } catch (_) { return null; } finally { state.refreshPromise = null; }
-          })();
-        }
-        return state.refreshPromise;
-      }
-      async function apiFetch(url, options = {}, retried = false) {
-        const token = await ensureValidAccessToken(retried); if (!token) throw new Error('Session expirée. Reconnecte-toi.');
-        const headers = new Headers(options.headers || {}); headers.set('Authorization', `Bearer ${token}`);
-        if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
-        const res = await fetch(url, { ...options, headers });
-        return (res.status === 401 && !retried) ? apiFetch(url, options, true) : res;
-      }
-      function logout() {
-        stopTimer(); stopActiveVoice();
-        if (state.player) { try { state.player.disconnect(); } catch (_) {} state.player = null; }
-        Object.assign(state, { deviceId: null, isAuthenticated: false, currentTrack: null, isPlaying: false, revealed: false, roundFinished: false });
-        Object.assign(mp, { roundStatus: 'idle', buzzQueue: [], buzzHold: false });
-        [STORAGE.accessToken, STORAGE.refreshToken, STORAGE.expiresAt, STORAGE.verifier, STORAGE.oauthState].forEach(safeRemove);
-        el.authForm.classList.remove('hidden'); el.authConnected.classList.add('hidden'); el.btnLogout.classList.add('hidden');
-        el.accountWarning.classList.add('hidden'); el.revealPanel.classList.add('hidden'); el.buzzSpotlight.classList.add('hidden');
-        el.writtenProgressBar.classList.add('hidden'); el.btnFindPlay.disabled = true;
-        setBadge('Non connecté'); setStatus('Déconnecté.'); updateControlsUI(); broadcastStateSync();
-      }
-
-      // ============================================================
-      // Spotify Web Playback SDK
-      // ============================================================
-      window.onSpotifyWebPlaybackSDKReady = () => { state.sdkReady = true; if (state.isAuthenticated && !state.player) initSpotifyPlayer(); };
-      function loadSpotifySDK() {
-        if (state.sdkLoaded || window.Spotify) { if (window.Spotify) state.sdkReady = true; return; }
-        state.sdkLoaded = true; const s = document.createElement('script'); s.src = 'https://sdk.scdn.co/spotify-player.js'; s.async = true;
-        s.onerror = () => { setBadge('SDK bloqué', 'err'); setStatus('SDK Spotify bloqué (bloqueur ou VPN).', 'error'); };
-        document.body.appendChild(s);
-      }
-      async function onAuthenticated() {
-        state.isAuthenticated = true; el.authForm.classList.add('hidden'); el.authConnected.classList.remove('hidden'); el.btnLogout.classList.remove('hidden');
-        setBadge('Initialisation…', 'warn');
-        try {
-          const res = await apiFetch('https://api.spotify.com/v1/me'); if (!res.ok) throw new Error(`Profil Spotify inaccessible (HTTP ${res.status}).`);
-          const p = await res.json(); el.userName.textContent = p.display_name || p.id || 'Utilisateur'; el.userPlan.textContent = p.product ? ` — forfait : ${p.product}` : '';
-          if (p.product && p.product !== 'premium') { el.accountWarning.textContent = 'Compte non Premium : la lecture intégrée risque d\'échouer.'; el.accountWarning.classList.remove('hidden'); }
-          else el.accountWarning.classList.add('hidden');
-        } catch (err) { setStatus(err.message, 'error'); }
-        if (state.sdkReady && !state.player) initSpotifyPlayer(); else { setStatus('Chargement du lecteur Spotify intégré…'); loadSpotifySDK(); }
-      }
-      function initSpotifyPlayer() {
-        if (!window.Spotify || state.player) return;
-        const player = new Spotify.Player({ name: 'BlindTest Spotify Multi', getOAuthToken: cb => { ensureValidAccessToken().then(t => { if (t) cb(t); }); }, volume: Number(el.volumeSlider.value) });
-        player.addListener('ready', ({ device_id }) => { state.deviceId = device_id; setBadge('Lecteur prêt', 'ok'); setStatus('Lecteur prêt ! Ouvre une salle ou lance une manche.', 'ok'); el.btnFindPlay.disabled = false; updateControlsUI(); });
-        player.addListener('not_ready', () => { state.deviceId = null; setBadge('Hors ligne', 'warn'); el.btnFindPlay.disabled = true; });
-        player.addListener('initialization_error', ({ message }) => { setBadge('Erreur SDK', 'err'); setStatus(`Erreur SDK : ${message}`, 'error'); });
-        player.addListener('authentication_error', ({ message }) => { setBadge('Erreur auth', 'err'); setStatus(`Erreur auth SDK : ${message}`, 'error'); });
-        player.addListener('account_error', ({ message }) => { setBadge('Premium requis', 'err'); el.accountWarning.textContent = `Spotify Premium requis : ${message}`; el.accountWarning.classList.remove('hidden'); });
-        player.addListener('playback_error', ({ message }) => setStatus(`Erreur lecture : ${message}`, 'error'));
-        player.addListener('player_state_changed', handlePlayerStateChanged);
-        player.connect().then(ok => { if (!ok) { setBadge('Échec connexion', 'err'); setStatus('Connexion du lecteur Spotify échouée.', 'error'); } });
-        state.player = player;
-      }
-
-      // ============================================================
-      // Recherche aléatoire Spotify
-      // ============================================================
-      const buildQuery = (y, g, p = '') => [p ? `${p}*` : '', g ? (g.includes(' ') ? `genre:"${g}"` : `genre:${g}`) : '', `year:${y}`].filter(Boolean).join(' ');
-      async function searchTracks(query, offset) {
-        const res = await apiFetch(`https://api.spotify.com/v1/search?${new URLSearchParams({ q: query, type: 'track', market: 'from_token', limit: String(MAX_LIMIT), offset: String(offset) })}`);
-        if (res.status === 429) throw new Error('Limite temporaire d\'appels Spotify (429). Patiente quelques secondes.');
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(`Erreur recherche Spotify : ${data?.error?.message || 'HTTP ' + res.status}`);
-        return data.tracks || { items: [], total: 0 };
-      }
-      function pickCandidate(items, mode, excludeNoise) {
-        const minDur = mode === 'full' ? 10000 : 31000;
-        let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDur);
-        if (excludeNoise) { const c = pool.filter(t => !NOISE_REGEX.test(t.name || '') && !NOISE_REGEX.test(t.album?.name || '')); if (!c.length) return null; pool = c; }
-        if (!pool.length) return null;
-        const fresh = pool.filter(t => !state.playedIds.has(t.id)), fp = fresh.length ? fresh : pool;
-        return fp[Math.floor(Math.random() * fp.length)];
-      }
-      async function queryAndPick(query, mode, cap, excludeNoise) {
-        const first = await searchTracks(query, 0); if (!first.items?.length || first.total === 0) return null;
-        const maxO = Math.max(0, Math.min(first.total, cap) - MAX_LIMIT), off = maxO > 0 ? Math.floor(Math.random() * (maxO + 1)) : 0;
-        let cand = null; if (off > 0) { const p = await searchTracks(query, off); if (p.items?.length) cand = pickCandidate(p.items, mode, excludeNoise); }
-        return cand || pickCandidate(first.items, mode, excludeNoise);
-      }
-      async function findRandomTrack(sy, ey, genre, mode, strategy, excludeNoise) {
-        const years = []; for (let y = sy; y <= ey; y++) years.push(y);
-        const cap = strategy === 'wide' ? MAX_OFFSET_CAP : POPULAR_OFFSET_CAP, maxA = Math.min(6, years.length);
-        for (let a = 0; a < maxA; a++) {
-          const year = years.splice(Math.floor(Math.random() * years.length), 1)[0]; let cand = null;
-          if (strategy === 'wide') { const l = ALPHABET[Math.floor(Math.random() * ALPHABET.length)]; setStatus(`Recherche élargie (${year}${genre ? ', ' + genre : ''}, « ${l}* »)…`); cand = await queryAndPick(buildQuery(year, genre, l), mode, cap, excludeNoise); }
-          if (!cand) { setStatus(`Recherche aléatoire (${year}${genre ? ', ' + genre : ''})…`); cand = await queryAndPick(buildQuery(year, genre), mode, cap, excludeNoise); }
-          if (!cand && excludeNoise && a === maxA - 1) cand = await queryAndPick(buildQuery(year, genre), mode, cap, false);
-          if (cand) return cand;
-        }
-        return null;
-      }
-
-      // ============================================================
-      // Multijoueur PeerJS — Hôte
-      // ============================================================
-      const getRoomJoinUrl = () => `${getRedirectUri()}?room=${encodeURIComponent(mp.roomCode)}`;
-      const sendToPlayer = (p, payload) => { if (p?.conn?.open) { try { p.conn.send(payload); } catch (_) {} } };
-
-      function buildStatePayloadFor(pid) {
-        const elapsed = Math.max(0, getEstimatedPositionMs() - state.startPositionMs);
-        const rem = state.currentTrack && !state.roundFinished ? Math.max(0, state.snippetDurationMs - elapsed) : 0;
-        const queue = mp.buzzQueue.map((q, i) => ({
-          rank: i + 1,
-          playerId: q.playerId,
-          name: q.name,
-          color: q.color,
-          isWritten: Boolean(q.isWritten),
-          deltaMs: i === 0 ? 0 : Math.max(0, Math.round(q.receivedAt - mp.buzzQueue[0].receivedAt))
-        }));
-        let revealData = null;
-        if (state.revealed && state.history.length && state.history[0].id === state.currentTrack?.id) {
-          const h = state.history[0], wt = (h.titleWinnerIds || []).includes(pid), wa = (h.artistWinnerIds || []).includes(pid), pen = (h.penalties || {})[pid] || 0;
-          revealData = { title: h.title, artist: h.artist, year: h.year, albumName: h.albumName, coverUrl: h.coverUrl, roundPts: (wt ? 1 : 0) + (wa ? 1 : 0) - pen };
-        }
-        return {
-          type: 'STATE_SYNC', roomCode: mp.roomCode, roomMode: mp.roomMode, roundId: mp.roundId,
-          roundStatus: mp.roundStatus, remainingMs: rem, durationMs: state.snippetDurationMs,
-          isPlaying: state.isPlaying && !mp.buzzHold && mp.roundStatus === 'playing',
-          hostTs: Date.now(), allowBuzzAfterEnd: mp.allowBuzzAfterEnd,
-          lockedOut: mp.lockedOutIds.has(pid),
-          alreadySubmitted: Boolean(mp.submittedAnswers[pid] && !mp.submittedAnswers[pid].rejected),
-          lockFirstAnswer: mp.lockFirstAnswer,
-          buzzQueue: queue, myScore: mp.players[pid]?.score || 0, leaderboard: getSortedLeaderboard(), reveal: revealData
-        };
-      }
-      function broadcastStateSync() { if (!mp.roomOpen) return; state.lastSyncPush = performance.now(); Object.values(mp.players).forEach(p => sendToPlayer(p, buildStatePayloadFor(p.id))); }
-
-      function renderHostPlayers() {
-        const all = Object.values(mp.players), online = all.filter(p => p.online).length;
-        el.playersCount.textContent = `${online} / ${all.length}`; el.hostTopPlayers.textContent = String(online);
-        el.hostTopPlayersPill.classList.toggle('hidden', !mp.roomOpen); el.hostTopScorePill.classList.toggle('hidden', mp.roomOpen);
-        el.playersList.textContent = '';
-        if (!all.length) { const sp = document.createElement('span'); sp.className = 'note'; sp.textContent = 'En attente des téléphones…'; el.playersList.appendChild(sp); }
-        else all.forEach(p => {
-          const hasSub = Boolean(mp.submittedAnswers[p.id] && !mp.submittedAnswers[p.id].rejected) && !state.revealed;
-          const chip = document.createElement('div'); chip.className = 'player-chip' + (p.online ? '' : ' offline') + (hasSub ? ' submitted' : '');
-          const dot = document.createElement('span'); dot.className = 'p-swatch'; dot.style.background = p.color;
-          const nm = document.createElement('strong'); nm.textContent = p.name;
-          const ping = document.createElement('span'); ping.className = 'p-ping'; ping.textContent = p.online ? (p.rttMs != null ? `~${p.rttMs} ms` : 'en ligne') : 'hors ligne';
-          const kick = document.createElement('button'); kick.type = 'button'; kick.className = 'p-kick'; kick.textContent = '×';
-          kick.title = `Retirer ${p.name}`; kick.addEventListener('click', () => kickPlayer(p.id));
-          chip.append(dot, nm, ping, kick); el.playersList.appendChild(chip);
-        });
-
-        const showWritten = mp.roomOpen && (mp.roomMode === 'written' || mp.roomMode === 'hybrid') && state.currentTrack && !state.revealed;
-        el.writtenProgressBar.classList.toggle('hidden', !showWritten);
-        if (showWritten) {
-          const isValidSub = id => Boolean(mp.submittedAnswers[id] && !mp.submittedAnswers[id].rejected);
-          const act = all.filter(p => p.online), cnt = act.filter(p => isValidSub(p.id)).length;
-          el.writtenProgressText.textContent = `${cnt} / ${act.length} réponse(s) écrite(s) / dictée(s)`;
-          el.writtenDots.textContent = '';
-          act.forEach(p => {
-            const b = document.createElement('span');
-            b.className = 'chip ' + (isValidSub(p.id) ? 'exact' : '');
-            b.textContent = (isValidSub(p.id) ? '✓ ' : '… ') + p.name;
-            el.writtenDots.appendChild(b);
-          });
-        }
-        const hasLb = mp.roomOpen || all.length > 0;
-        el.hostLeaderboardWrap.classList.toggle('hidden', !hasLb); el.soloStatsGrid.classList.toggle('hidden', hasLb);
-        if (hasLb) renderLeaderboardInto(el.hostLeaderboard, getSortedLeaderboard());
-      }
-
-      function renderBuzzSpotlight() {
-        const active = mp.buzzQueue[0];
-        if (!active || mp.roundStatus !== 'buzzed') { el.buzzSpotlight.classList.add('hidden'); return; }
-        el.buzzSpotlight.classList.remove('hidden');
-        el.buzzSpotlight.style.borderColor = active.color;
-        el.buzzWinnerDot.style.background = active.color;
-        el.buzzWinnerName.textContent = active.name;
-
-        const hasT = mp.currentRound.titleWinnerIds.includes(active.playerId);
-        const hasA = mp.currentRound.artistWinnerIds.includes(active.playerId);
-        el.btnBuzzTitle.textContent = hasT ? 'Titre ✓ (+1)' : 'Titre (+1)';
-        el.btnBuzzTitle.className = hasT ? 'btn-primary btn-small' : 'btn-secondary btn-small';
-        el.btnBuzzArtist.textContent = hasA ? 'Artiste ✓ (+1)' : 'Artiste (+1)';
-        el.btnBuzzArtist.className = hasA ? 'btn-primary btn-small' : 'btn-secondary btn-small';
-        el.btnBuzzWrong.textContent = (hasT || hasA) ? 'Passer au suivant' : (mp.wrongPenalty ? 'Mauvaise réponse (-1)' : 'Mauvaise réponse');
-
-        if (active.isWritten) {
-          el.buzzWinnerMeta.textContent = mp.lockFirstAnswer
-            ? '1re réponse • Pause & autres bloqués'
-            : '1re réponse • Lecture en pause';
-        } else {
-          el.buzzWinnerMeta.textContent = mp.lockFirstAnswer
-            ? 'Buzz • Pause & autres bloqués'
-            : (mp.buzzQueue.length > 1 ? `Pause • ${mp.buzzQueue.length - 1} en file` : 'Lecture en pause');
-        }
-
-        el.buzzQueueList.textContent = '';
-        if (active.isWritten && state.currentTrack) {
-          const ansChip = document.createElement('span');
-          ansChip.className = 'buzz-queue-item';
-          ansChip.style.color = '#f1f4f8';
-          ansChip.textContent = `Titre : « ${active.title || '—'} » • Artiste : « ${active.artist || '—'} »`;
-          el.buzzQueueList.appendChild(ansChip);
-
-          const ts = evalBest(active.title, active.titleAlts, c => evaluateSingle(c, state.currentTrack.name, true));
-          const as = evalBest(active.artist, active.artistAlts, c => evaluateArtists(c, state.currentTrack.artists));
-          const autoChip = document.createElement('span');
-          autoChip.className = 'buzz-queue-item';
-          autoChip.textContent = `Auto : Titre ${statusLabel(ts)} • Artiste ${statusLabel(as)}`;
-          el.buzzQueueList.appendChild(autoChip);
-        }
-
-        if (!mp.lockFirstAnswer || mp.buzzQueue.length > 1) {
-          mp.buzzQueue.forEach((q, i) => {
-            const s = document.createElement('span');
-            s.className = 'buzz-queue-item';
-            s.textContent = `#${i + 1} ${q.name} (${i === 0 ? '1er' : '+' + Math.max(0, Math.round(q.receivedAt - mp.buzzQueue[0].receivedAt)) + ' ms'})`;
-            el.buzzQueueList.appendChild(s);
-          });
-        }
-      }
-
-      async function openRoom(retries = 0) {
-        SFX.unlock(); if (mp.roomOpen && mp.peer) return;
-        el.btnOpenRoom.disabled = true; setRoomBadge('Ouverture…', 'warn');
-        try { await ensurePeerJsLoaded(); } catch (err) { setRoomBadge('Erreur PeerJS', 'err'); setStatus(err.message, 'error'); el.btnOpenRoom.disabled = false; return; }
-        const code = generateRoomCode(5), peer = new window.Peer(makeHostPeerId(code), { debug: 0, config: { iceServers: ICE_SERVERS } });
-        peer.on('open', () => {
-          mp.peer = peer; mp.roomCode = code; mp.roomOpen = true; mp.roomMode = el.roomModeSelect.value;
-          const url = getRoomJoinUrl(); el.roomCodeBig.textContent = code; el.roomJoinUrl.textContent = url;
-          el.roomClosedHint.classList.add('hidden'); el.roomOpenBody.classList.remove('hidden');
-          el.btnOpenRoom.classList.add('hidden'); el.btnCloseRoom.classList.remove('hidden');
-          setRoomBadge(`Salle ${code}`, 'ok'); renderQrCode(url);
-          if (mp.cleanupTimer) clearInterval(mp.cleanupTimer);
-          mp.cleanupTimer = setInterval(() => {
-            if (!mp.roomOpen) return; let ch = false; const now = Date.now();
-            Object.values(mp.players).forEach(p => { if (p.online && now - p.lastSeen > 15000) { p.online = false; ch = true; } });
-            if (ch) { renderHostPlayers(); broadcastStateSync(); }
-          }, 5000);
-          recomputeAllPlayerScores(); renderHostPlayers(); updateControlsUI();
-          setStatus(`Salle ${code} ouverte ! Les téléphones peuvent choisir Buzzer, Écrit ou Vocal.`, 'ok');
-        });
-        peer.on('connection', conn => {
-          conn.on('data', msg => handleIncomingHostMessage(conn, msg));
-          conn.on('close', () => { if (conn.playerId && mp.players[conn.playerId]?.conn === conn) { mp.players[conn.playerId].online = false; renderHostPlayers(); broadcastStateSync(); } });
-          conn.on('error', () => { if (conn.playerId && mp.players[conn.playerId]?.conn === conn) { mp.players[conn.playerId].online = false; renderHostPlayers(); } });
-        });
-        peer.on('disconnected', () => {
-          if (mp.roomOpen && !peer.destroyed) {
-            setRoomBadge('Reconnexion…', 'warn');
-            setTimeout(() => { if (mp.roomOpen && peer.disconnected && !peer.destroyed) try { peer.reconnect(); } catch (_) {} }, 1500);
-          }
-        });
-        peer.on('error', err => {
-          if (err.type === 'unavailable-id' && retries < 3) { try { peer.destroy(); } catch (_) {} openRoom(retries + 1); return; }
-          setRoomBadge(`Erreur (${err.type})`, 'err'); setStatus(`Erreur PeerJS : ${err.type}.`, 'error'); el.btnOpenRoom.disabled = false;
-        });
-      }
-      async function renderQrCode(url) {
-        el.qrContainer.textContent = 'QR…';
-        if (!(await ensureQrLoaded())) { el.qrContainer.textContent = 'QR indisponible — copie le lien'; return; }
-        el.qrContainer.textContent = '';
-        try { new window.QRCode(el.qrContainer, { text: url, width: 136, height: 136, colorDark: '#0b0e13', colorLight: '#ffffff', correctLevel: window.QRCode.CorrectLevel.M }); }
-        catch (_) { el.qrContainer.textContent = 'Copie le lien ci-contre'; }
-      }
-      function handleIncomingHostMessage(conn, msg) {
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'JOIN') {
-          const pid = String(msg.playerId || '').slice(0, 40) || `p_${Date.now()}`;
-          const name = String(msg.name || 'Joueur').trim().slice(0, 18) || 'Joueur';
-          const color = PLAYER_COLORS.includes(msg.color) ? msg.color : PLAYER_COLORS[0];
-          const prev = mp.players[pid]; if (prev?.conn && prev.conn !== conn) { try { prev.conn.close(); } catch (_) {} }
-          conn.playerId = pid;
-          mp.players[pid] = { id: pid, name, color, conn, online: true, rttMs: prev?.rttMs ?? null, lastSeen: Date.now(), score: prev?.score ?? 0, hits: prev?.hits ?? 0 };
-          recomputeAllPlayerScores(); sendToPlayer(mp.players[pid], { type: 'JOIN_OK', playerId: pid, name, color });
-          renderHostPlayers(); sendToPlayer(mp.players[pid], buildStatePayloadFor(pid)); broadcastStateSync(); return;
-        }
-        const pid = conn.playerId, player = pid ? mp.players[pid] : null; if (!player) return;
-        player.lastSeen = Date.now(); player.online = true;
-        if (msg.type === 'REQUEST_SYNC') { sendToPlayer(player, buildStatePayloadFor(pid)); return; }
-        if (msg.type === 'PING') { if (Number.isFinite(msg.lastRtt)) player.rttMs = Math.max(1, Math.min(9999, Math.round(msg.lastRtt))); sendToPlayer(player, { type: 'PONG', clientTs: msg.clientTs, hostTs: Date.now() }); renderHostPlayers(); return; }
-        if (msg.type === 'LEAVE') { player.online = false; try { conn.close(); } catch (_) {} renderHostPlayers(); broadcastStateSync(); return; }
-        if (msg.type === 'BUZZ') { processIncomingBuzz(player, msg.roundId); return; }
-        if (msg.type === 'SUBMIT_ANSWER') {
-          if (mp.roomMode === 'buzzer' || msg.roundId !== mp.roundId || !state.currentTrack) return;
-          if (state.revealed || mp.roundStatus === 'idle' || mp.roundStatus === 'paused') return;
-          if (state.roundFinished && !mp.allowBuzzAfterEnd) return;
-          if (mp.lockFirstAnswer) {
-            if (mp.lockedOutIds.has(pid)) return;
-            if (mp.roundStatus === 'buzzed') {
-              sendToPlayer(player, { type: 'ANSWER_BLOCKED', name: mp.buzzQueue[0]?.name || 'Un joueur' });
-              return;
-            }
-          }
-          const clean = arr => Array.isArray(arr) ? arr.map(x => String(x || '').trim().slice(0, 80)).filter(Boolean).slice(0, 5) : [];
-          const title = String(msg.title || '').trim().slice(0, 80);
-          const artist = String(msg.artist || '').trim().slice(0, 80);
-          if (!title && !artist) return;
-
-          const sub = {
-            title, artist,
-            titleAlts: clean(msg.titleAlts).length ? clean(msg.titleAlts) : (title ? [title] : []),
-            artistAlts: clean(msg.artistAlts).length ? clean(msg.artistAlts) : (artist ? [artist] : []),
-            ts: Date.now(),
-            rejected: false
-          };
-          mp.submittedAnswers[pid] = sub;
-          sendToPlayer(player, { type: 'ANSWER_ACK', roundId: mp.roundId });
-
-          if (mp.lockFirstAnswer) {
-            const now = performance.now();
-            state.lastStatePosition = getEstimatedPositionMs();
-            state.lastStateTimestamp = now;
-            state.isPlaying = false;
-            mp.buzzHold = true;
-            mp.roundStatus = 'buzzed';
-            mp.buzzQueue = [{
-              playerId: pid,
-              name: player.name,
-              color: player.color,
-              receivedAt: now,
-              isWritten: true,
-              title, artist,
-              titleAlts: sub.titleAlts,
-              artistAlts: sub.artistAlts
-            }];
-            if (state.player) state.player.pause().catch(() => {});
-            SFX.buzz();
-            setStatus(`RÉPONSE ! ${player.name} a répondu en premier — lecture en pause.`, 'ok');
-            renderBuzzSpotlight();
-            updateControlsUI();
-          }
-          renderHostPlayers();
-          broadcastStateSync();
-        }
-      }
-      function processIncomingBuzz(player, roundId) {
-        if (mp.roomMode === 'written' || roundId !== mp.roundId || !state.currentTrack) return;
-        if (state.revealed || mp.roundStatus === 'idle' || mp.roundStatus === 'paused') return;
-        if (state.roundFinished && !mp.allowBuzzAfterEnd) return;
-        if (mp.lockedOutIds.has(player.id) || mp.buzzQueue.some(q => q.playerId === player.id)) return;
-        if (mp.lockFirstAnswer && mp.roundStatus === 'buzzed') return;
-        const now = performance.now(); mp.buzzQueue.push({ playerId: player.id, name: player.name, color: player.color, receivedAt: now });
-        if (mp.buzzQueue.length === 1 && mp.roundStatus !== 'buzzed') {
-          state.lastStatePosition = getEstimatedPositionMs(); state.lastStateTimestamp = now; state.isPlaying = false; mp.buzzHold = true; mp.roundStatus = 'buzzed';
-          if (state.player) state.player.pause().catch(() => {});
-          SFX.buzz(); sendToPlayer(player, { type: 'BUZZ_FEEDBACK', outcome: 'win' }); setStatus(`BUZZ ! ${player.name} a la main.`, 'ok');
-        } else { SFX.queue(); sendToPlayer(player, { type: 'BUZZ_FEEDBACK', outcome: 'late', rank: mp.buzzQueue.length, deltaMs: Math.max(0, Math.round(now - mp.buzzQueue[0].receivedAt)) }); }
-        renderBuzzSpotlight(); updateControlsUI(); broadcastStateSync();
-      }
-      function awardBuzz(kind) {
-        const active = mp.buzzQueue[0]; if (!active) return; const pid = active.playerId;
-        const toggle = arr => { const i = arr.indexOf(pid); if (i >= 0) arr.splice(i, 1); else arr.push(pid); };
-        if (kind === 'title') { toggle(mp.currentRound.titleWinnerIds); SFX.win(); }
-        else if (kind === 'artist') { toggle(mp.currentRound.artistWinnerIds); SFX.win(); }
-        else if (kind === 'both') {
-          if (!mp.currentRound.titleWinnerIds.includes(pid)) mp.currentRound.titleWinnerIds.push(pid);
-          if (!mp.currentRound.artistWinnerIds.includes(pid)) mp.currentRound.artistWinnerIds.push(pid);
-          SFX.win(); recomputeAllPlayerScores(); renderHostPlayers(); revealCurrentTrack(false); return;
-        }
-        recomputeAllPlayerScores(); renderBuzzSpotlight(); renderHostPlayers(); broadcastStateSync();
-      }
-      async function handleBuzzWrongOrPass() {
-        const active = mp.buzzQueue[0]; if (!active) return; const pid = active.playerId;
-        const scored = mp.currentRound.titleWinnerIds.includes(pid) || mp.currentRound.artistWinnerIds.includes(pid);
-        if (!scored) {
-          if (active.isWritten && mp.submittedAnswers[pid]) mp.submittedAnswers[pid].rejected = true;
-          if (mp.wrongPenalty) mp.currentRound.penalties[pid] = (mp.currentRound.penalties[pid] || 0) + 1;
-          if (mp.lockoutWrong) mp.lockedOutIds.add(pid);
-          SFX.wrong(); sendToPlayer(mp.players[pid], { type: 'BUZZ_FEEDBACK', outcome: 'wrong', penalty: mp.wrongPenalty ? 1 : 0 });
-        }
-        mp.buzzQueue.shift(); recomputeAllPlayerScores(); renderHostPlayers();
-        if (mp.buzzQueue.length > 0) { const nx = mp.buzzQueue[0]; SFX.queue(); sendToPlayer(mp.players[nx.playerId], { type: 'BUZZ_FEEDBACK', outcome: 'win' }); setStatus(`Au tour de ${nx.name} !`, 'ok'); renderBuzzSpotlight(); broadcastStateSync(); return; }
-        await resumeAfterBuzz();
-      }
-      async function resumeAfterBuzz() {
-        mp.buzzQueue = []; mp.buzzHold = false; renderBuzzSpotlight();
-        if (state.roundFinished) { mp.roundStatus = 'ended'; setStatus('Extrait terminé.'); updateControlsUI(); broadcastStateSync(); return; }
-        mp.roundStatus = 'playing'; state.lastStateTimestamp = performance.now(); state.isPlaying = true;
-        if (state.player) { try { await state.player.resume(); } catch (_) {} }
-        setStatus('Reprise — buzzers et réponses réouverts !', 'ok'); updateControlsUI(); broadcastStateSync();
-      }
-      function kickPlayer(pid) {
-        const p = mp.players[pid]; if (!p) return; sendToPlayer(p, { type: 'KICKED' }); if (p.conn) { try { p.conn.close(); } catch (_) {} }
-        delete mp.players[pid]; mp.buzzQueue = mp.buzzQueue.filter(q => q.playerId !== pid); mp.lockedOutIds.delete(pid); delete mp.submittedAnswers[pid];
-        recomputeAllPlayerScores(); renderBuzzSpotlight(); renderHostPlayers(); broadcastStateSync();
-      }
-      function closeRoom() {
-        if (mp.cleanupTimer) { clearInterval(mp.cleanupTimer); mp.cleanupTimer = null; }
-        Object.values(mp.players).forEach(p => { sendToPlayer(p, { type: 'ROOM_CLOSED' }); if (p.conn) { try { p.conn.close(); } catch (_) {} } });
-        if (mp.peer) { try { mp.peer.destroy(); } catch (_) {} mp.peer = null; }
-        Object.assign(mp, { roomOpen: false, roomCode: '', players: {}, buzzQueue: [], lockedOutIds: new Set(), submittedAnswers: {}, buzzHold: false });
-        if (mp.roundStatus === 'buzzed') mp.roundStatus = state.roundFinished ? 'ended' : 'playing';
-        el.roomOpenBody.classList.add('hidden'); el.roomClosedHint.classList.remove('hidden');
-        el.btnOpenRoom.classList.remove('hidden'); el.btnOpenRoom.disabled = false; el.btnCloseRoom.classList.add('hidden');
-        el.buzzSpotlight.classList.add('hidden'); el.writtenProgressBar.classList.add('hidden');
-        setRoomBadge('Fermée (mode solo)'); renderHostPlayers(); updateControlsUI();
-      }
-
-      // ============================================================
-      // Lecture, décompte & révélation
-      // ============================================================
-      const startTimer = () => { stopTimer(); state.timerId = setInterval(tickTimer, 100); };
-      const stopTimer = () => { if (state.timerId) { clearInterval(state.timerId); state.timerId = null; } };
-      function getEstimatedPositionMs() {
-        if (!state.hasStartedAudio) return state.startPositionMs;
-        return (state.isPlaying && !mp.buzzHold) ? state.lastStatePosition + (performance.now() - state.lastStateTimestamp) : state.lastStatePosition;
-      }
-      function tickTimer() {
-        if (!state.currentTrack || state.roundFinished) return;
-        const elapsed = Math.max(0, getEstimatedPositionMs() - state.startPositionMs), rem = Math.max(0, state.snippetDurationMs - elapsed);
-        el.timerDisplay.textContent = formatTime(rem, true);
-        el.progressFill.style.width = `${state.snippetDurationMs > 0 ? Math.min(100, (elapsed / state.snippetDurationMs) * 100).toFixed(1) : 0}%`;
-        const sec = Math.ceil(rem / 1000);
-        if (mp.tickSfx && state.isPlaying && !mp.buzzHold && sec <= 5 && sec >= 1 && sec !== state.lastTickSec) { state.lastTickSec = sec; SFX.tick(); }
-        if (mp.roomOpen && !state.revealed && performance.now() - state.lastSyncPush > 2000) broadcastStateSync();
-        if (state.hasStartedAudio && state.isPlaying && !mp.buzzHold && rem <= 0) finishSnippet();
-      }
-      function handlePlayerStateChanged(pState) {
-        if (!pState || !state.currentTrack || pState.track_window?.current_track?.id !== state.currentTrack.id) return;
-        if (mp.buzzHold && !pState.paused) { state.player.pause().catch(() => {}); return; }
-        const pos = pState.position, paused = pState.paused;
-        if (paused && pos === 0 && state.hasEnteredWindow && !state.roundFinished && state.isPlaying && !mp.buzzHold) { finishSnippet(); return; }
-        const inWin = state.mode === 'end30' ? pos >= Math.max(0, state.startPositionMs - 2500) : true;
-        if (inWin) { state.hasEnteredWindow = true; state.lastStatePosition = pos; state.lastStateTimestamp = performance.now(); }
-        else if (!paused) { state.lastStatePosition = state.startPositionMs; state.lastStateTimestamp = performance.now(); }
-        if (!paused && inWin && !state.roundFinished) state.hasStartedAudio = true;
-        state.isPlaying = !paused;
-        if (!mp.buzzHold && !state.revealed && !state.roundFinished) {
-          const nx = paused ? (state.hasStartedAudio ? 'paused' : 'playing') : 'playing';
-          if (mp.roundStatus !== nx) { mp.roundStatus = nx; broadcastStateSync(); }
-        }
-        updateControlsUI(); tickTimer();
-      }
-      function finishSnippet() {
-        if (state.roundFinished) return;
-        state.roundFinished = true; state.isPlaying = false; stopTimer();
-        el.timerDisplay.textContent = '00:00'; el.progressFill.style.width = '100%';
-        if (!state.revealed && mp.roundStatus !== 'buzzed') mp.roundStatus = 'ended';
-        setStatus(state.revealed ? 'Extrait terminé.' : (mp.roomOpen ? 'Temps écoulé ! Révèle la réponse quand vous êtes prêts.' : 'Temps écoulé ! Valide ou révèle la réponse.'));
-        if (state.player) state.player.pause().catch(() => {});
-        updateControlsUI(); broadcastStateSync();
-      }
-      async function playTrackAtStart(retried = false) {
-        const res = await apiFetch(`https://api.spotify.com/v1/me/player/play?device_id=${encodeURIComponent(state.deviceId)}`, {
-          method: 'PUT', body: JSON.stringify({ uris: [state.currentTrack.uri], position_ms: state.startPositionMs })
-        });
-        if (res.status === 404 && !retried) { await new Promise(r => setTimeout(r, 700)); return playTrackAtStart(true); }
-        if (!res.ok && res.status !== 204) { const d = await res.json().catch(() => ({})); throw new Error(`Lecture impossible : ${d?.error?.message || 'HTTP ' + res.status}`); }
-      }
-      function updateControlsUI() {
-        const hasTrack = Boolean(state.currentTrack), canSolo = hasTrack && !state.revealed && !mp.roomOpen;
-        el.guessForm.classList.toggle('hidden', mp.roomOpen);
-        el.guessTitle.disabled = !canSolo; el.guessArtist.disabled = !canSolo;
-        el.btnVerify.disabled = !canSolo; el.btnRevealOnlyHost.disabled = !canSolo;
-        el.guessForm.querySelectorAll('.btn-mic').forEach(b => { b.disabled = !canSolo; });
-        el.btnPauseResume.disabled = !hasTrack || state.roundFinished || mp.buzzHold;
-        el.btnPauseResume.textContent = state.isPlaying ? 'Pause' : 'Reprendre';
-        el.btnReplay.disabled = !hasTrack; el.btnRevealTop.disabled = !hasTrack || state.revealed;
-        el.btnNextTrack.disabled = !state.deviceId; el.btnRevealNext.disabled = !state.deviceId;
-        el.eqAnim.classList.toggle('hidden', !state.isPlaying);
-      }
-      function resetMysteryUI() {
-        el.coverImg.classList.add('hidden'); el.coverImg.removeAttribute('src');
-        el.coverPlaceholder.classList.remove('hidden'); el.coverBox.classList.add('mystery-active');
-        el.revealPanel.classList.add('hidden'); el.buzzSpotlight.classList.add('hidden');
-        el.guessTitle.value = ''; el.guessArtist.value = ''; clearVoiceAlts(['guessTitle', 'guessArtist']); setVoiceMsg('solo', '');
-        el.timerDisplay.textContent = formatTime(state.snippetDurationMs, true); el.progressFill.style.width = '0%';
-        el.modePill.textContent = modeLabel(state.mode); el.criteriaHintPill.textContent = state.activeRangeLabel; el.criteriaHintPill.classList.remove('hidden');
-        el.roundLabel.textContent = `Manche #${state.history.length + 1}`;
-      }
-      async function startRandomRound() {
-        SFX.unlock(); stopActiveVoice(); if (!state.deviceId) { setStatus('Lecteur Spotify non prêt.', 'error'); return; }
-        if (state.player?.activateElement) { try { await state.player.activateElement(); } catch (_) {} }
-        const curY = new Date().getFullYear(); let sy = Number(el.startYear.value), ey = Number(el.endYear.value);
-        if (!Number.isInteger(sy) || !Number.isInteger(ey) || sy < 1900 || ey > curY) { setStatus(`Entre des années valides (1900–${curY}).`, 'error'); return; }
-        if (sy > ey) { [sy, ey] = [ey, sy]; el.startYear.value = String(sy); el.endYear.value = String(ey); }
-        const genre = el.genreSelect.value, gText = el.genreSelect.options[el.genreSelect.selectedIndex]?.text || '', mode = getSelectedMode();
-        el.btnFindPlay.disabled = true; el.btnNextTrack.disabled = true; el.btnRevealNext.disabled = true; stopTimer();
-        try {
-          const track = await findRandomTrack(sy, ey, genre, mode, el.poolStrategy.value, el.excludeNoise.checked);
-          if (!track) { setStatus('Aucun morceau trouvé. Élargis les années ou choisis « Tous les styles ».', 'error'); return; }
-          state.playedIds.add(track.id); state.currentTrack = track; state.mode = mode; state.activeRangeLabel = `${sy}–${ey}${genre ? ' • ' + gText : ''}`;
-          if (mode === 'start30') { state.startPositionMs = 0; state.snippetDurationMs = Math.min(30000, track.duration_ms); }
-          else if (mode === 'end30') { state.startPositionMs = Math.max(0, track.duration_ms - 30000); state.snippetDurationMs = Math.min(30000, track.duration_ms); }
-          else { state.startPositionMs = 0; state.snippetDurationMs = track.duration_ms; }
-          Object.assign(state, { isPlaying: false, hasStartedAudio: false, hasEnteredWindow: false, roundFinished: false, revealed: false, lastTickSec: -1, lastStatePosition: state.startPositionMs, lastStateTimestamp: performance.now() });
-          mp.roundId += 1; mp.buzzQueue = []; mp.lockedOutIds = new Set(); mp.submittedAnswers = {};
-          mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], penalties: {} }; mp.buzzHold = false; mp.roundStatus = 'playing';
-          recomputeAllPlayerScores(); resetMysteryUI(); renderHostPlayers(); updateControlsUI(); broadcastStateSync();
-          setStatus('Démarrage de la lecture…'); await playTrackAtStart(); startTimer(); broadcastStateSync();
-          setStatus(mp.roomOpen ? 'Écoute en cours — réponses actives sur les téléphones !' : 'Écoute en cours — trouve le titre et l\'artiste !', 'ok');
-          if (!mp.roomOpen) el.guessTitle.focus();
-        } catch (err) { setStatus(err.message, 'error'); } finally { el.btnFindPlay.disabled = !state.deviceId; updateControlsUI(); }
-      }
-      async function togglePauseResume() {
-        if (!state.player || !state.currentTrack || state.roundFinished || mp.buzzHold) return;
-        try { if (state.player.activateElement) await state.player.activateElement(); await state.player.togglePlay(); }
-        catch (err) { setStatus(`Erreur pause/reprise : ${err.message}`, 'error'); }
-      }
-      async function replaySnippet() {
-        if (!state.currentTrack || !state.deviceId) return;
-        try {
-          if (state.player?.activateElement) await state.player.activateElement();
-          Object.assign(state, { roundFinished: false, hasStartedAudio: false, hasEnteredWindow: false, lastTickSec: -1, lastStatePosition: state.startPositionMs, lastStateTimestamp: performance.now() });
-          mp.buzzHold = false; mp.buzzQueue = []; if (!state.revealed) mp.roundStatus = 'playing';
-          renderBuzzSpotlight(); el.timerDisplay.textContent = formatTime(state.snippetDurationMs, true); el.progressFill.style.width = '0%';
-          startTimer(); await playTrackAtStart(); setStatus('Extrait relancé.', 'ok'); updateControlsUI(); broadcastStateSync();
-        } catch (err) { setStatus(err.message, 'error'); }
-      }
-
-      function revealCurrentTrack(withSoloGuess) {
-        const track = state.currentTrack; if (!track || state.revealed) return;
-        stopActiveVoice(); state.revealed = true; mp.buzzHold = false; mp.roundStatus = 'revealed';
-        el.buzzSpotlight.classList.add('hidden'); el.writtenProgressBar.classList.add('hidden');
-        const artistsText = (track.artists || []).map(a => a.name).join(', ') || 'Artiste inconnu';
-        const albumName = track.album?.name || 'Album inconnu', releaseDate = track.album?.release_date || 'Date inconnue';
-        const coverUrl = track.album?.images?.[0]?.url || '';
-        const entry = {
-          id: track.id, title: track.name || 'Titre inconnu', artist: artistsText, albumName, releaseDate,
-          durationMs: track.duration_ms, year: /^\d{4}/.test(releaseDate) ? releaseDate.slice(0, 4) : '',
-          mode: state.mode, coverUrl, spotifyUrl: track.external_urls?.spotify || '',
-          isMulti: mp.roomOpen, multiMode: mp.roomOpen ? mp.roomMode : 'solo',
-          titleWinnerIds: [], artistWinnerIds: [], penalties: {}, writtenResults: {},
-          titleStatus: 'skip', artistStatus: 'skip', titlePt: 0, artistPt: 0
-        };
-        if (entry.isMulti) {
-          const tSet = new Set(mp.currentRound.titleWinnerIds), aSet = new Set(mp.currentRound.artistWinnerIds);
-          if (entry.multiMode === 'written' || entry.multiMode === 'hybrid') {
-            Object.values(mp.players).forEach(p => {
-              const sub = mp.submittedAnswers[p.id];
-              if (!sub || sub.rejected) {
-                entry.writtenResults[p.id] = {
-                  titleGuess: sub?.title || '',
-                  artistGuess: sub?.artist || '',
-                  titleStatus: 'skip',
-                  artistStatus: 'skip',
-                  rejected: Boolean(sub?.rejected)
-                };
-                return;
-              }
-              const ts = evalBest(sub.title, sub.titleAlts, c => evaluateSingle(c, track.name, true));
-              const as = evalBest(sub.artist, sub.artistAlts, c => evaluateArtists(c, track.artists));
-              entry.writtenResults[p.id] = { titleGuess: sub.title, artistGuess: sub.artist, titleStatus: ts, artistStatus: as, rejected: false };
-              if (ts === 'exact' || ts === 'close') tSet.add(p.id);
-              if (as === 'exact' || as === 'close') aSet.add(p.id);
-            });
-          }
-          entry.titleWinnerIds = Array.from(tSet); entry.artistWinnerIds = Array.from(aSet);
-          entry.penalties = { ...mp.currentRound.penalties };
-        } else {
-          const gt = withSoloGuess ? el.guessTitle.value.trim() : '', ga = withSoloGuess ? el.guessArtist.value.trim() : '';
-          entry.titleStatus = withSoloGuess ? evalBest(gt, fieldAlts.guessTitle, c => evaluateSingle(c, track.name, true)) : 'skip';
-          entry.artistStatus = withSoloGuess ? evalBest(ga, fieldAlts.guessArtist, c => evaluateArtists(c, track.artists)) : 'skip';
-          entry.titlePt = (entry.titleStatus === 'exact' || entry.titleStatus === 'close') ? 1 : 0;
-          entry.artistPt = (entry.artistStatus === 'exact' || entry.artistStatus === 'close') ? 1 : 0;
-        }
-        mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], penalties: {} }; state.history.unshift(entry);
-        el.coverBox.classList.remove('mystery-active');
-        if (coverUrl) { el.coverImg.src = coverUrl; el.coverImg.classList.remove('hidden'); el.coverPlaceholder.classList.add('hidden'); }
-        el.revealTitle.textContent = entry.title; el.revealArtist.textContent = entry.artist;
-        el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms)}`;
-        if (entry.spotifyUrl) { el.revealLink.href = entry.spotifyUrl; el.revealLink.classList.remove('hidden'); } else el.revealLink.classList.add('hidden');
-        recomputeAllPlayerScores(); renderRevealPanel(entry); el.revealPanel.classList.remove('hidden');
-        renderHostPlayers(); refreshStatsAndHistory(); updateControlsUI(); broadcastStateSync();
-      }
-      function renderRevealPanel(entry) {
-        const solo = !entry.isMulti;
-        const hasAnySub = Object.values(entry.writtenResults || {}).some(r => r.titleGuess || r.artistGuess);
-        const showWritten = entry.isMulti && (entry.multiMode === 'written' || (entry.multiMode === 'hybrid' && hasAnySub));
-        const showBuzzer = entry.isMulti && (entry.multiMode === 'buzzer' || entry.multiMode === 'hybrid');
-        el.soloChips.classList.toggle('hidden', !solo); el.soloScoreToggles.classList.toggle('hidden', !solo);
-        el.multiWrittenGrading.classList.toggle('hidden', !showWritten); el.multiBuzzerGrading.classList.toggle('hidden', !showBuzzer);
-
-        if (solo) {
-          const pts = entry.titlePt + entry.artistPt;
-          const cls = st => 'chip ' + (st === 'exact' ? 'exact' : st === 'close' ? 'close' : st === 'miss' ? 'miss' : '');
-          el.verdictTitleChip.textContent = `Titre : ${entry.titlePt ? '✓ ' : ''}${statusLabel(entry.titleStatus)}`; el.verdictTitleChip.className = cls(entry.titleStatus);
-          el.verdictArtistChip.textContent = `Artiste : ${entry.artistPt ? '✓ ' : ''}${statusLabel(entry.artistStatus)}`; el.verdictArtistChip.className = cls(entry.artistStatus);
-          el.revealVerdict.textContent = pts === 2 ? 'Carton plein ! (+2 pts)' : pts === 1 ? 'Moitié trouvé ! (+1 pt)' : (entry.titleStatus === 'skip' && entry.artistStatus === 'skip' ? 'Réponse révélée' : 'Manqué cette fois (+0 pt)');
-          el.revealVerdict.className = 'verdict-banner ' + (pts === 2 ? 'win' : pts === 1 ? 'partial' : (entry.titleStatus === 'skip' && entry.artistStatus === 'skip' ? 'neutral' : 'miss'));
-          el.btnToggleTitlePt.classList.toggle('active', entry.titlePt === 1); el.btnToggleTitlePt.textContent = entry.titlePt ? 'Titre ✓ (+1)' : 'Titre +1';
-          el.btnToggleArtistPt.classList.toggle('active', entry.artistPt === 1); el.btnToggleArtistPt.textContent = entry.artistPt ? 'Artiste ✓ (+1)' : 'Artiste +1';
-          return;
-        }
-        el.revealVerdict.className = 'verdict-banner neutral';
-        el.revealVerdict.textContent = showWritten ? 'Correction auto (écrit/vocal) et ajustement oral :' : 'Attribue ou ajuste les points de la manche :';
-
-        if (showWritten) {
-          el.writtenGradingTable.textContent = '';
-          Object.values(mp.players).forEach(p => {
-            const r = entry.writtenResults[p.id] || { titleGuess: '', artistGuess: '' };
-            const tr = document.createElement('tr');
-            const tdN = document.createElement('td'); const wrap = document.createElement('div');
-            wrap.style.cssText = 'display:flex;align-items:center;gap:6px;font-weight:700;';
-            const d = document.createElement('span'); d.className = 'p-swatch'; d.style.background = p.color;
-            wrap.append(d, document.createTextNode(p.name)); tdN.appendChild(wrap);
-            const tdA = document.createElement('td');
-            tdA.style.color = 'var(--muted)';
-            tdA.textContent = `${r.titleGuess || '—'} / ${r.artistGuess || '—'}${r.rejected ? ' (refusée)' : ''}`;
-            const mkBtn = (f, arr) => { const td = document.createElement('td'), on = arr.includes(p.id), b = document.createElement('button'); b.type = 'button'; b.className = 'toggle-btn' + (on ? ' active' : ''); b.textContent = on ? '✓ +1' : '0'; b.addEventListener('click', () => toggleMultiWinner(entry, f, p.id)); td.appendChild(b); return td; };
-            tr.append(tdN, tdA, mkBtn('title', entry.titleWinnerIds), mkBtn('artist', entry.artistWinnerIds));
-            el.writtenGradingTable.appendChild(tr);
-          });
-        }
-        if (showBuzzer) {
-          const buildRow = (box, field, arr) => {
-            box.textContent = '';
-            Object.values(mp.players).forEach(p => {
-              const active = arr.includes(p.id), b = document.createElement('button');
-              b.type = 'button'; b.className = 'toggle-btn' + (active ? ' active' : '');
-              const d = document.createElement('span'); d.className = 'p-swatch'; d.style.background = p.color;
-              b.append(d, document.createTextNode((active ? '✓ ' : '') + p.name));
-              b.addEventListener('click', () => toggleMultiWinner(entry, field, p.id)); box.appendChild(b);
-            });
-          };
-          buildRow(el.multiTitleChips, 'title', entry.titleWinnerIds);
-          buildRow(el.multiArtistChips, 'artist', entry.artistWinnerIds);
-        }
-      }
-      function toggleMultiWinner(entry, field, pid) {
-        const arr = field === 'title' ? entry.titleWinnerIds : entry.artistWinnerIds;
-        const i = arr.indexOf(pid); if (i >= 0) arr.splice(i, 1); else arr.push(pid);
-        recomputeAllPlayerScores(); renderRevealPanel(entry); renderHostPlayers(); refreshStatsAndHistory(); broadcastStateSync();
-      }
-      function toggleSoloPoint(field) {
-        if (!state.revealed || !state.history.length || state.history[0].isMulti) return;
-        const h = state.history[0];
-        if (field === 'title') { h.titlePt = h.titlePt ? 0 : 1; h.titleStatus = h.titlePt ? 'exact' : 'miss'; }
-        else { h.artistPt = h.artistPt ? 0 : 1; h.artistStatus = h.artistPt ? 'exact' : 'miss'; }
-        renderRevealPanel(h); refreshStatsAndHistory();
-      }
-      function refreshStatsAndHistory() {
-        const solo = state.history.filter(h => !h.isMulti), maxP = solo.length * 2;
-        const tot = solo.reduce((s, h) => s + h.titlePt + h.artistPt, 0);
-        let streak = 0; for (const h of solo) { if (h.titlePt + h.artistPt >= 1) streak++; else break; }
-        el.hostTopScore.textContent = `${tot} / ${maxP}`; el.statScore.textContent = `${tot} / ${maxP}`;
-        el.statRounds.textContent = String(state.history.length); el.statRate.textContent = maxP ? `${Math.round((tot / maxP) * 100)} %` : '—'; el.statStreak.textContent = String(streak);
-        el.historyList.textContent = '';
-        if (!state.history.length) { const li = document.createElement('li'); li.className = 'note'; li.textContent = 'Les morceaux révélés apparaîtront ici.'; el.historyList.appendChild(li); return; }
-        state.history.slice(0, 25).forEach(item => {
-          const li = document.createElement('li'); li.className = 'history-item';
-          const left = document.createElement('div'); left.className = 'history-left';
-          if (item.coverUrl) { const im = document.createElement('img'); im.className = 'history-thumb'; im.src = item.coverUrl; im.alt = ''; left.appendChild(im); }
-          const info = document.createElement('div'); info.className = 'history-info';
-          const t = document.createElement('div'); t.className = 'history-title'; t.textContent = item.title;
-          const m = document.createElement('div'); m.className = 'history-meta'; m.textContent = `${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}`;
-          info.append(t, m); left.appendChild(info);
-          const right = document.createElement('div'); right.className = 'history-right';
-          const b = document.createElement('span');
-          if (item.isMulti) {
-            b.className = 'pts-badge pts-multi';
-            const nT = (item.titleWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
-            const nA = (item.artistWinnerIds || []).map(id => mp.players[id]?.name).filter(Boolean);
-            b.textContent = [nT.length ? `T: ${nT.join(', ')}` : '', nA.length ? `A: ${nA.join(', ')}` : ''].filter(Boolean).join(' • ') || '0 pt';
-          } else { const p = item.titlePt + item.artistPt; b.className = `pts-badge pts-${p}`; b.textContent = `${p} / 2`; }
-          right.appendChild(b);
-          if (item.spotifyUrl) { const a = document.createElement('a'); a.href = item.spotifyUrl; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Spotify ↗'; right.appendChild(a); }
-          li.append(left, right); el.historyList.appendChild(li);
-        });
-      }
-      function handleResetSession() {
-        if (!state.resetArmed) { state.resetArmed = true; el.btnResetSession.textContent = 'Confirmer ?'; state.resetTimer = setTimeout(() => { state.resetArmed = false; el.btnResetSession.textContent = 'Réinitialiser'; }, 3000); return; }
-        clearTimeout(state.resetTimer); state.resetArmed = false; el.btnResetSession.textContent = 'Réinitialiser';
-        state.history = []; state.playedIds.clear(); mp.currentRound = { titleWinnerIds: [], artistWinnerIds: [], penalties: {} };
-        recomputeAllPlayerScores(); renderHostPlayers(); refreshStatsAndHistory(); broadcastStateSync();
-      }
-
-      // ============================================================
-      // Client Téléphone (PeerJS) avec onglets Buzzer / Écrit / Vocal
-      // ============================================================
-      const pc = {
-        peer: null, conn: null, roomCode: '', playerId: getOrCreatePlayerId(),
-        name: safeGet(STORAGE.playerName) || '', color: safeGet(STORAGE.playerColor) || PLAYER_COLORS[Math.floor(Math.random() * PLAYER_COLORS.length)],
-        activeTab: 'written', joined: false, pingTimer: null, reconnectTimer: null, localTimer: null,
-        lastRtt: null, lastSync: null, lastSyncPerf: 0, lastRoundId: -1, manualLeave: false, wakeLock: null
-      };
-      const setPlayerBadge = (t, k = '') => { el.pConnBadgeText.textContent = t; el.pConnBadge.className = 'pill' + (k ? ` ${k}` : ''); };
-      const showJoinError = msg => { el.joinError.textContent = msg || ''; el.joinError.classList.toggle('hidden', !msg); };
-
-      function initColorPicker() {
-        el.joinColorPicker.textContent = '';
-        PLAYER_COLORS.forEach(hex => {
-          const b = document.createElement('button'); b.type = 'button'; b.className = 'color-dot-btn' + (pc.color === hex ? ' selected' : '');
-          b.style.background = hex; b.setAttribute('aria-label', hex);
-          b.addEventListener('click', () => { pc.color = hex; el.joinColorPicker.querySelectorAll('.color-dot-btn').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); });
-          el.joinColorPicker.appendChild(b);
-        });
-      }
-      async function requestWakeLock() {
-        if (!('wakeLock' in navigator)) { el.btnWakeLock.textContent = 'Veille : standard'; return; }
-        try {
-          if (pc.wakeLock) return; pc.wakeLock = await navigator.wakeLock.request('screen');
-          el.btnWakeLock.textContent = 'Écran allumé ✓';
-          pc.wakeLock.addEventListener('release', () => { pc.wakeLock = null; el.btnWakeLock.textContent = 'Écran allumé : auto'; });
-        } catch (_) { el.btnWakeLock.textContent = 'Écran allumé : off'; }
-      }
-      function updatePlayerTabsLayout(s) {
-        const rm = s?.roomMode || 'hybrid';
-        const allowed = rm === 'buzzer' ? ['buzzer'] : (rm === 'written' ? ['written', 'vocal'] : ['buzzer', 'written', 'vocal']);
-        el.tabBuzzer.classList.toggle('hidden', !allowed.includes('buzzer'));
-        el.tabWritten.classList.toggle('hidden', !allowed.includes('written'));
-        el.tabVocal.classList.toggle('hidden', !allowed.includes('vocal'));
-        el.pInputTabs.classList.toggle('hidden', allowed.length <= 1);
-        if (!allowed.includes(pc.activeTab)) pc.activeTab = allowed[0];
-
-        el.tabBuzzer.classList.toggle('active', pc.activeTab === 'buzzer');
-        el.tabWritten.classList.toggle('active', pc.activeTab === 'written');
-        el.tabVocal.classList.toggle('active', pc.activeTab === 'vocal');
-
-        el.pBuzzerStage.classList.toggle('hidden', pc.activeTab !== 'buzzer');
-        el.pAnswerForm.classList.toggle('hidden', pc.activeTab === 'buzzer');
-        el.pVocalBigControls.classList.toggle('hidden', pc.activeTab !== 'vocal');
-        el.pAnswerForm.querySelectorAll('.p-inline-mic').forEach(b => { b.classList.toggle('hidden', pc.activeTab !== 'written' || !SpeechRec); });
-        el.pModeBadge.textContent = pc.activeTab === 'buzzer' ? 'Buzzer' : (pc.activeTab === 'vocal' ? 'Vocal' : 'Écrit');
-      }
-
-      async function joinRoomAsPlayer(isReconnect = false) {
-        SFX.unlock(); showJoinError('');
-        const code = el.joinCodeInput.value.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const name = el.joinNameInput.value.trim().slice(0, 18);
-        if (code.length < 4) { showJoinError('Entre le code de salle.'); return; }
-        if (!name) { showJoinError('Entre ton pseudo.'); el.joinNameInput.focus(); return; }
-        pc.roomCode = code; pc.name = name; pc.manualLeave = false;
-        safeSet(STORAGE.playerName, name); safeSet(STORAGE.playerColor, pc.color);
-        el.btnJoinRoom.disabled = true; setPlayerBadge(isReconnect ? 'Reconnexion…' : 'Connexion…', 'warn');
-        try { await ensurePeerJsLoaded(); } catch (err) { showJoinError(err.message); setPlayerBadge('Erreur PeerJS', 'err'); el.btnJoinRoom.disabled = false; return; }
-        cleanupPlayerPeer(false);
-        const peer = new window.Peer({ debug: 0, config: { iceServers: ICE_SERVERS } }); pc.peer = peer;
-        peer.on('open', () => {
-          const conn = peer.connect(makeHostPeerId(code), { reliable: true }); pc.conn = conn;
-          conn.on('open', () => conn.send({ type: 'JOIN', playerId: pc.playerId, name: pc.name, color: pc.color }));
-          conn.on('data', handlePlayerMsg);
-          conn.on('close', () => { if (!pc.manualLeave) { setPlayerBadge('Déconnecté', 'warn'); scheduleReconnect(); } });
-          conn.on('error', () => { if (!pc.manualLeave) { setPlayerBadge('Liaison perdue', 'err'); scheduleReconnect(); } });
-        });
-        peer.on('error', err => {
-          el.btnJoinRoom.disabled = false;
-          if (err.type === 'peer-unavailable') { showJoinError(`Salle "${code}" introuvable. Vérifie le code et l'écran Hôte.`); setPlayerBadge('Introuvable', 'err'); }
-          else if (err.type === 'network') { showJoinError('Erreur réseau PeerJS : ton Wi-Fi ou DNS bloque 0.peerjs.com. Essaie en 4G/5G ou sans VPN.'); setPlayerBadge('Bloqué Wi-Fi', 'err'); }
-          else { showJoinError(`Erreur (${err.type}). Essaie sans VPN ou en 4G/5G.`); setPlayerBadge('Erreur', 'err'); if (pc.joined && !pc.manualLeave) scheduleReconnect(); }
-        });
-      }
-      function scheduleReconnect() {
-        if (pc.reconnectTimer || pc.manualLeave || !pc.roomCode) return;
-        pc.reconnectTimer = setTimeout(() => { pc.reconnectTimer = null; if (!pc.manualLeave && (!pc.conn || !pc.conn.open)) joinRoomAsPlayer(true); }, 2500);
-      }
-      function cleanupPlayerPeer(resetJoined = true) {
-        [pc.pingTimer, pc.localTimer].forEach(t => t && clearInterval(t));
-        if (pc.reconnectTimer) clearTimeout(pc.reconnectTimer);
-        pc.pingTimer = pc.localTimer = pc.reconnectTimer = null;
-        if (pc.conn) { try { pc.conn.close(); } catch (_) {} pc.conn = null; }
-        if (pc.peer) { try { pc.peer.destroy(); } catch (_) {} pc.peer = null; }
-        if (resetJoined) pc.joined = false;
-      }
-      function leaveRoomAsPlayer() {
-        pc.manualLeave = true; stopActiveVoice();
-        if (pc.conn?.open) { try { pc.conn.send({ type: 'LEAVE' }); } catch (_) {} }
-        cleanupPlayerPeer(true); if (pc.wakeLock) { try { pc.wakeLock.release(); } catch (_) {} pc.wakeLock = null; }
-        el.playerRoomCard.classList.add('hidden'); el.joinFormCard.classList.remove('hidden');
-        el.btnJoinRoom.disabled = false; setPlayerBadge('Hors ligne');
-      }
-      function handlePlayerMsg(msg) {
-        if (!msg || typeof msg !== 'object') return;
-        if (msg.type === 'JOIN_OK') {
-          pc.joined = true; el.btnJoinRoom.disabled = false;
-          el.joinFormCard.classList.add('hidden'); el.playerRoomCard.classList.remove('hidden');
-          el.pMyColorDot.style.background = pc.color; el.pMyName.textContent = pc.name; el.pRoomCodeLabel.textContent = pc.roomCode;
-          setPlayerBadge('Connecté', 'ok'); requestWakeLock(); updatePlayerTabsLayout(pc.lastSync);
-          if (pc.pingTimer) clearInterval(pc.pingTimer);
-          pc.pingTimer = setInterval(() => { if (pc.conn?.open) pc.conn.send({ type: 'PING', clientTs: Date.now(), lastRtt: pc.lastRtt }); }, 4000);
-          pc.conn.send({ type: 'PING', clientTs: Date.now(), lastRtt: pc.lastRtt });
-          pc.conn.send({ type: 'REQUEST_SYNC' });
-          if (pc.localTimer) clearInterval(pc.localTimer);
-          pc.localTimer = setInterval(() => {
-            const s = pc.lastSync; if (!s || !s.roundId) { el.pTimer.textContent = '--:--'; return; }
-            let rem = Number(s.remainingMs || 0); if (s.isPlaying && s.roundStatus === 'playing') rem = Math.max(0, rem - (performance.now() - pc.lastSyncPerf));
-            el.pTimer.textContent = formatTime(rem, true);
-          }, 150);
-          return;
-        }
-        if (msg.type === 'PONG') { pc.lastRtt = Math.max(1, Date.now() - Number(msg.clientTs || Date.now())); setPlayerBadge(`~${pc.lastRtt} ms`, 'ok'); return; }
-        if (msg.type === 'BUZZ_FEEDBACK') {
-          if (msg.outcome === 'win' && navigator.vibrate) navigator.vibrate([90, 40, 120]);
-          else if (msg.outcome === 'late' && navigator.vibrate) navigator.vibrate(40);
-          else if (msg.outcome === 'wrong') { if (navigator.vibrate) navigator.vibrate([220]); el.pStatusBanner.className = 'player-status-banner wrong'; el.pStatusText.textContent = msg.penalty ? 'Mauvaise réponse ! (-1 pt)' : 'Mauvaise réponse !'; }
-          return;
-        }
-        if (msg.type === 'ANSWER_ACK') {
-          el.pWrittenFeedback.style.color = '#86efac';
-          el.pWrittenFeedback.textContent = 'Réponse enregistrée !';
-          el.btnSubmitWritten.textContent = 'Mettre à jour ma réponse';
-          return;
-        }
-        if (msg.type === 'ANSWER_BLOCKED') {
-          stopActiveVoice();
-          el.pWrittenFeedback.style.color = '#fca5a5';
-          el.pWrittenFeedback.textContent = `Trop tard : ${msg.name} a déjà répondu en premier !`;
-          return;
-        }
-        if (msg.type === 'KICKED') { leaveRoomAsPlayer(); showJoinError('Retiré de la salle par l\'hôte.'); return; }
-        if (msg.type === 'ROOM_CLOSED') { leaveRoomAsPlayer(); showJoinError('Salle fermée par l\'hôte.'); return; }
-        if (msg.type === 'STATE_SYNC') { pc.lastSync = msg; pc.lastSyncPerf = performance.now(); applyPlayerSync(msg); }
-      }
-      function applyPlayerSync(s) {
-        if (s.roundId !== pc.lastRoundId) {
-          pc.lastRoundId = s.roundId; stopActiveVoice();
-          el.pGuessTitle.value = ''; el.pGuessArtist.value = ''; clearVoiceAlts(['pGuessTitle', 'pGuessArtist']);
-          el.pWrittenFeedback.style.color = '#86efac'; el.pWrittenFeedback.textContent = '';
-          setVoiceMsg('player', SpeechRec ? '' : 'Utilise le micro de ton clavier pour dicter.');
-          el.btnSubmitWritten.textContent = 'Envoyer ma réponse';
-        }
-        el.pMyScore.textContent = String(s.myScore || 0);
-        updatePlayerTabsLayout(s);
-
-        const queue = s.buzzQueue || [], myPos = queue.find(q => q.playerId === pc.playerId), winner = queue[0];
-        el.pStatusBanner.className = 'player-status-banner'; el.btnBuzz.className = 'buzz-btn';
-
-        const heldBySomeone = s.roundStatus === 'buzzed' && Boolean(winner);
-        const blockedByOther = Boolean(s.lockFirstAnswer && heldBySomeone && winner.playerId !== pc.playerId);
-        const blockedAsHolder = Boolean(s.lockFirstAnswer && heldBySomeone && winner.playerId === pc.playerId);
-        const blockedByLockout = Boolean(s.lockFirstAnswer && s.lockedOut);
-        const blockedByRoundEnd = s.roundStatus === 'ended' && !s.allowBuzzAfterEnd;
-        const canWrite =
-          s.roundStatus !== 'revealed' &&
-          s.roundStatus !== 'idle' &&
-          s.roundStatus !== 'paused' &&
-          !blockedByRoundEnd &&
-          !blockedByOther &&
-          !blockedAsHolder &&
-          !blockedByLockout;
-
-        if (!canWrite) stopActiveVoice();
-
-        el.pGuessTitle.disabled = !canWrite;
-        el.pGuessArtist.disabled = !canWrite;
-        el.btnSubmitWritten.disabled = !canWrite;
-        el.btnBigMicTitle.disabled = !canWrite;
-        el.btnBigMicArtist.disabled = !canWrite;
-        el.pAnswerForm.querySelectorAll('.p-inline-mic').forEach(b => { b.disabled = !canWrite; });
-
-        if (s.roundStatus === 'idle') {
-          el.pStatusText.textContent = 'En attente du lancement du morceau…';
-          el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'PRÊT'; el.pBuzzHint.textContent = 'S\'active dès que la musique démarre.';
-        } else if (pc.activeTab === 'buzzer') {
-          if (s.roundStatus === 'revealed') {
-            el.pStatusText.textContent = 'Manche terminée — prochain titre bientôt !';
-            el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'PAUSE'; el.pBuzzHint.textContent = '';
-          } else if (heldBySomeone) {
-            if (winner.playerId === pc.playerId) {
-              el.pStatusBanner.className = 'player-status-banner win';
-              el.pStatusText.textContent = winner.isWritten ? 'Ta réponse est envoyée — validation en cours…' : 'TU AS LA MAIN ! Réponds à l\'oral.';
-              el.btnBuzz.className = 'buzz-btn winner'; el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'TOI !';
-              el.pBuzzHint.textContent = 'L\'hôte valide ta réponse.';
-            } else if (s.lockFirstAnswer) {
-              el.pStatusBanner.className = 'player-status-banner late';
-              el.pStatusText.textContent = `${winner.name} ${winner.isWritten ? 'a répondu' : 'a buzzé'} en premier — bloqué.`;
-              el.btnBuzz.className = 'buzz-btn locked'; el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'BLOQUÉ';
-              el.pBuzzHint.textContent = 'En attente de la validation par l\'hôte.';
-            } else if (myPos) {
-              el.pStatusBanner.className = 'player-status-banner late';
-              el.pStatusText.textContent = `Trop tard ! #${myPos.rank} (+${myPos.deltaMs} ms) derrière ${winner.name}`;
-              el.btnBuzz.className = 'buzz-btn locked'; el.btnBuzz.disabled = true; el.btnBuzz.textContent = `#${myPos.rank}`;
-              el.pBuzzHint.textContent = `En file si ${winner.name} se trompe.`;
-            } else {
-              el.pStatusBanner.className = 'player-status-banner late';
-              el.pStatusText.textContent = `${winner.name} a buzzé en premier !`;
-              el.btnBuzz.className = 'buzz-btn armed'; el.btnBuzz.disabled = s.lockedOut; el.btnBuzz.textContent = 'FILE';
-              el.pBuzzHint.textContent = s.lockedOut ? 'Buzzer bloqué pour cette manche.' : 'Appuie pour entrer dans la file.';
-            }
-          } else if (s.lockedOut) {
-            el.pStatusBanner.className = 'player-status-banner wrong';
-            el.pStatusText.textContent = 'Bloqué jusqu\'au prochain titre.';
-            el.btnBuzz.className = 'buzz-btn locked'; el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'BLOQUÉ'; el.pBuzzHint.textContent = '';
-          } else if (s.roundStatus === 'playing' || (s.roundStatus === 'ended' && s.allowBuzzAfterEnd)) {
-            el.pStatusText.textContent = s.roundStatus === 'ended' ? 'Extrait fini — tu peux encore buzzer !' : 'BUZZE dès que tu as le titre !';
-            el.btnBuzz.className = 'buzz-btn armed'; el.btnBuzz.disabled = false; el.btnBuzz.textContent = 'BUZZ';
-            el.pBuzzHint.textContent = 'Met la musique en pause sur le PC.';
-          } else {
-            el.pStatusText.textContent = s.roundStatus === 'paused' ? 'Pause par l\'hôte.' : 'Temps écoulé !';
-            el.btnBuzz.disabled = true; el.btnBuzz.textContent = 'STOP'; el.pBuzzHint.textContent = '';
-          }
-        } else {
-          if (s.roundStatus === 'revealed') {
-            el.pStatusText.textContent = 'Réponse révélée !';
-          } else if (blockedAsHolder) {
-            el.pStatusBanner.className = 'player-status-banner win';
-            el.pStatusText.textContent = winner.isWritten
-              ? 'Ta réponse a arrêté la musique — validation en cours…'
-              : 'Tu as buzzé en premier — réponds à l\'oral ou attends la validation.';
-          } else if (blockedByOther) {
-            el.pStatusBanner.className = 'player-status-banner late';
-            el.pStatusText.textContent = `${winner.name} ${winner.isWritten ? 'a répondu' : 'a buzzé'} en premier — saisie bloquée.`;
-          } else if (blockedByLockout) {
-            el.pStatusBanner.className = 'player-status-banner wrong';
-            el.pStatusText.textContent = 'Mauvaise réponse — bloqué jusqu\'au prochain titre.';
-          } else if (s.roundStatus === 'paused') {
-            el.pStatusText.textContent = 'Lecture en pause par l\'hôte.';
-          } else if (blockedByRoundEnd) {
-            el.pStatusText.textContent = 'Temps écoulé !';
-          } else if (s.alreadySubmitted) {
-            el.pStatusBanner.className = 'player-status-banner win';
-            el.pStatusText.textContent = 'Réponse envoyée — modifiable jusqu\'à la révélation.';
-          } else if (heldBySomeone) {
-            el.pStatusBanner.className = 'player-status-banner late';
-            el.pStatusText.textContent = `Pause (${winner.name} a buzzé) — tu peux envoyer ta réponse.`;
-          } else {
-            el.pStatusText.textContent = pc.activeTab === 'vocal' ? 'Dicte le titre et l\'artiste puis envoie !' : 'Saisis le titre et l\'artiste puis envoie !';
-          }
-        }
-
-        if (s.reveal) {
-          el.pRevealBox.classList.remove('hidden'); const pts = Number(s.reveal.roundPts || 0);
-          el.pRevealOutcome.textContent = pts > 0 ? `Bien joué ! +${pts} pt${pts > 1 ? 's' : ''}` : pts < 0 ? `${pts} pt` : 'Manche révélée';
-          el.pRevealOutcome.style.color = pts > 0 ? '#86efac' : pts < 0 ? '#fca5a5' : '#bfdbfe';
-          el.pRevealTitle.textContent = s.reveal.title || '—'; el.pRevealArtist.textContent = s.reveal.artist || '—';
-          el.pRevealMeta.textContent = `${s.reveal.albumName || ''}${s.reveal.year ? ' (' + s.reveal.year + ')' : ''}`;
-          if (s.reveal.coverUrl) { el.pRevealCover.src = s.reveal.coverUrl; el.pRevealCover.classList.remove('hidden'); } else el.pRevealCover.classList.add('hidden');
-        } else el.pRevealBox.classList.add('hidden');
-        renderLeaderboardInto(el.pLeaderboard, s.leaderboard || [], pc.playerId);
-      }
-      function triggerPlayerBuzz(e) {
-        if (e) { if (e.type === 'pointerdown' && e.pointerType === 'mouse' && e.button !== 0) return; e.preventDefault(); }
-        if (el.btnBuzz.disabled || !pc.conn?.open || !pc.lastSync) return;
-        SFX.unlock(); if (navigator.vibrate) navigator.vibrate(65);
-        pc.conn.send({ type: 'BUZZ', roundId: pc.lastSync.roundId });
-      }
-      const switchView = toJoin => { el.hostView.classList.toggle('hidden', toJoin); el.joinView.classList.toggle('hidden', !toJoin); };
-
-      // ============================================================
-      // Initialisation
-      // ============================================================
-      async function boot() {
-        const curY = new Date().getFullYear(); el.startYear.max = String(curY); el.endYear.max = String(curY);
-        el.redirectUriText.textContent = getRedirectUri(); el.clientIdInput.value = safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID;
-        initVoiceDictation(); initColorPicker(); el.joinNameInput.value = pc.name;
-
-        el.btnSwitchToJoin.addEventListener('click', () => switchView(true));
-        el.btnBackToHost.addEventListener('click', () => { if (pc.joined) leaveRoomAsPlayer(); switchView(false); });
-        el.btnJoinRoom.addEventListener('click', () => joinRoomAsPlayer(false));
-        el.joinCodeInput.addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomAsPlayer(false); });
-        el.joinNameInput.addEventListener('keydown', e => { if (e.key === 'Enter') joinRoomAsPlayer(false); });
-        el.btnLeaveRoom.addEventListener('click', leaveRoomAsPlayer);
-        el.btnBuzz.addEventListener('pointerdown', triggerPlayerBuzz);
-        el.btnWakeLock.addEventListener('click', requestWakeLock);
-
-        [el.tabBuzzer, el.tabWritten, el.tabVocal].forEach(tb => {
-          tb.addEventListener('click', () => {
-            stopActiveVoice(); pc.activeTab = tb.dataset.tab;
-            if (pc.lastSync) applyPlayerSync(pc.lastSync); else updatePlayerTabsLayout(null);
-          });
-        });
-
-        el.pAnswerForm.addEventListener('submit', e => {
-          e.preventDefault(); stopActiveVoice();
-          if (el.btnSubmitWritten.disabled) return;
-          if (!pc.conn?.open || !pc.lastSync) return;
-          const title = el.pGuessTitle.value.trim(), artist = el.pGuessArtist.value.trim();
-          if (!title && !artist) { setVoiceMsg('player', 'Saisis ou dicte au moins un titre ou un artiste.', 'err'); return; }
-          pc.conn.send({
-            type: 'SUBMIT_ANSWER', roundId: pc.lastSync.roundId, title, artist,
-            titleAlts: fieldAlts.pGuessTitle.length ? fieldAlts.pGuessTitle : (title ? [title] : []),
-            artistAlts: fieldAlts.pGuessArtist.length ? fieldAlts.pGuessArtist : (artist ? [artist] : [])
-          });
-        });
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && pc.joined && !pc.manualLeave) {
-            requestWakeLock(); if (!pc.conn?.open) scheduleReconnect(); else pc.conn.send({ type: 'REQUEST_SYNC' });
-          }
-        });
-
-        const params = new URLSearchParams(location.search), roomParam = params.get('room');
-        if (roomParam) { el.joinCodeInput.value = roomParam.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6); switchView(true); return; }
-
-        if (location.protocol === 'file:') { el.envWarning.textContent = 'Fichier ouvert en local (file://) : héberge sur GitHub Pages (HTTPS) pour Spotify.'; el.envWarning.classList.remove('hidden'); }
-        else if (location.hostname === 'localhost') { el.envWarning.textContent = `Spotify refuse "localhost" : ouvre http://127.0.0.1:${location.port || '8000'}${location.pathname}`; el.envWarning.classList.remove('hidden'); }
-
-        el.btnLogin.addEventListener('click', startLogin); el.btnLogout.addEventListener('click', logout);
-        const copyText = async (txt, btn, label) => { try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copié ✓'; setTimeout(() => { btn.textContent = label; }, 1400); } catch (_) { setStatus('Copie manuelle requise.', 'error'); } };
-        el.btnCopyUri.addEventListener('click', () => copyText(getRedirectUri(), el.btnCopyUri, 'Copier'));
-        el.btnCopyRoomUrl.addEventListener('click', () => copyText(getRoomJoinUrl(), el.btnCopyRoomUrl, 'Copier'));
-        el.btnOpenTestPlayer.addEventListener('click', () => { if (mp.roomOpen) window.open(getRoomJoinUrl(), '_blank', 'noopener,noreferrer'); });
-        el.btnOpenRoom.addEventListener('click', () => openRoom(0)); el.btnCloseRoom.addEventListener('click', closeRoom);
-        el.roomModeSelect.addEventListener('change', async () => {
-          mp.roomMode = el.roomModeSelect.value; if (mp.roomMode === 'written' && mp.buzzHold) await resumeAfterBuzz();
-          renderHostPlayers(); renderBuzzSpotlight(); updateControlsUI(); broadcastStateSync();
-        });
-        el.optLockFirstAnswer.addEventListener('change', () => {
-          mp.lockFirstAnswer = el.optLockFirstAnswer.checked;
-          broadcastStateSync();
-        });
-        el.optLockoutWrong.addEventListener('change', () => { mp.lockoutWrong = el.optLockoutWrong.checked; });
-        el.optWrongPenalty.addEventListener('change', () => { mp.wrongPenalty = el.optWrongPenalty.checked; });
-        el.optBuzzAfterEnd.addEventListener('change', () => { mp.allowBuzzAfterEnd = el.optBuzzAfterEnd.checked; broadcastStateSync(); });
-        el.optSfx.addEventListener('change', () => { SFX.enabled = el.optSfx.checked; });
-        el.optTickSfx.addEventListener('change', () => { mp.tickSfx = el.optTickSfx.checked; });
-
-        el.btnFindPlay.addEventListener('click', startRandomRound); el.btnNextTrack.addEventListener('click', startRandomRound);
-        el.btnRevealNext.addEventListener('click', startRandomRound); el.btnPauseResume.addEventListener('click', togglePauseResume);
-        el.btnReplay.addEventListener('click', replaySnippet); el.btnRevealTop.addEventListener('click', () => revealCurrentTrack(false));
-        el.btnBuzzTitle.addEventListener('click', () => awardBuzz('title')); el.btnBuzzArtist.addEventListener('click', () => awardBuzz('artist'));
-        el.btnBuzzBoth.addEventListener('click', () => awardBuzz('both')); el.btnBuzzWrong.addEventListener('click', handleBuzzWrongOrPass);
-        el.btnBuzzCancel.addEventListener('click', resumeAfterBuzz);
-        el.guessForm.addEventListener('submit', e => { e.preventDefault(); revealCurrentTrack(true); });
-        el.btnRevealOnlyHost.addEventListener('click', () => revealCurrentTrack(false));
-        el.btnToggleTitlePt.addEventListener('click', () => toggleSoloPoint('title')); el.btnToggleArtistPt.addEventListener('click', () => toggleSoloPoint('artist'));
-        el.btnResetSession.addEventListener('click', handleResetSession);
-        el.volumeSlider.addEventListener('input', () => { if (state.player) state.player.setVolume(Number(el.volumeSlider.value)).catch(() => {}); });
-
-        document.addEventListener('keydown', e => {
-          const tag = (document.activeElement?.tagName || '').toLowerCase();
-          if (['input', 'select', 'textarea', 'button'].includes(tag) || el.hostView.classList.contains('hidden')) return;
-          if (e.code === 'Space' && state.currentTrack && !state.roundFinished && !mp.buzzHold) { e.preventDefault(); togglePauseResume(); }
-          else if (e.code === 'KeyR' && state.currentTrack && !state.revealed) { e.preventDefault(); revealCurrentTrack(false); }
-        });
-
-        const oauthError = params.get('error'), code = params.get('code'), retState = params.get('state');
-        if (oauthError) { history.replaceState({}, document.title, getRedirectUri()); setBadge('Auth refusée', 'err'); setStatus(`Autorisation Spotify refusée : ${oauthError}`, 'error'); return; }
-        if (code) {
-          try { setBadge('Échange token…', 'warn'); await exchangeCodeForToken(code, retState); history.replaceState({}, document.title, getRedirectUri()); await onAuthenticated(); }
-          catch (err) { history.replaceState({}, document.title, getRedirectUri()); setBadge('Erreur auth', 'err'); setStatus(err.message, 'error'); }
-          return;
-        }
-        if (await ensureValidAccessToken()) await onAuthenticated();
-      }
-      document.addEventListener('DOMContentLoaded', boot);
-    })();
-  </script>
+  <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
+  <script src="./utils.js?v=2"></script>
+  <script src="./spotify.js?v=2"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>
