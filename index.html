@@ -2,8 +2,8 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BlindTest Spotify — Édition Complète (PKCE &amp; SDK)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>BlindTest Spotify — Édition Buzzers Mobiles</title>
   <style>
     :root {
       --bg: #0c0f14;
@@ -31,15 +31,54 @@
       background: radial-gradient(circle at top, #14221d 0%, var(--bg) 48%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 56px;
+      padding: 20px 14px 56px;
       line-height: 1.45;
     }
 
     .container {
-      max-width: 860px;
+      max-width: 880px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
+    }
+
+    .player-container {
+      max-width: 500px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Mode Switcher */
+    .top-switch {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 999px;
+      width: fit-content;
+      margin: 0 auto 4px;
+    }
+
+    .switch-btn {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .switch-btn.active {
+      background: var(--accent);
+      color: #06130b;
     }
 
     /* Header */
@@ -74,14 +113,14 @@
 
     h1 {
       margin: 0;
-      font-size: 1.45rem;
+      font-size: 1.42rem;
       letter-spacing: -0.02em;
     }
 
     .subtitle {
       margin: 2px 0 0;
       color: var(--muted);
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .header-pills {
@@ -144,7 +183,7 @@
     .banner {
       padding: 12px 14px;
       border-radius: 10px;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.42);
       color: #fde68a;
@@ -155,8 +194,6 @@
       border-color: rgba(239, 68, 68, 0.45);
       color: #fecaca;
     }
-
-    .hidden { display: none !important; }
 
     /* Form Controls */
     label {
@@ -330,6 +367,12 @@
     }
     .btn-reveal:hover:not(:disabled) { background: var(--blue-hover); }
 
+    .btn-warn {
+      background: var(--warn);
+      color: #1c1203;
+    }
+    .btn-warn:hover:not(:disabled) { background: #fbbf24; }
+
     .btn-danger {
       background: transparent;
       color: #fca5a5;
@@ -341,6 +384,12 @@
       background: rgba(239, 68, 68, 0.14);
     }
 
+    .btn-danger-solid {
+      background: var(--danger);
+      color: #fff;
+    }
+    .btn-danger-solid:hover:not(:disabled) { background: #f87171; }
+
     .btn-small {
       padding: 6px 10px;
       font-size: 0.78rem;
@@ -351,6 +400,164 @@
       margin-top: 16px;
       padding: 13px 18px;
       font-size: 1rem;
+    }
+
+    /* Multiplayer Room Card */
+    .room-actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .room-grid {
+      display: grid;
+      grid-template-columns: 164px 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 14px;
+    }
+
+    .qr-box {
+      width: 164px;
+      min-height: 164px;
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #334155;
+      font-size: 0.78rem;
+      margin: 0 auto;
+    }
+
+    .qr-box img, .qr-box canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .room-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      background: var(--surface-2);
+      border: 1px solid rgba(29, 185, 84, 0.35);
+      padding: 8px 16px;
+      border-radius: 12px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .join-url-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .join-url-row code {
+      flex: 1;
+      min-width: 180px;
+      background: var(--surface-2);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      color: var(--text);
+      word-break: break-all;
+    }
+
+    .options-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 8px;
+    }
+
+    .options-inline .check-row { margin-top: 0; }
+
+    .players-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .player-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .player-chip.offline { opacity: 0.55; }
+    .player-chip .pdot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .player-chip.offline .pdot { background: #64748b; }
+    .player-chip .kick-btn {
+      padding: 0 4px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1;
+      border-radius: 4px;
+    }
+    .player-chip .kick-btn:hover { color: #fca5a5; }
+
+    /* Live Buzz Alert Banner (Host) */
+    .buzz-alert {
+      margin-bottom: 16px;
+      padding: 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(239, 68, 68, 0.16));
+      border: 2px solid var(--warn);
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.22);
+      animation: buzzPop 0.25s ease-out;
+    }
+
+    @keyframes buzzPop {
+      from { transform: scale(0.96); opacity: 0.5; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .buzz-alert-head {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: #fde68a;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .buzz-alert-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .round-awards-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     /* Player Area */
@@ -599,34 +806,88 @@
     .reveal-footer {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
-      padding-top: 10px;
+      gap: 12px;
+      padding-top: 12px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .score-toggles {
+    .winner-selects {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
+      gap: 10px;
+      flex: 1;
+      min-width: 220px;
     }
 
-    .toggle-btn {
-      padding: 6px 10px;
-      font-size: 0.78rem;
-      border-radius: 8px;
+    .winner-selects > div {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    /* Leaderboard */
+    .leaderboard {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+
+    .lb-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--muted);
+      font-size: 0.9rem;
     }
-    .toggle-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: #86efac;
+
+    .lb-item.me {
+      border-color: rgba(29, 185, 84, 0.55);
+      background: rgba(29, 185, 84, 0.09);
+    }
+
+    .lb-item.rank-1 {
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+
+    .lb-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .lb-rank {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--surface-3);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .lb-item.rank-1 .lb-rank { background: var(--warn); color: #1c1203; }
+
+    .lb-name {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .lb-score {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      flex-shrink: 0;
     }
 
     /* Stats & History */
@@ -694,17 +955,13 @@
       flex-shrink: 0;
     }
 
-    .history-info {
-      min-width: 0;
-    }
-
+    .history-info { min-width: 0; }
     .history-title {
       font-weight: 700;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .history-meta {
       color: var(--muted);
       font-size: 0.78rem;
@@ -738,6 +995,171 @@
     .pts-1 { background: rgba(245, 158, 11, 0.2); color: #fde68a; }
     .pts-0 { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
+    /* ============================================================
+       Mobile Buzzer View
+       ============================================================ */
+    .p-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .p-identity {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .p-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .p-status-banner {
+      text-align: center;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 1rem;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .p-status-banner.open {
+      background: rgba(29, 185, 84, 0.16);
+      border-color: var(--accent);
+      color: #86efac;
+    }
+
+    .p-status-banner.me {
+      background: rgba(29, 185, 84, 0.28);
+      border-color: #4ade80;
+      color: #dcfce7;
+    }
+
+    .p-status-banner.locked {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .p-status-banner.blocked {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
+    .buzzer-stage {
+      display: grid;
+      place-items: center;
+      padding: 18px 0;
+    }
+
+    .buzzer-btn {
+      width: min(74vw, 280px);
+      height: min(74vw, 280px);
+      border-radius: 50%;
+      border: 8px solid #2b3344;
+      background: radial-gradient(circle at 35% 30%, #374151, #1f242e 70%);
+      color: #9ca3af;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 4px 12px rgba(255, 255, 255, 0.08);
+      transition: transform 0.08s, box-shadow 0.15s, background 0.15s;
+    }
+
+    .buzzer-btn .b-main {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .buzzer-btn .b-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      opacity: 0.92;
+      text-align: center;
+    }
+
+    .buzzer-btn.state-open {
+      background: radial-gradient(circle at 35% 28%, #ff6b6b, #dc2626 62%, #991b1b 100%);
+      border-color: #fca5a5;
+      color: #fff;
+      box-shadow: 0 12px 0 #7f1d1d, 0 20px 44px rgba(220, 38, 38, 0.45), inset 0 6px 14px rgba(255, 255, 255, 0.35);
+      animation: pulseRing 1.5s infinite ease-in-out;
+    }
+
+    .buzzer-btn.state-open:active {
+      transform: translateY(8px) scale(0.97);
+      box-shadow: 0 4px 0 #7f1d1d, 0 10px 24px rgba(220, 38, 38, 0.55);
+      animation: none;
+    }
+
+    @keyframes pulseRing {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.1); }
+    }
+
+    .buzzer-btn.state-me {
+      background: radial-gradient(circle at 35% 28%, #4ade80, #16a34a 65%, #166534 100%);
+      border-color: #bbf7d0;
+      color: #052e16;
+      box-shadow: 0 0 44px rgba(34, 197, 94, 0.55), inset 0 6px 14px rgba(255, 255, 255, 0.35);
+      cursor: default;
+    }
+
+    .buzzer-btn.state-locked {
+      background: radial-gradient(circle at 35% 30%, #78350f, #451a03 75%);
+      border-color: #f59e0b;
+      color: #fde68a;
+      cursor: default;
+    }
+
+    .buzzer-btn.state-blocked {
+      background: radial-gradient(circle at 35% 30%, #450a0a, #1f0a0a 75%);
+      border-color: #ef4444;
+      color: #fca5a5;
+      cursor: default;
+    }
+
+    .buzzer-btn:disabled { opacity: 1; }
+
+    .p-reveal-card {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .p-reveal-card img {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .p-reveal-info h4 { margin: 0; font-size: 1rem; }
+    .p-reveal-info p { margin: 3px 0 0; font-size: 0.82rem; color: var(--muted); }
+
     .note {
       font-size: 0.78rem;
       color: var(--muted);
@@ -745,32 +1167,25 @@
     }
 
     @media (max-width: 720px) {
-      .grid-filters {
-        grid-template-columns: 1fr 1fr;
-      }
-      .stats-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-      .shortcut-hint {
-        display: none;
-      }
+      .grid-filters { grid-template-columns: 1fr 1fr; }
+      .stats-grid { grid-template-columns: 1fr 1fr; }
+      .shortcut-hint { display: none; }
+      .room-grid { grid-template-columns: 1fr; text-align: center; }
+      .join-url-row { justify-content: center; }
+      .options-inline { justify-content: center; }
     }
 
     @media (max-width: 580px) {
       .grid-auth,
       .grid-filters,
       .modes,
-      .guess-grid {
-        grid-template-columns: 1fr;
-      }
+      .guess-grid { grid-template-columns: 1fr; }
       .player-layout {
         grid-template-columns: 1fr;
         justify-items: center;
         text-align: center;
       }
-      .timer-top {
-        justify-content: center;
-      }
+      .timer-top { justify-content: center; }
       .volume-wrap {
         margin-left: 0;
         width: 100%;
@@ -780,13 +1195,22 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- Sélecteur rapide Hôte / Buzzer Joueur -->
+  <nav class="top-switch" aria-label="Choisir le mode">
+    <button id="viewModeHostBtn" class="switch-btn active" type="button">Hôte (PC + Spotify)</button>
+    <button id="viewModePlayerBtn" class="switch-btn" type="button">Buzzer Joueur (téléphone)</button>
+  </nav>
+
+  <!-- ============================================================
+       VUE HÔTE (PC + SPOTIFY + SALLE BUZZER PEERJS)
+       ============================================================ -->
+  <main id="hostApp" class="container">
     <header>
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Interface complète + connexion Spotify Premium (PKCE &amp; Web Playback SDK)</p>
+          <p class="subtitle">Hôte Spotify Premium + Buzzers mobiles (PeerJS)</p>
         </div>
       </div>
 
@@ -820,7 +1244,7 @@
         </div>
 
         <div class="redirect-row">
-          <span>Redirect URI exacte à déclarer dans Spotify : <code id="redirectUriText"></code></span>
+          <span>Redirect URI exacte : <code id="redirectUriText"></code></span>
           <button id="btnCopyUri" class="btn-secondary btn-small" type="button">Copier</button>
         </div>
       </div>
@@ -837,9 +1261,63 @@
       </div>
     </section>
 
-    <!-- 2. Critères de tirage -->
+    <!-- 2. Salle Multijoueur (Buzzers mobiles PeerJS) -->
     <section class="card">
-      <h2 class="card-title">2. Critères de tirage aléatoire</h2>
+      <h2 class="card-title">
+        <span>2. Salle Buzzers mobiles (optionnel)</span>
+        <span id="roomBadge" class="pill">
+          <span class="dot"></span>
+          <span id="roomBadgeText">Salle fermée</span>
+        </span>
+      </h2>
+
+      <div class="room-actions-row">
+        <button id="btnOpenRoom" class="btn-primary" type="button">Ouvrir une salle buzzer</button>
+        <button id="btnNewRoomCode" class="btn-secondary hidden" type="button">Nouveau code</button>
+        <button id="btnCloseRoom" class="btn-danger hidden" type="button">Fermer la salle</button>
+        <button id="btnTestBuzzers" class="btn-secondary hidden" type="button">Ouvrir buzzers (test libre)</button>
+      </div>
+
+      <p id="roomStatusLine" class="status-line" style="margin-top: 8px;">
+        Ouvre une salle pour afficher un QR code : les téléphones servent de buzzers sans compte Spotify.
+      </p>
+
+      <div id="roomPanel" class="hidden">
+        <div class="room-grid">
+          <div class="qr-box" id="qrBox">QR code…</div>
+          <div>
+            <label style="margin-bottom: 4px;">Code de la salle à saisir sur les téléphones</label>
+            <div id="roomCodeText" class="room-code-big">-----</div>
+
+            <div class="join-url-row">
+              <code id="joinUrlText"></code>
+              <button id="btnCopyJoinUrl" class="btn-secondary btn-small" type="button">Copier le lien</button>
+            </div>
+
+            <div class="options-inline">
+              <label class="check-row">
+                <input id="optAutoPause" type="checkbox" checked />
+                <span>Pause auto dès qu'un joueur buzze</span>
+              </label>
+              <label class="check-row">
+                <input id="optHostSound" type="checkbox" checked />
+                <span>Son de buzzer sur le PC</span>
+              </label>
+            </div>
+
+            <p class="note" style="margin-top: 8px;">
+              Astuce réseau : PeerJS utilise WebRTC direct (généralement très fiable sur le même Wi-Fi ; un VPN actif ou certains réseaux mobiles stricts peuvent parfois bloquer la connexion).
+            </p>
+          </div>
+        </div>
+
+        <div id="playersChips" class="players-chips"></div>
+      </div>
+    </section>
+
+    <!-- 3. Critères de tirage -->
+    <section class="card">
+      <h2 class="card-title">3. Critères de tirage aléatoire</h2>
 
       <div class="grid-filters">
         <div>
@@ -909,7 +1387,7 @@
         <input id="excludeNoise" type="checkbox" checked />
         <span>
           Exclure karaoké, tributes, reprises, live, remix, versions instrumentales et démos
-          <span style="color: var(--muted); opacity: 0.85;">(les classiques tagués « Remaster » restent autorisés et ce mot est ignoré à la vérification)</span>
+          <span style="opacity: 0.82;">(les « Remaster » restent autorisés)</span>
         </span>
       </label>
 
@@ -918,12 +1396,27 @@
       </button>
     </section>
 
-    <!-- 3. Manche en cours, écoute & réponse -->
+    <!-- 4. Manche en cours, écoute & buzz -->
     <section class="card">
       <h2 class="card-title">
-        <span>3. Écoute, décompte &amp; réponse</span>
+        <span>4. Écoute, décompte &amp; buzzers</span>
         <span id="roundLabel" class="mini-pill">Aucune manche lancée</span>
       </h2>
+
+      <!-- Alerte Buzzer en direct -->
+      <div id="buzzAlertPanel" class="buzz-alert hidden">
+        <div class="buzz-alert-head">
+          <span id="buzzAlertTitle">⚡ Joueur a buzzé !</span>
+          <span id="buzzAlertSub" class="mini-pill" style="color: #fde68a; border-color: rgba(245, 158, 11, 0.5);">En attente de décision</span>
+        </div>
+        <div class="buzz-alert-actions">
+          <button id="btnBuzzAwardTitle" class="btn-primary btn-small" type="button">Titre (+1)</button>
+          <button id="btnBuzzAwardArtist" class="btn-primary btn-small" type="button">Artiste (+1)</button>
+          <button id="btnBuzzAwardBoth" class="btn-reveal btn-small" type="button">Tout bon (+2) &amp; révéler</button>
+          <button id="btnBuzzWrong" class="btn-danger-solid btn-small" type="button">Faux — Reprendre</button>
+          <button id="btnBuzzCancel" class="btn-secondary btn-small" type="button">Annuler ce buzz</button>
+        </div>
+      </div>
 
       <div class="player-layout">
         <div class="cover-box" id="coverBox">
@@ -950,25 +1443,30 @@
           <div id="statusLine" class="status-line">
             Connecte ton compte Spotify Premium pour activer le lecteur intégré.
           </div>
+
+          <div id="roundAwardsBar" class="round-awards-bar hidden">
+            <span id="awardTitleChip" class="chip">Titre : —</span>
+            <span id="awardArtistChip" class="chip">Artiste : —</span>
+          </div>
         </div>
       </div>
 
-      <!-- Champ de saisie de réponse -->
+      <!-- Champ de saisie (mode solo / vérification écrite) -->
       <form id="guessForm" class="guess-box" autocomplete="off">
         <div class="guess-grid">
           <div>
-            <label for="guessTitle">Ta réponse — Titre du morceau</label>
+            <label for="guessTitle">Réponse écrite (solo) — Titre</label>
             <input id="guessTitle" type="text" placeholder="Ex : Thriller, Bohemian Rhapsody..." disabled />
           </div>
           <div>
-            <label for="guessArtist">Ta réponse — Artiste / Groupe</label>
+            <label for="guessArtist">Réponse écrite (solo) — Artiste</label>
             <input id="guessArtist" type="text" placeholder="Ex : Michael Jackson, Queen..." disabled />
           </div>
         </div>
 
         <div class="guess-actions">
           <button id="btnVerify" class="btn-primary" type="submit" disabled>Vérifier &amp; révéler</button>
-          <button id="btnRevealOnly" class="btn-reveal" type="button" disabled>Révéler sans répondre</button>
+          <button id="btnRevealOnly" class="btn-reveal" type="button" disabled>Révéler sans saisie</button>
           <span class="shortcut-hint">Entrée : valider • Espace : pause/reprise</span>
         </div>
       </form>
@@ -976,6 +1474,7 @@
       <div class="controls-row">
         <button id="btnPauseResume" class="btn-secondary" type="button" disabled>Pause</button>
         <button id="btnReplay" class="btn-secondary" type="button" disabled>Rejouer l'extrait</button>
+        <button id="btnReopenBuzzers" class="btn-warn hidden" type="button" disabled>Réouvrir buzzers</button>
         <button id="btnNextTrack" class="btn-secondary" type="button" disabled>Morceau suivant</button>
 
         <div class="volume-wrap">
@@ -1002,27 +1501,41 @@
         </div>
 
         <div class="reveal-footer">
-          <div class="score-toggles">
-            <span>Ajuster manuellement :</span>
-            <button id="btnToggleTitlePt" class="toggle-btn" type="button">Titre +1</button>
-            <button id="btnToggleArtistPt" class="toggle-btn" type="button">Artiste +1</button>
+          <div class="winner-selects">
+            <div>
+              <label for="revealTitleWinnerSelect">Point Titre (+1)</label>
+              <select id="revealTitleWinnerSelect"></select>
+            </div>
+            <div>
+              <label for="revealArtistWinnerSelect">Point Artiste (+1)</label>
+              <select id="revealArtistWinnerSelect"></select>
+            </div>
           </div>
           <button id="btnRevealNext" class="btn-primary btn-small" type="button">Morceau suivant ↻</button>
         </div>
       </div>
     </section>
 
-    <!-- 4. Score & Historique -->
+    <!-- 5. Classement Multijoueur -->
+    <section id="hostLeaderboardCard" class="card hidden">
+      <h2 class="card-title">
+        <span>Classement des buzzers</span>
+        <span id="lbCountPill" class="mini-pill">0 joueur</span>
+      </h2>
+      <ul id="hostLeaderboard" class="leaderboard"></ul>
+    </section>
+
+    <!-- 6. Stats & Historique -->
     <section class="card">
       <h2 class="card-title">
-        <span>4. Score &amp; historique de session</span>
+        <span>5. Statistiques &amp; historique</span>
         <button id="btnResetSession" class="btn-secondary btn-small" type="button">Réinitialiser la session</button>
       </h2>
 
       <div class="stats-grid">
         <div class="stat-card">
           <div id="statScore" class="stat-val">0 / 0</div>
-          <div class="stat-lbl">Points (2 max / manche)</div>
+          <div class="stat-lbl">Score solo (2 max / manche)</div>
         </div>
         <div class="stat-card">
           <div id="statRounds" class="stat-val">0</div>
@@ -1030,32 +1543,118 @@
         </div>
         <div class="stat-card">
           <div id="statRate" class="stat-val">—</div>
-          <div class="stat-lbl">Taux de réussite</div>
+          <div class="stat-lbl">Réussite solo</div>
         </div>
         <div class="stat-card">
           <div id="statStreak" class="stat-val">0</div>
-          <div class="stat-lbl">Série en cours</div>
+          <div class="stat-lbl">Série solo</div>
         </div>
       </div>
 
       <ul id="historyList" class="history-list">
-        <li class="note">Les morceaux révélés apparaîtront ici avec ton résultat.</li>
+        <li class="note">Les morceaux révélés apparaîtront ici.</li>
       </ul>
     </section>
 
     <p class="note">
-      Usage personnel / prototype privé : masquer la pochette et le titre pendant l'écoute convient pour jouer entre proches avec son propre compte Premium, tandis qu'une mise en ligne publique grand public est soumise à la Developer Policy de Spotify (affichage des métadonnées et validation Business).
+      Usage personnel / privé : masquer la pochette et le titre pendant la lecture convient pour jouer entre proches avec son compte Premium, tandis qu'une publication grand public est soumise à la Developer Policy de Spotify.
     </p>
-  </div>
+  </main>
+
+  <!-- ============================================================
+       VUE JOUEUR (TÉLÉPHONE BUZZER)
+       ============================================================ -->
+  <main id="playerApp" class="player-container hidden">
+    <section id="playerJoinCard" class="card">
+      <div class="brand" style="margin-bottom: 14px;">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h1>Rejoindre un BlindTest</h1>
+          <p class="subtitle">Aucun compte Spotify requis</p>
+        </div>
+      </div>
+
+      <form id="joinForm" style="display: grid; gap: 12px;" autocomplete="off">
+        <div>
+          <label for="joinCodeInput">Code de la salle (5 caractères)</label>
+          <input id="joinCodeInput" type="text" maxlength="8" placeholder="Ex : K7M9P" style="text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800; text-align: center; font-size: 1.2rem;" />
+        </div>
+        <div>
+          <label for="joinNameInput">Ton prénom / pseudo</label>
+          <input id="joinNameInput" type="text" maxlength="24" placeholder="Ex : Marie" />
+        </div>
+        <button id="btnJoinRoom" class="btn-primary btn-launch" style="margin-top: 4px;" type="submit">
+          Rejoindre la partie
+        </button>
+      </form>
+
+      <p id="joinStatus" class="status-line" style="margin-top: 10px; text-align: center;"></p>
+    </section>
+
+    <section id="playerGameCard" class="card hidden" style="display: grid; gap: 14px;">
+      <div class="p-header">
+        <div>
+          <div id="pPlayerName" class="p-identity">—</div>
+          <div class="note" id="pRoomLabel">Salle —</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <div id="pConnBadge" class="pill ok"><span class="dot"></span><span id="pConnBadgeText">Connecté</span></div>
+          <button id="pBtnLeave" class="btn-danger btn-small" type="button">Quitter</button>
+        </div>
+      </div>
+
+      <div class="p-meta-row">
+        <span class="pill">Score : <strong id="pScore">0</strong> pts</span>
+        <span class="pill">Rang : <strong id="pRank">—</strong></span>
+        <span id="pModePill" class="mini-pill">En attente</span>
+        <span id="pTimer" class="mini-pill" style="font-variant-numeric: tabular-nums;">—</span>
+      </div>
+
+      <div id="pStatusBanner" class="p-status-banner">En attente du lancement…</div>
+
+      <div class="buzzer-stage">
+        <button id="pBuzzBtn" class="buzzer-btn" type="button" disabled>
+          <span id="pBuzzMain" class="b-main">ATTENTE</span>
+          <span id="pBuzzSub" class="b-sub">Prépare ton pouce</span>
+        </button>
+      </div>
+
+      <div class="options-inline" style="justify-content: center;">
+        <label class="check-row">
+          <input id="pVibrateToggle" type="checkbox" checked />
+          <span>Vibration</span>
+        </label>
+        <label class="check-row">
+          <input id="pSoundToggle" type="checkbox" checked />
+          <span>Bip sonore</span>
+        </label>
+        <button id="pBtnReconnect" class="btn-secondary btn-small hidden" type="button">Reconnecter</button>
+      </div>
+
+      <div id="pLastReveal" class="p-reveal-card hidden">
+        <img id="pRevealCover" src="" alt="" class="hidden" />
+        <div class="p-reveal-info">
+          <h4 id="pRevealTitle">—</h4>
+          <p id="pRevealArtist">—</p>
+          <p id="pRevealWinners" style="color: #86efac; font-weight: 600;"></p>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 0.85rem; font-weight: 700; margin-bottom: 8px; color: var(--muted);">Classement en direct</div>
+        <ul id="pLeaderboard" class="leaderboard"></ul>
+      </div>
+    </section>
+  </main>
 
   <script>
     (() => {
       'use strict';
 
       // ============================================================
-      // Configuration & constantes Spotify / PKCE
+      // Configuration & constantes
       // ============================================================
-      const DEFAULT_CLIENT_ID = ''; // Optionnel : tu peux coller ton Client ID ici avant mise en ligne
+      const DEFAULT_CLIENT_ID = ''; // Optionnel : colle ton Client ID Spotify ici si tu veux
       const SCOPES = [
         'streaming',
         'user-read-email',
@@ -1064,10 +1663,13 @@
         'user-modify-playback-state'
       ].join(' ');
 
-      const MAX_LIMIT = 10;          // Plafond par requête Search Spotify (maj fév. 2026)
-      const MAX_OFFSET_CAP = 1000;   // Plafond offset + limit sur /v1/search
+      const MAX_LIMIT = 10;
+      const MAX_OFFSET_CAP = 1000;
       const POPULAR_OFFSET_CAP = 200;
       const ALPHABET = 'abcdefghijklmnopqrstuvwxyz';
+      const ROOM_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const PEER_PREFIX = 'btsp-';
+      const SOLO_ID = '__solo__';
 
       const STORAGE = {
         clientId: 'bt_sp_client_id',
@@ -1075,14 +1677,24 @@
         oauthState: 'bt_sp_oauth_state',
         accessToken: 'bt_sp_access_token',
         refreshToken: 'bt_sp_refresh_token',
-        expiresAt: 'bt_sp_expires_at'
+        expiresAt: 'bt_sp_expires_at',
+        roomCode: 'bt_sp_room_code',
+        playerId: 'bt_sp_player_id',
+        playerName: 'bt_sp_player_name'
+      };
+
+      const ICE_CONFIG = {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
       };
 
       const NOISE_REGEX = /\b(karaok[eé]|tribute|in the style of|made famous by|soundalike|lullaby|parody|commentary|interview|backing track|ringtone|cover version|piano cover|guitar cover|acoustic cover|live|remix|instrumental|demo|slowed|sped up|nightcore|8d audio|medley)\b/i;
-
       const EDITION_WORDS_REGEX = /\b(remaster(ed)?|live|edit|mix|version|mono|stereo|deluxe|anniversary|demo|bonus|single|album|instrumental|explicit|clean|radio|extended|feat\.?|ft\.?|from|soundtrack|original|reissue|edition|acoustic|re-?recorded|(19|20)\d{2})\b/i;
 
       const state = {
+        // Spotify / SDK
         sdkLoaded: false,
         sdkReady: false,
         isAuthenticated: false,
@@ -1090,29 +1702,67 @@
         player: null,
         deviceId: null,
 
+        // Manche en cours
         currentTrack: null,
         mode: 'start30',
         activeRangeLabel: '',
         startPositionMs: 0,
         snippetDurationMs: 30000,
-
         isPlaying: false,
         hasStartedAudio: false,
         hasEnteredWindow: false,
         roundFinished: false,
         revealed: false,
+        pausedByBuzz: false,
         lastStatePosition: 0,
         lastStateTimestamp: 0,
         timerId: null,
-
         playedIds: new Set(),
         history: [],
+        roundWinners: { title: null, artist: null },
+
+        // UI reset
         resetArmed: false,
-        resetTimer: null
+        resetTimer: null,
+
+        // PeerJS Hôte
+        peerJsLoading: null,
+        qrJsLoading: null,
+        hostPeer: null,
+        roomCode: '',
+        roomOpen: false,
+        multiPlayers: new Map(), // id -> { id, name, online, conn, lastSeen }
+        buzzerOpen: false,
+        isTestRound: false,
+        buzzedBy: null,          // { id, name } | null
+        lockedOutIds: new Set(),
+        tickBroadcastId: null,
+        lastRevealedSummary: null,
+        audioCtx: null,
+
+        // PeerJS Joueur (téléphone)
+        pPeer: null,
+        pConn: null,
+        pRoomCode: '',
+        pId: '',
+        pName: '',
+        pConnected: false,
+        pIntentionalLeave: false,
+        pLastState: null,
+        pCountdownTimer: null,
+        pCountdownEndAt: 0,
+        pReconnectTimer: null,
+        pReconnectAttempts: 0
       };
 
-      // Références DOM
       const el = {
+        // Switcher
+        viewModeHostBtn: document.getElementById('viewModeHostBtn'),
+        viewModePlayerBtn: document.getElementById('viewModePlayerBtn'),
+        hostApp: document.getElementById('hostApp'),
+        playerApp: document.getElementById('playerApp'),
+
+        // Host header
         topScoreValue: document.getElementById('topScoreValue'),
         topStreakValue: document.getElementById('topStreakValue'),
         statusBadge: document.getElementById('statusBadge'),
@@ -1120,6 +1770,7 @@
         envWarning: document.getElementById('envWarning'),
         accountWarning: document.getElementById('accountWarning'),
 
+        // Spotify Auth
         authForm: document.getElementById('authForm'),
         authConnected: document.getElementById('authConnected'),
         clientIdInput: document.getElementById('clientIdInput'),
@@ -1130,6 +1781,24 @@
         userName: document.getElementById('userName'),
         userPlan: document.getElementById('userPlan'),
 
+        // Room
+        roomBadge: document.getElementById('roomBadge'),
+        roomBadgeText: document.getElementById('roomBadgeText'),
+        btnOpenRoom: document.getElementById('btnOpenRoom'),
+        btnNewRoomCode: document.getElementById('btnNewRoomCode'),
+        btnCloseRoom: document.getElementById('btnCloseRoom'),
+        btnTestBuzzers: document.getElementById('btnTestBuzzers'),
+        roomStatusLine: document.getElementById('roomStatusLine'),
+        roomPanel: document.getElementById('roomPanel'),
+        qrBox: document.getElementById('qrBox'),
+        roomCodeText: document.getElementById('roomCodeText'),
+        joinUrlText: document.getElementById('joinUrlText'),
+        btnCopyJoinUrl: document.getElementById('btnCopyJoinUrl'),
+        optAutoPause: document.getElementById('optAutoPause'),
+        optHostSound: document.getElementById('optHostSound'),
+        playersChips: document.getElementById('playersChips'),
+
+        // Filters
         startYear: document.getElementById('startYear'),
         endYear: document.getElementById('endYear'),
         genreSelect: document.getElementById('genreSelect'),
@@ -1137,7 +1806,17 @@
         excludeNoise: document.getElementById('excludeNoise'),
         btnFindPlay: document.getElementById('btnFindPlay'),
 
+        // Round & Buzz alert
         roundLabel: document.getElementById('roundLabel'),
+        buzzAlertPanel: document.getElementById('buzzAlertPanel'),
+        buzzAlertTitle: document.getElementById('buzzAlertTitle'),
+        buzzAlertSub: document.getElementById('buzzAlertSub'),
+        btnBuzzAwardTitle: document.getElementById('btnBuzzAwardTitle'),
+        btnBuzzAwardArtist: document.getElementById('btnBuzzAwardArtist'),
+        btnBuzzAwardBoth: document.getElementById('btnBuzzAwardBoth'),
+        btnBuzzWrong: document.getElementById('btnBuzzWrong'),
+        btnBuzzCancel: document.getElementById('btnBuzzCancel'),
+
         coverBox: document.getElementById('coverBox'),
         coverPlaceholder: document.getElementById('coverPlaceholder'),
         coverImg: document.getElementById('coverImg'),
@@ -1147,18 +1826,23 @@
         criteriaHintPill: document.getElementById('criteriaHintPill'),
         progressFill: document.getElementById('progressFill'),
         statusLine: document.getElementById('statusLine'),
+        roundAwardsBar: document.getElementById('roundAwardsBar'),
+        awardTitleChip: document.getElementById('awardTitleChip'),
+        awardArtistChip: document.getElementById('awardArtistChip'),
 
+        // Guess & Controls
         guessForm: document.getElementById('guessForm'),
         guessTitle: document.getElementById('guessTitle'),
         guessArtist: document.getElementById('guessArtist'),
         btnVerify: document.getElementById('btnVerify'),
         btnRevealOnly: document.getElementById('btnRevealOnly'),
-
         btnPauseResume: document.getElementById('btnPauseResume'),
         btnReplay: document.getElementById('btnReplay'),
+        btnReopenBuzzers: document.getElementById('btnReopenBuzzers'),
         btnNextTrack: document.getElementById('btnNextTrack'),
         volumeSlider: document.getElementById('volumeSlider'),
 
+        // Reveal
         revealPanel: document.getElementById('revealPanel'),
         revealVerdict: document.getElementById('revealVerdict'),
         verdictTitleChip: document.getElementById('verdictTitleChip'),
@@ -1167,20 +1851,56 @@
         revealArtist: document.getElementById('revealArtist'),
         revealAlbum: document.getElementById('revealAlbum'),
         revealLink: document.getElementById('revealLink'),
-        btnToggleTitlePt: document.getElementById('btnToggleTitlePt'),
-        btnToggleArtistPt: document.getElementById('btnToggleArtistPt'),
+        revealTitleWinnerSelect: document.getElementById('revealTitleWinnerSelect'),
+        revealArtistWinnerSelect: document.getElementById('revealArtistWinnerSelect'),
         btnRevealNext: document.getElementById('btnRevealNext'),
 
+        // Host Leaderboard & Stats
+        hostLeaderboardCard: document.getElementById('hostLeaderboardCard'),
+        lbCountPill: document.getElementById('lbCountPill'),
+        hostLeaderboard: document.getElementById('hostLeaderboard'),
         statScore: document.getElementById('statScore'),
         statRounds: document.getElementById('statRounds'),
         statRate: document.getElementById('statRate'),
         statStreak: document.getElementById('statStreak'),
         btnResetSession: document.getElementById('btnResetSession'),
-        historyList: document.getElementById('historyList')
+        historyList: document.getElementById('historyList'),
+
+        // Player View
+        playerJoinCard: document.getElementById('playerJoinCard'),
+        joinForm: document.getElementById('joinForm'),
+        joinCodeInput: document.getElementById('joinCodeInput'),
+        joinNameInput: document.getElementById('joinNameInput'),
+        btnJoinRoom: document.getElementById('btnJoinRoom'),
+        joinStatus: document.getElementById('joinStatus'),
+
+        playerGameCard: document.getElementById('playerGameCard'),
+        pPlayerName: document.getElementById('pPlayerName'),
+        pRoomLabel: document.getElementById('pRoomLabel'),
+        pConnBadge: document.getElementById('pConnBadge'),
+        pConnBadgeText: document.getElementById('pConnBadgeText'),
+        pBtnLeave: document.getElementById('pBtnLeave'),
+        pScore: document.getElementById('pScore'),
+        pRank: document.getElementById('pRank'),
+        pModePill: document.getElementById('pModePill'),
+        pTimer: document.getElementById('pTimer'),
+        pStatusBanner: document.getElementById('pStatusBanner'),
+        pBuzzBtn: document.getElementById('pBuzzBtn'),
+        pBuzzMain: document.getElementById('pBuzzMain'),
+        pBuzzSub: document.getElementById('pBuzzSub'),
+        pVibrateToggle: document.getElementById('pVibrateToggle'),
+        pSoundToggle: document.getElementById('pSoundToggle'),
+        pBtnReconnect: document.getElementById('pBtnReconnect'),
+        pLastReveal: document.getElementById('pLastReveal'),
+        pRevealCover: document.getElementById('pRevealCover'),
+        pRevealTitle: document.getElementById('pRevealTitle'),
+        pRevealArtist: document.getElementById('pRevealArtist'),
+        pRevealWinners: document.getElementById('pRevealWinners'),
+        pLeaderboard: document.getElementById('pLeaderboard')
       };
 
       // ============================================================
-      // Stockage & utilitaires
+      // Utilitaires communs
       // ============================================================
       function safeGet(k) {
         try { return localStorage.getItem(k); } catch (_) { return null; }
@@ -1196,14 +1916,42 @@
         return window.location.origin + window.location.pathname;
       }
 
-      function setBadge(text, kind = '') {
-        el.statusBadgeText.textContent = text;
-        el.statusBadge.className = 'pill' + (kind ? ` ${kind}` : '');
+      function generateRoomCode(len = 5) {
+        const bytes = crypto.getRandomValues(new Uint8Array(len));
+        return Array.from(bytes, b => ROOM_ALPHABET[b % ROOM_ALPHABET.length]).join('');
+      }
+
+      function cleanRoomCode(raw) {
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      }
+
+      function sanitizeName(raw) {
+        return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      }
+
+      function getOrCreatePlayerId() {
+        let id = safeGet(STORAGE.playerId);
+        if (!id) {
+          const bytes = crypto.getRandomValues(new Uint8Array(8));
+          id = 'p_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+          safeSet(STORAGE.playerId, id);
+        }
+        return id;
+      }
+
+      function setPill(badgeEl, textEl, text, kind = '') {
+        textEl.textContent = text;
+        badgeEl.className = 'pill' + (kind ? ` ${kind}` : '');
       }
 
       function setStatus(text, kind = '') {
         el.statusLine.textContent = text;
         el.statusLine.className = 'status-line' + (kind ? ` ${kind}` : '');
+      }
+
+      function setRoomStatus(text, kind = '') {
+        el.roomStatusLine.textContent = text;
+        el.roomStatusLine.className = 'status-line' + (kind ? ` ${kind}` : '');
       }
 
       function formatTime(ms, roundUp = false) {
@@ -1229,28 +1977,136 @@
         return (el.clientIdInput.value || safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID).trim();
       }
 
+      function getPlayerDisplayName(id) {
+        if (!id) return '';
+        if (id === SOLO_ID) return 'Moi (solo)';
+        const p = state.multiPlayers.get(id);
+        if (p) return p.name;
+        for (const h of state.history) {
+          if (h.titleWinnerId === id && h.titleWinnerName) return h.titleWinnerName;
+          if (h.artistWinnerId === id && h.artistWinnerName) return h.artistWinnerName;
+        }
+        return 'Joueur';
+      }
+
+      // Son synthétique (Web Audio) pour buzzer PC / téléphone
+      function playTone(kind = 'buzz') {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!state.audioCtx) state.audioCtx = new Ctx();
+          if (state.audioCtx.state === 'suspended') state.audioCtx.resume().catch(() => {});
+
+          const ctx = state.audioCtx;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+
+          if (kind === 'buzz') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(520, now);
+            osc.frequency.exponentialRampToValueAtTime(780, now + 0.09);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.29);
+          } else if (kind === 'ok') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.08);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.start(now);
+            osc.stop(now + 0.27);
+          } else {
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.23);
+          }
+        } catch (_) {}
+      }
+
+      function vibrate(pattern) {
+        try {
+          if (navigator.vibrate) navigator.vibrate(pattern);
+        } catch (_) {}
+      }
+
+      // Chargement dynamique des scripts externes
+      function loadScript(src) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = src;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => {
+            s.remove();
+            reject(new Error(`Chargement impossible : ${src}`));
+          };
+          document.head.appendChild(s);
+        });
+      }
+
+      async function ensurePeerJS() {
+        if (window.Peer) return;
+        if (!state.peerJsLoading) {
+          state.peerJsLoading = (async () => {
+            try {
+              await loadScript('https://unpkg.com/peerjs@1/dist/peerjs.min.js');
+            } catch (_) {
+              await loadScript('https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js');
+            }
+          })().catch(err => {
+            state.peerJsLoading = null;
+            throw err;
+          });
+        }
+        return state.peerJsLoading;
+      }
+
+      async function ensureQRCodeJS() {
+        if (window.QRCode) return true;
+        if (!state.qrJsLoading) {
+          state.qrJsLoading = loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js')
+            .then(() => true)
+            .catch(() => {
+              state.qrJsLoading = null;
+              return false;
+            });
+        }
+        return state.qrJsLoading;
+      }
+
+      // Bascule Hôte / Joueur
+      function switchView(mode) {
+        const isHost = mode === 'host';
+        el.hostApp.classList.toggle('hidden', !isHost);
+        el.playerApp.classList.toggle('hidden', isHost);
+        el.viewModeHostBtn.classList.toggle('active', isHost);
+        el.viewModePlayerBtn.classList.toggle('active', !isHost);
+      }
+
       // ============================================================
-      // Normalisation & vérification floue des réponses
+      // Normalisation & vérification floue (mode solo écrit)
       // ============================================================
       function stripTrackDecorations(title) {
         let s = String(title || '');
-        // Supprime les parenthèses/crochets d'édition ("(Remastered 2009)", "[feat. X]", etc.)
-        s = s.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, (match, inner) => {
-          return EDITION_WORDS_REGEX.test(inner) ? '' : match;
-        });
-        // Supprime les suffixes " - Remastered 2011", " - Radio Edit", etc.
+        s = s.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, (m, inner) => EDITION_WORDS_REGEX.test(inner) ? '' : m);
         const dashIdx = s.search(/\s+[-–—]\s+/);
-        if (dashIdx > 0) {
-          const tail = s.slice(dashIdx);
-          if (EDITION_WORDS_REGEX.test(tail)) {
-            s = s.slice(0, dashIdx);
-          }
+        if (dashIdx > 0 && EDITION_WORDS_REGEX.test(s.slice(dashIdx))) {
+          s = s.slice(0, dashIdx);
         }
         return s.trim() || String(title || '').trim();
       }
 
       function normalizeText(str) {
-        let s = String(str || '')
+        return String(str || '')
           .toLowerCase()
           .normalize('NFD')
           .replace(/[\u0300-\u036f]/g, '')
@@ -1258,31 +2114,22 @@
           .replace(/&/g, ' ')
           .replace(/[^a-z0-9\s]/g, ' ')
           .replace(/\s+/g, ' ')
-          .trim();
-
-        // Ignore un article initial courant
-        s = s.replace(/^(the|a|an|le|la|les|l|un|une|des)\s+/, '');
-        return s;
+          .trim()
+          .replace(/^(the|a|an|le|la|les|l|un|une|des)\s+/, '');
       }
 
       function levenshtein(a, b) {
-        const m = a.length;
-        const n = b.length;
+        const m = a.length, n = b.length;
         if (!m) return n;
         if (!n) return m;
         const prev = new Array(n + 1);
         const curr = new Array(n + 1);
         for (let j = 0; j <= n; j++) prev[j] = j;
-
         for (let i = 1; i <= m; i++) {
           curr[0] = i;
           for (let j = 1; j <= n; j++) {
             const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-            curr[j] = Math.min(
-              prev[j] + 1,
-              curr[j - 1] + 1,
-              prev[j - 1] + cost
-            );
+            curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
           }
           for (let j = 0; j <= n; j++) prev[j] = curr[j];
         }
@@ -1292,31 +2139,21 @@
       function evaluateSingle(guessRaw, targetRaw, isTitle = false) {
         const ng = normalizeText(guessRaw);
         if (!ng) return 'skip';
-
-        const cleanedTarget = isTitle ? stripTrackDecorations(targetRaw) : targetRaw;
-        const candidates = [normalizeText(cleanedTarget)];
+        const cleaned = isTitle ? stripTrackDecorations(targetRaw) : targetRaw;
+        const candidates = [normalizeText(cleaned)];
         if (isTitle) {
-          const fullNorm = normalizeText(targetRaw);
-          if (fullNorm && fullNorm !== candidates[0]) candidates.push(fullNorm);
+          const full = normalizeText(targetRaw);
+          if (full && full !== candidates[0]) candidates.push(full);
         }
-
         let best = 'miss';
         for (const nt of candidates) {
           if (!nt) continue;
           if (ng === nt) return 'exact';
-
           const maxLen = Math.max(ng.length, nt.length);
-          const dist = levenshtein(ng, nt);
-          const sim = 1 - dist / maxLen;
-
+          const sim = 1 - levenshtein(ng, nt) / maxLen;
           if (sim >= 0.84) return 'exact';
-          if (sim >= 0.65 && ng.length >= 3) {
-            best = 'close';
-          } else if (
-            ng.length >= 4 &&
-            (nt.includes(ng) || ng.includes(nt)) &&
-            Math.min(ng.length, nt.length) / maxLen >= 0.58
-          ) {
+          if (sim >= 0.65 && ng.length >= 3) best = 'close';
+          else if (ng.length >= 4 && (nt.includes(ng) || ng.includes(nt)) && Math.min(ng.length, nt.length) / maxLen >= 0.58) {
             if (best !== 'exact') best = 'close';
           }
         }
@@ -1326,31 +2163,888 @@
       function evaluateArtists(guessRaw, artistsArr) {
         const ng = normalizeText(guessRaw);
         if (!ng) return 'skip';
-
         const names = (artistsArr || []).map(a => a.name).filter(Boolean);
         if (!names.length) return 'miss';
-
-        const combined = names.join(' ');
-        const tests = [...names, combined];
-
         let best = 'miss';
-        for (const name of tests) {
-          const status = evaluateSingle(guessRaw, name, false);
-          if (status === 'exact') return 'exact';
-          if (status === 'close') best = 'close';
+        for (const name of [...names, names.join(' ')]) {
+          const st = evaluateSingle(guessRaw, name, false);
+          if (st === 'exact') return 'exact';
+          if (st === 'close') best = 'close';
         }
         return best;
       }
 
-      function statusLabel(status) {
-        if (status === 'exact') return 'Exact';
-        if (status === 'close') return 'Proche (toléré)';
-        if (status === 'skip') return 'Non renseigné';
+      function statusLabel(st) {
+        if (st === 'exact') return 'Exact';
+        if (st === 'close') return 'Proche (toléré)';
+        if (st === 'skip') return 'Non renseigné';
         return 'Raté';
       }
 
       // ============================================================
-      // OAuth 2.0 PKCE (avec state anti-CSRF & refresh automatique)
+      // Calcul unifié des scores & classements
+      // ============================================================
+      function computeLeaderboard() {
+        const scores = new Map();
+
+        // Inclure tous les joueurs de la salle
+        for (const [id, p] of state.multiPlayers.entries()) {
+          scores.set(id, { id, name: p.name, online: p.online, score: 0, streak: 0 });
+        }
+
+        // Ajouter les joueurs apparus dans l'historique (même s'ils ont quitté)
+        for (const h of state.history) {
+          if (h.titleWinnerId && h.titleWinnerId !== SOLO_ID && !scores.has(h.titleWinnerId)) {
+            scores.set(h.titleWinnerId, { id: h.titleWinnerId, name: h.titleWinnerName || 'Joueur', online: false, score: 0, streak: 0 });
+          }
+          if (h.artistWinnerId && h.artistWinnerId !== SOLO_ID && !scores.has(h.artistWinnerId)) {
+            scores.set(h.artistWinnerId, { id: h.artistWinnerId, name: h.artistWinnerName || 'Joueur', online: false, score: 0, streak: 0 });
+          }
+        }
+
+        // Points confirmés (historique)
+        for (const h of state.history) {
+          if (h.titleWinnerId && h.titleWinnerId !== SOLO_ID && scores.has(h.titleWinnerId)) {
+            scores.get(h.titleWinnerId).score += 1;
+          }
+          if (h.artistWinnerId && h.artistWinnerId !== SOLO_ID && scores.has(h.artistWinnerId)) {
+            scores.get(h.artistWinnerId).score += 1;
+          }
+        }
+
+        // Points en cours avant révélation
+        if (!state.revealed && state.currentTrack) {
+          if (state.roundWinners.title && state.roundWinners.title !== SOLO_ID && scores.has(state.roundWinners.title)) {
+            scores.get(state.roundWinners.title).score += 1;
+          }
+          if (state.roundWinners.artist && state.roundWinners.artist !== SOLO_ID && scores.has(state.roundWinners.artist)) {
+            scores.get(state.roundWinners.artist).score += 1;
+          }
+        }
+
+        // Séries depuis l'historique
+        for (const entry of scores.values()) {
+          let streak = 0;
+          for (const h of state.history) {
+            if (h.titleWinnerId === entry.id || h.artistWinnerId === entry.id) streak += 1;
+            else break;
+          }
+          entry.streak = streak;
+        }
+
+        return Array.from(scores.values()).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'fr'));
+      }
+
+      function renderLeaderboardInto(ulEl, lb, myId = null) {
+        ulEl.textContent = '';
+        if (!lb.length) {
+          const li = document.createElement('li');
+          li.className = 'note';
+          li.textContent = 'En attente de joueurs…';
+          ulEl.appendChild(li);
+          return;
+        }
+
+        lb.forEach((p, idx) => {
+          const li = document.createElement('li');
+          li.className = 'lb-item' + (idx === 0 && p.score > 0 ? ' rank-1' : '') + (myId && p.id === myId ? ' me' : '');
+
+          const left = document.createElement('div');
+          left.className = 'lb-left';
+          const rank = document.createElement('span');
+          rank.className = 'lb-rank';
+          rank.textContent = String(idx + 1);
+          const name = document.createElement('span');
+          name.className = 'lb-name';
+          name.textContent = p.name + (myId && p.id === myId ? ' (toi)' : '') + (p.online ? '' : ' • hors ligne');
+          left.appendChild(rank);
+          left.appendChild(name);
+
+          const score = document.createElement('span');
+          score.className = 'lb-score';
+          score.textContent = `${p.score} pt${p.score > 1 ? 's' : ''}`;
+
+          li.appendChild(left);
+          li.appendChild(score);
+          ulEl.appendChild(li);
+        });
+      }
+
+      // ============================================================
+      // PeerJS — CÔTÉ HÔTE
+      // ============================================================
+      function buildJoinUrl(code) {
+        return `${getRedirectUri()}?room=${encodeURIComponent(code)}`;
+      }
+
+      function renderRoomQRCode(url) {
+        el.qrBox.textContent = '';
+        ensureQRCodeJS().then(ok => {
+          if (!state.roomOpen) return;
+          if (!ok || !window.QRCode) {
+            el.qrBox.textContent = 'QR indisponible — utilise le lien ou le code ci-contre.';
+            return;
+          }
+          el.qrBox.textContent = '';
+          new QRCode(el.qrBox, {
+            text: url,
+            width: 144,
+            height: 144,
+            colorDark: '#0c0f14',
+            colorLight: '#ffffff',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+        });
+      }
+
+      function updateHostRoomUI() {
+        const open = state.roomOpen;
+        el.btnOpenRoom.classList.toggle('hidden', open);
+        el.btnNewRoomCode.classList.toggle('hidden', !open);
+        el.btnCloseRoom.classList.toggle('hidden', !open);
+        el.btnTestBuzzers.classList.toggle('hidden', !open);
+        el.roomPanel.classList.toggle('hidden', !open);
+        el.btnReopenBuzzers.classList.toggle('hidden', !open);
+
+        if (!open) {
+          setPill(el.roomBadge, el.roomBadgeText, 'Salle fermée');
+          return;
+        }
+
+        const onlineCount = Array.from(state.multiPlayers.values()).filter(p => p.online).length;
+        setPill(
+          el.roomBadge,
+          el.roomBadgeText,
+          `Salle ${state.roomCode} • ${onlineCount} connecté${onlineCount > 1 ? 's' : ''}`,
+          'ok'
+        );
+
+        el.roomCodeText.textContent = state.roomCode;
+        el.joinUrlText.textContent = buildJoinUrl(state.roomCode);
+
+        // Chips joueurs connectés
+        el.playersChips.textContent = '';
+        if (!state.multiPlayers.size) {
+          const span = document.createElement('span');
+          span.className = 'note';
+          span.textContent = 'Aucun téléphone connecté pour l\'instant. Scanne le QR code avec un smartphone.';
+          el.playersChips.appendChild(span);
+        } else {
+          const lbMap = new Map(computeLeaderboard().map(p => [p.id, p.score]));
+          for (const p of state.multiPlayers.values()) {
+            const chip = document.createElement('span');
+            chip.className = 'player-chip' + (p.online ? '' : ' offline');
+
+            const dot = document.createElement('span');
+            dot.className = 'pdot';
+            const label = document.createElement('span');
+            label.textContent = `${p.name} (${lbMap.get(p.id) || 0})`;
+
+            const kick = document.createElement('button');
+            kick.type = 'button';
+            kick.className = 'kick-btn';
+            kick.title = `Retirer ${p.name}`;
+            kick.textContent = '×';
+            kick.addEventListener('click', () => kickPlayer(p.id));
+
+            chip.appendChild(dot);
+            chip.appendChild(label);
+            chip.appendChild(kick);
+            el.playersChips.appendChild(chip);
+          }
+        }
+
+        const lb = computeLeaderboard();
+        el.hostLeaderboardCard.classList.toggle('hidden', lb.length === 0 && !open);
+        el.lbCountPill.textContent = `${lb.length} joueur${lb.length > 1 ? 's' : ''}`;
+        renderLeaderboardInto(el.hostLeaderboard, lb);
+
+        if (state.revealed) populateWinnerSelects();
+      }
+
+      function buildHostStatePayload() {
+        const lb = computeLeaderboard().map(p => ({ id: p.id, name: p.name, score: p.score, online: p.online }));
+        const remainingMs = (state.currentTrack && !state.roundFinished)
+          ? Math.max(0, state.snippetDurationMs - Math.max(0, getEstimatedPositionMs() - state.startPositionMs))
+          : 0;
+
+        return {
+          type: 'STATE',
+          roomCode: state.roomCode,
+          isTestRound: state.isTestRound,
+          hasTrack: Boolean(state.currentTrack),
+          roundFinished: state.roundFinished,
+          revealed: state.revealed,
+          isPlaying: state.isPlaying,
+          modeLabel: state.currentTrack ? modeLabel(state.mode) : (state.isTestRound ? 'Test buzzer' : 'En attente'),
+          remainingMs,
+          buzzerOpen: state.buzzerOpen,
+          buzzedBy: state.buzzedBy,
+          lockedOutIds: Array.from(state.lockedOutIds),
+          leaderboard: lb,
+          lastReveal: state.lastRevealedSummary
+        };
+      }
+
+      function broadcastHostState() {
+        if (!state.roomOpen) return;
+        const payload = buildHostStatePayload();
+        for (const p of state.multiPlayers.values()) {
+          if (p.conn && p.conn.open) {
+            try { p.conn.send(payload); } catch (_) {}
+          }
+        }
+      }
+
+      function startHostTickBroadcast() {
+        stopHostTickBroadcast();
+        state.tickBroadcastId = setInterval(() => {
+          if (!state.roomOpen || !state.currentTrack || !state.isPlaying || state.roundFinished) return;
+          const remainingMs = Math.max(0, state.snippetDurationMs - Math.max(0, getEstimatedPositionMs() - state.startPositionMs));
+          const msg = { type: 'TICK', remainingMs, isPlaying: true };
+          for (const p of state.multiPlayers.values()) {
+            if (p.conn && p.conn.open) {
+              try { p.conn.send(msg); } catch (_) {}
+            }
+          }
+        }, 1000);
+      }
+
+      function stopHostTickBroadcast() {
+        if (state.tickBroadcastId) {
+          clearInterval(state.tickBroadcastId);
+          state.tickBroadcastId = null;
+        }
+      }
+
+      async function openHostRoom(forceNewCode = false, retriesLeft = 3) {
+        el.btnOpenRoom.disabled = true;
+        setPill(el.roomBadge, el.roomBadgeText, 'Connexion PeerJS…', 'warn');
+        setRoomStatus('Connexion au serveur PeerJS en cours…');
+
+        if (state.hostPeer) {
+          try { state.hostPeer.destroy(); } catch (_) {}
+          state.hostPeer = null;
+        }
+
+        try {
+          await ensurePeerJS();
+        } catch (err) {
+          el.btnOpenRoom.disabled = false;
+          setPill(el.roomBadge, el.roomBadgeText, 'PeerJS bloqué', 'err');
+          setRoomStatus('Impossible de charger PeerJS (bloqueur de pub ou réseau).', 'error');
+          return;
+        }
+
+        let code = (!forceNewCode && safeGet(STORAGE.roomCode)) || generateRoomCode(5);
+        code = cleanRoomCode(code);
+        if (code.length < 4) code = generateRoomCode(5);
+
+        const peerId = PEER_PREFIX + code;
+        const peer = new Peer(peerId, { config: ICE_CONFIG, debug: 0 });
+        state.hostPeer = peer;
+
+        peer.on('open', () => {
+          state.roomCode = code;
+          state.roomOpen = true;
+          safeSet(STORAGE.roomCode, code);
+          el.btnOpenRoom.disabled = false;
+          setRoomStatus('Salle ouverte ! Scanne le QR code avec les téléphones.', 'ok');
+          updateHostRoomUI();
+          renderRoomQRCode(buildJoinUrl(code));
+          startHostTickBroadcast();
+          updateControlsUI();
+        });
+
+        peer.on('connection', conn => {
+          setupHostConnection(conn);
+        });
+
+        peer.on('error', err => {
+          console.error('PeerJS Host error:', err);
+          if (err.type === 'unavailable-id' && retriesLeft > 0) {
+            safeRemove(STORAGE.roomCode);
+            openHostRoom(true, retriesLeft - 1);
+            return;
+          }
+          el.btnOpenRoom.disabled = false;
+          setPill(el.roomBadge, el.roomBadgeText, 'Erreur PeerJS', 'err');
+          setRoomStatus(`Erreur PeerJS (${err.type || 'réseau'}). Désactive le VPN si actif et réessaie.`, 'error');
+        });
+
+        peer.on('disconnected', () => {
+          if (state.roomOpen && peer && !peer.destroyed) {
+            try { peer.reconnect(); } catch (_) {}
+          }
+        });
+      }
+
+      function closeHostRoom() {
+        stopHostTickBroadcast();
+        for (const p of state.multiPlayers.values()) {
+          if (p.conn && p.conn.open) {
+            try { p.conn.send({ type: 'ROOM_CLOSED' }); } catch (_) {}
+            try { p.conn.close(); } catch (_) {}
+          }
+        }
+        if (state.hostPeer) {
+          try { state.hostPeer.destroy(); } catch (_) {}
+          state.hostPeer = null;
+        }
+        state.roomOpen = false;
+        state.buzzedBy = null;
+        state.buzzerOpen = false;
+        state.isTestRound = false;
+        for (const p of state.multiPlayers.values()) {
+          p.online = false;
+          p.conn = null;
+        }
+        updateBuzzAlertUI();
+        updateHostRoomUI();
+        updateControlsUI();
+        setRoomStatus('Salle buzzer fermée.');
+      }
+
+      function setupHostConnection(conn) {
+        let attachedPlayerId = null;
+
+        conn.on('data', msg => {
+          if (!msg || typeof msg !== 'object') return;
+
+          if (msg.type === 'JOIN') {
+            const pId = String(msg.playerId || '').slice(0, 48);
+            const pName = sanitizeName(msg.name) || 'Joueur';
+            if (!pId) return;
+
+            const existing = state.multiPlayers.get(pId);
+            if (existing && existing.conn && existing.conn !== conn && existing.conn.open) {
+              try { existing.conn.close(); } catch (_) {}
+            }
+
+            attachedPlayerId = pId;
+            state.multiPlayers.set(pId, {
+              id: pId,
+              name: pName,
+              online: true,
+              conn,
+              lastSeen: Date.now()
+            });
+
+            if (el.optHostSound.checked) playTone('ok');
+            updateHostRoomUI();
+            broadcastHostState();
+            return;
+          }
+
+          if (msg.type === 'BUZZ' && attachedPlayerId) {
+            handleIncomingBuzz(attachedPlayerId);
+            return;
+          }
+
+          if (msg.type === 'PING' && attachedPlayerId) {
+            const p = state.multiPlayers.get(attachedPlayerId);
+            if (p) p.lastSeen = Date.now();
+            if (conn.open) {
+              try { conn.send({ type: 'PONG' }); } catch (_) {}
+            }
+          }
+        });
+
+        conn.on('close', () => {
+          if (!attachedPlayerId) return;
+          const p = state.multiPlayers.get(attachedPlayerId);
+          if (p && p.conn === conn) {
+            p.online = false;
+            p.conn = null;
+            updateHostRoomUI();
+            broadcastHostState();
+          }
+        });
+
+        conn.on('error', () => {
+          if (!attachedPlayerId) return;
+          const p = state.multiPlayers.get(attachedPlayerId);
+          if (p && p.conn === conn) {
+            p.online = false;
+            p.conn = null;
+            updateHostRoomUI();
+            broadcastHostState();
+          }
+        });
+      }
+
+      function kickPlayer(playerId) {
+        const p = state.multiPlayers.get(playerId);
+        if (!p) return;
+        if (p.conn && p.conn.open) {
+          try { p.conn.send({ type: 'KICKED' }); } catch (_) {}
+          try { p.conn.close(); } catch (_) {}
+        }
+        state.multiPlayers.delete(playerId);
+        if (state.buzzedBy && state.buzzedBy.id === playerId) {
+          state.buzzedBy = null;
+          state.buzzerOpen = Boolean((state.currentTrack && !state.revealed) || state.isTestRound);
+          updateBuzzAlertUI();
+        }
+        updateHostRoomUI();
+        broadcastHostState();
+      }
+
+      function handleIncomingBuzz(playerId) {
+        if (!state.buzzerOpen || state.buzzedBy || state.lockedOutIds.has(playerId)) return;
+        const p = state.multiPlayers.get(playerId);
+        if (!p) return;
+
+        state.buzzerOpen = false;
+        state.buzzedBy = { id: p.id, name: p.name };
+
+        if (el.optHostSound.checked) playTone('buzz');
+
+        // Pause automatique Spotify si option cochée
+        if (!state.isTestRound && el.optAutoPause.checked && state.player && state.isPlaying && !state.roundFinished) {
+          state.pausedByBuzz = true;
+          state.player.pause().catch(() => {});
+        }
+
+        updateBuzzAlertUI();
+        setStatus(`⚡ ${p.name} a buzzé en premier !`);
+        broadcastHostState();
+      }
+
+      function updateBuzzAlertUI() {
+        const b = state.buzzedBy;
+        if (!b) {
+          el.buzzAlertPanel.classList.add('hidden');
+          return;
+        }
+
+        el.buzzAlertTitle.textContent = `⚡ ${b.name} a buzzé en premier !`;
+        if (state.isTestRound) {
+          el.buzzAlertSub.textContent = 'Mode test buzzer';
+          el.btnBuzzAwardTitle.classList.add('hidden');
+          el.btnBuzzAwardArtist.classList.add('hidden');
+          el.btnBuzzAwardBoth.classList.add('hidden');
+          el.btnBuzzWrong.textContent = 'Réinitialiser test';
+          el.btnBuzzCancel.classList.add('hidden');
+        } else {
+          el.buzzAlertSub.textContent = 'À lui/elle de répondre';
+          el.btnBuzzAwardTitle.classList.remove('hidden');
+          el.btnBuzzAwardArtist.classList.remove('hidden');
+          el.btnBuzzAwardBoth.classList.remove('hidden');
+          el.btnBuzzCancel.classList.remove('hidden');
+          el.btnBuzzWrong.textContent = 'Faux — Reprendre';
+
+          const titleTaken = Boolean(state.roundWinners.title);
+          const artistTaken = Boolean(state.roundWinners.artist);
+          el.btnBuzzAwardTitle.disabled = titleTaken;
+          el.btnBuzzAwardArtist.disabled = artistTaken;
+          el.btnBuzzAwardBoth.disabled = titleTaken && artistTaken;
+          el.btnBuzzAwardBoth.textContent = (titleTaken || artistTaken)
+            ? 'Compléter & révéler'
+            : 'Tout bon (+2) & révéler';
+        }
+        el.buzzAlertPanel.classList.remove('hidden');
+      }
+
+      function updateRoundAwardsChips() {
+        const hasAny = Boolean(state.roundWinners.title || state.roundWinners.artist);
+        el.roundAwardsBar.classList.toggle('hidden', !hasAny || state.revealed);
+        if (!hasAny) return;
+
+        el.awardTitleChip.textContent = state.roundWinners.title
+          ? `Titre : ${getPlayerDisplayName(state.roundWinners.title)} (+1)`
+          : 'Titre : —';
+        el.awardTitleChip.className = 'chip ' + (state.roundWinners.title ? 'exact' : '');
+
+        el.awardArtistChip.textContent = state.roundWinners.artist
+          ? `Artiste : ${getPlayerDisplayName(state.roundWinners.artist)} (+1)`
+          : 'Artiste : —';
+        el.awardArtistChip.className = 'chip ' + (state.roundWinners.artist ? 'exact' : '');
+      }
+
+      function resumeAfterBuzz() {
+        if (state.pausedByBuzz && state.player && !state.roundFinished) {
+          state.pausedByBuzz = false;
+          state.player.resume().catch(() => {});
+          if (!state.timerId) startTimer();
+        }
+      }
+
+      function handleBuzzAward(kind) {
+        if (!state.buzzedBy || state.isTestRound) return;
+        const winnerId = state.buzzedBy.id;
+        const winnerName = state.buzzedBy.name;
+
+        if (el.optHostSound.checked) playTone('ok');
+
+        if (kind === 'title' && !state.roundWinners.title) {
+          state.roundWinners.title = winnerId;
+        } else if (kind === 'artist' && !state.roundWinners.artist) {
+          state.roundWinners.artist = winnerId;
+        } else if (kind === 'both') {
+          if (!state.roundWinners.title) state.roundWinners.title = winnerId;
+          if (!state.roundWinners.artist) state.roundWinners.artist = winnerId;
+        }
+
+        state.buzzedBy = null;
+        updateBuzzAlertUI();
+        updateRoundAwardsChips();
+        updateHostRoomUI();
+        refreshStatsAndHistory();
+
+        if (kind === 'both' || (state.roundWinners.title && state.roundWinners.artist)) {
+          revealCurrentTrack(false);
+        } else {
+          // Un point reste à trouver : on réouvre les buzzers et on reprend
+          state.buzzerOpen = true;
+          setStatus(`+1 pt pour ${winnerName} ! Il reste ${state.roundWinners.title ? "l'artiste" : 'le titre'} à trouver.`, 'ok');
+          resumeAfterBuzz();
+          broadcastHostState();
+        }
+      }
+
+      function handleBuzzWrong() {
+        if (!state.buzzedBy) return;
+        if (state.isTestRound) {
+          state.buzzedBy = null;
+          state.lockedOutIds.clear();
+          state.buzzerOpen = true;
+          updateBuzzAlertUI();
+          broadcastHostState();
+          return;
+        }
+        const wrongId = state.buzzedBy.id;
+        const wrongName = state.buzzedBy.name;
+        if (el.optHostSound.checked) playTone('miss');
+
+        state.lockedOutIds.add(wrongId);
+        state.buzzedBy = null;
+        state.buzzerOpen = !state.revealed;
+        updateBuzzAlertUI();
+        setStatus(`Mauvaise réponse de ${wrongName} — buzzers réouverts pour les autres !`);
+        resumeAfterBuzz();
+        broadcastHostState();
+      }
+
+      function handleBuzzCancel() {
+        if (!state.buzzedBy) return;
+        state.buzzedBy = null;
+        state.buzzerOpen = (!state.revealed && Boolean(state.currentTrack)) || state.isTestRound;
+        updateBuzzAlertUI();
+        setStatus('Buzz annulé — buzzers réouverts.');
+        resumeAfterBuzz();
+        broadcastHostState();
+      }
+
+      function toggleTestBuzzers() {
+        if (!state.roomOpen) return;
+        if (state.currentTrack && !state.revealed) {
+          reopenBuzzers(true);
+          return;
+        }
+        state.isTestRound = true;
+        state.buzzedBy = null;
+        state.lockedOutIds.clear();
+        state.buzzerOpen = true;
+        updateBuzzAlertUI();
+        setRoomStatus('Test libre actif : appuyez sur vos téléphones !', 'ok');
+        broadcastHostState();
+      }
+
+      function reopenBuzzers(clearLockouts = true) {
+        if (!state.roomOpen) return;
+        state.buzzedBy = null;
+        if (clearLockouts) state.lockedOutIds.clear();
+        state.buzzerOpen = Boolean(state.currentTrack && !state.revealed) || state.isTestRound;
+        updateBuzzAlertUI();
+        setStatus('Buzzers réouverts !', 'ok');
+        resumeAfterBuzz();
+        broadcastHostState();
+      }
+
+      // ============================================================
+      // PeerJS — CÔTÉ JOUEUR (TÉLÉPHONE)
+      // ============================================================
+      async function connectPlayerToRoom(code, name, isAutoReconnect = false) {
+        const cleanCode = cleanRoomCode(code);
+        const cleanName = sanitizeName(name);
+        if (cleanCode.length < 4) {
+          el.joinStatus.textContent = 'Entre le code de salle affiché sur le PC hôte.';
+          el.joinStatus.className = 'status-line error';
+          return;
+        }
+        if (!cleanName) {
+          el.joinStatus.textContent = 'Choisis un prénom ou un pseudo.';
+          el.joinStatus.className = 'status-line error';
+          return;
+        }
+
+        state.pIntentionalLeave = false;
+        state.pRoomCode = cleanCode;
+        state.pName = cleanName;
+        state.pId = getOrCreatePlayerId();
+        safeSet(STORAGE.playerName, cleanName);
+
+        el.btnJoinRoom.disabled = true;
+        el.joinStatus.textContent = isAutoReconnect ? 'Reconnexion…' : 'Connexion au buzzer en cours…';
+        el.joinStatus.className = 'status-line';
+
+        try {
+          await ensurePeerJS();
+        } catch (_) {
+          el.btnJoinRoom.disabled = false;
+          el.joinStatus.textContent = 'Impossible de charger PeerJS. Vérifie ta connexion ou désactive ton bloqueur.';
+          el.joinStatus.className = 'status-line error';
+          return;
+        }
+
+        if (state.pPeer) {
+          try { state.pPeer.destroy(); } catch (_) {}
+          state.pPeer = null;
+        }
+
+        const peer = new Peer({ config: ICE_CONFIG, debug: 0 });
+        state.pPeer = peer;
+
+        peer.on('open', () => {
+          const conn = peer.connect(PEER_PREFIX + cleanCode, {
+            reliable: true,
+            serialization: 'json'
+          });
+          state.pConn = conn;
+
+          conn.on('open', () => {
+            state.pConnected = true;
+            state.pReconnectAttempts = 0;
+            el.btnJoinRoom.disabled = false;
+            el.playerJoinCard.classList.add('hidden');
+            el.playerGameCard.classList.remove('hidden');
+            el.pPlayerName.textContent = cleanName;
+            el.pRoomLabel.textContent = `Salle ${cleanCode}`;
+            el.pBtnReconnect.classList.add('hidden');
+            setPill(el.pConnBadge, el.pConnBadgeText, 'Connecté', 'ok');
+
+            conn.send({ type: 'JOIN', playerId: state.pId, name: cleanName });
+          });
+
+          conn.on('data', msg => {
+            if (!msg || typeof msg !== 'object') return;
+            if (msg.type === 'STATE') {
+              handlePlayerReceivedState(msg);
+            } else if (msg.type === 'TICK') {
+              updatePlayerTimerFromServer(msg.remainingMs, msg.isPlaying);
+            } else if (msg.type === 'ROOM_CLOSED') {
+              state.pIntentionalLeave = true;
+              el.pStatusBanner.textContent = 'L\'hôte a fermé la salle.';
+              el.pStatusBanner.className = 'p-status-banner blocked';
+              setPill(el.pConnBadge, el.pConnBadgeText, 'Salle fermée', 'err');
+              disconnectPlayerPeerOnly();
+            } else if (msg.type === 'KICKED') {
+              state.pIntentionalLeave = true;
+              leavePlayerRoom('Tu as été retiré de la salle.');
+            }
+          });
+
+          conn.on('close', () => {
+            state.pConnected = false;
+            if (!state.pIntentionalLeave) {
+              setPill(el.pConnBadge, el.pConnBadgeText, 'Déconnecté', 'err');
+              el.pBtnReconnect.classList.remove('hidden');
+              schedulePlayerReconnect();
+            }
+          });
+
+          conn.on('error', () => {
+            state.pConnected = false;
+            if (!state.pIntentionalLeave) {
+              setPill(el.pConnBadge, el.pConnBadgeText, 'Erreur', 'err');
+              el.pBtnReconnect.classList.remove('hidden');
+            }
+          });
+        });
+
+        peer.on('error', err => {
+          console.error('PeerJS Player error:', err);
+          el.btnJoinRoom.disabled = false;
+          if (err.type === 'peer-unavailable') {
+            el.joinStatus.textContent = `Salle "${cleanCode}" introuvable. Vérifie le code et que l'hôte a ouvert la salle.`;
+          } else {
+            el.joinStatus.textContent = `Erreur de connexion (${err.type || 'réseau'}). Vérifie le Wi-Fi / VPN.`;
+          }
+          el.joinStatus.className = 'status-line error';
+          if (!el.playerGameCard.classList.contains('hidden')) {
+            setPill(el.pConnBadge, el.pConnBadgeText, 'Déconnecté', 'err');
+            el.pBtnReconnect.classList.remove('hidden');
+          }
+        });
+      }
+
+      function schedulePlayerReconnect() {
+        if (state.pIntentionalLeave || state.pReconnectAttempts >= 3) return;
+        clearTimeout(state.pReconnectTimer);
+        state.pReconnectAttempts += 1;
+        state.pReconnectTimer = setTimeout(() => {
+          if (!state.pConnected && !state.pIntentionalLeave && state.pRoomCode && state.pName) {
+            connectPlayerToRoom(state.pRoomCode, state.pName, true);
+          }
+        }, 1800 * state.pReconnectAttempts);
+      }
+
+      function disconnectPlayerPeerOnly() {
+        clearTimeout(state.pReconnectTimer);
+        if (state.pCountdownTimer) {
+          clearInterval(state.pCountdownTimer);
+          state.pCountdownTimer = null;
+        }
+        if (state.pConn) {
+          try { state.pConn.close(); } catch (_) {}
+          state.pConn = null;
+        }
+        if (state.pPeer) {
+          try { state.pPeer.destroy(); } catch (_) {}
+          state.pPeer = null;
+        }
+        state.pConnected = false;
+      }
+
+      function leavePlayerRoom(message = '') {
+        state.pIntentionalLeave = true;
+        disconnectPlayerPeerOnly();
+        el.playerGameCard.classList.add('hidden');
+        el.playerJoinCard.classList.remove('hidden');
+        el.btnJoinRoom.disabled = false;
+        el.joinStatus.textContent = message;
+        el.joinStatus.className = message ? 'status-line error' : 'status-line';
+      }
+
+      function updatePlayerTimerFromServer(remainingMs, isPlaying) {
+        if (state.pCountdownTimer) {
+          clearInterval(state.pCountdownTimer);
+          state.pCountdownTimer = null;
+        }
+        if (remainingMs <= 0) {
+          el.pTimer.textContent = '00:00';
+          return;
+        }
+        el.pTimer.textContent = formatTime(remainingMs, true);
+        if (isPlaying) {
+          state.pCountdownEndAt = performance.now() + remainingMs;
+          state.pCountdownTimer = setInterval(() => {
+            const rem = Math.max(0, state.pCountdownEndAt - performance.now());
+            el.pTimer.textContent = formatTime(rem, true);
+            if (rem <= 0) {
+              clearInterval(state.pCountdownTimer);
+              state.pCountdownTimer = null;
+            }
+          }, 250);
+        }
+      }
+
+      function handlePlayerReceivedState(s) {
+        const prevBuzzedId = state.pLastState?.buzzedBy?.id || null;
+        state.pLastState = s;
+
+        el.pModePill.textContent = s.modeLabel || 'En attente';
+        if (s.hasTrack && !s.roundFinished) {
+          updatePlayerTimerFromServer(s.remainingMs || 0, s.isPlaying);
+        } else if (s.roundFinished) {
+          updatePlayerTimerFromServer(0, false);
+        } else {
+          if (state.pCountdownTimer) {
+            clearInterval(state.pCountdownTimer);
+            state.pCountdownTimer = null;
+          }
+          el.pTimer.textContent = '—';
+        }
+
+        // Leaderboard & rang personnel
+        const lb = Array.isArray(s.leaderboard) ? s.leaderboard : [];
+        const myIdx = lb.findIndex(p => p.id === state.pId);
+        if (myIdx >= 0) {
+          el.pScore.textContent = String(lb[myIdx].score);
+          el.pRank.textContent = `#${myIdx + 1} / ${lb.length}`;
+        } else {
+          el.pScore.textContent = '0';
+          el.pRank.textContent = '—';
+        }
+        renderLeaderboardInto(el.pLeaderboard, lb, state.pId);
+
+        // État du buzzer
+        const isLockedOut = Array.isArray(s.lockedOutIds) && s.lockedOutIds.includes(state.pId);
+        const iWonBuzz = s.buzzedBy && s.buzzedBy.id === state.pId;
+        const someoneElseBuzzed = s.buzzedBy && s.buzzedBy.id !== state.pId;
+
+        el.pBuzzBtn.className = 'buzzer-btn';
+
+        if (iWonBuzz) {
+          el.pBuzzBtn.disabled = true;
+          el.pBuzzBtn.classList.add('state-me');
+          el.pBuzzMain.textContent = 'À TOI !';
+          el.pBuzzSub.textContent = 'Donne ta réponse à l\'oral';
+          el.pStatusBanner.textContent = '⚡ Bravo, tu as buzzé en premier !';
+          el.pStatusBanner.className = 'p-status-banner me';
+
+          if (prevBuzzedId !== state.pId) {
+            if (el.pVibrateToggle.checked) vibrate([120, 60, 120]);
+            if (el.pSoundToggle.checked) playTone('buzz');
+          }
+        } else if (someoneElseBuzzed) {
+          el.pBuzzBtn.disabled = true;
+          el.pBuzzBtn.classList.add('state-locked');
+          el.pBuzzMain.textContent = 'VERROUILLÉ';
+          el.pBuzzSub.textContent = `${s.buzzedBy.name} a la main`;
+          el.pStatusBanner.textContent = `${s.buzzedBy.name} a buzzé en premier`;
+          el.pStatusBanner.className = 'p-status-banner locked';
+        } else if (isLockedOut) {
+          el.pBuzzBtn.disabled = true;
+          el.pBuzzBtn.classList.add('state-blocked');
+          el.pBuzzMain.textContent = 'BLOQUÉ';
+          el.pBuzzSub.textContent = 'Attends la prochaine manche';
+          el.pStatusBanner.textContent = 'Mauvaise réponse — bloqué pour ce morceau';
+          el.pStatusBanner.className = 'p-status-banner blocked';
+        } else if (s.buzzerOpen) {
+          el.pBuzzBtn.disabled = false;
+          el.pBuzzBtn.classList.add('state-open');
+          el.pBuzzMain.textContent = 'BUZZ !';
+          el.pBuzzSub.textContent = s.isTestRound ? 'Mode test libre' : 'Appuie vite si tu connais';
+          el.pStatusBanner.textContent = s.isTestRound ? 'Test buzzer ouvert !' : 'À toi de jouer — BUZZ !';
+          el.pStatusBanner.className = 'p-status-banner open';
+        } else {
+          el.pBuzzBtn.disabled = true;
+          el.pBuzzMain.textContent = s.revealed ? 'RÉVÉLÉ' : 'ATTENTE';
+          el.pBuzzSub.textContent = s.revealed ? 'Prochain morceau imminent' : 'En attente de l\'hôte';
+          el.pStatusBanner.textContent = s.revealed ? 'Manche terminée' : 'En attente du prochain morceau…';
+          el.pStatusBanner.className = 'p-status-banner';
+        }
+
+        // Dernière réponse révélée
+        if (s.lastReveal && s.lastReveal.title) {
+          el.pLastReveal.classList.remove('hidden');
+          el.pRevealTitle.textContent = s.lastReveal.title;
+          el.pRevealArtist.textContent = `${s.lastReveal.artist}${s.lastReveal.year ? ' (' + s.lastReveal.year + ')' : ''}`;
+          el.pRevealWinners.textContent = s.lastReveal.winnersText || '';
+          if (s.lastReveal.coverUrl) {
+            el.pRevealCover.src = s.lastReveal.coverUrl;
+            el.pRevealCover.classList.remove('hidden');
+          } else {
+            el.pRevealCover.classList.add('hidden');
+          }
+        } else {
+          el.pLastReveal.classList.add('hidden');
+        }
+      }
+
+      function sendPlayerBuzz() {
+        if (!state.pConn || !state.pConn.open || el.pBuzzBtn.disabled) return;
+        if (el.pVibrateToggle.checked) vibrate(45);
+        el.pBuzzBtn.disabled = true;
+        try {
+          state.pConn.send({ type: 'BUZZ', clientTs: Date.now() });
+        } catch (_) {}
+      }
+
+      // ============================================================
+      // OAuth 2.0 PKCE Spotify
       // ============================================================
       function generateRandomString(len = 64) {
         const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
@@ -1378,13 +3072,10 @@
           setStatus('Utilise une URL HTTPS ou http://127.0.0.1:<port>/ pour OAuth Spotify.', 'error');
           return;
         }
-
         safeSet(STORAGE.clientId, clientId);
-
         const verifier = generateRandomString(64);
         const challenge = await generateCodeChallenge(verifier);
         const oauthState = generateRandomString(24);
-
         safeSet(STORAGE.verifier, verifier);
         safeSet(STORAGE.oauthState, oauthState);
 
@@ -1397,7 +3088,6 @@
           code_challenge_method: 'S256',
           code_challenge: challenge
         });
-
         window.location.href = `https://accounts.spotify.com/authorize?${params.toString()}`;
       }
 
@@ -1406,13 +3096,11 @@
         if (expectedState && returnedState !== expectedState) {
           throw new Error('Paramètre OAuth "state" invalide. Réessaie la connexion.');
         }
-
         const clientId = getClientId();
         const verifier = safeGet(STORAGE.verifier);
         if (!clientId || !verifier) {
           throw new Error('Session PKCE incomplète (Client ID ou code_verifier manquant).');
         }
-
         const res = await fetch('https://accounts.spotify.com/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
@@ -1424,12 +3112,8 @@
             code_verifier: verifier
           })
         });
-
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          throw new Error(data.error_description || data.error || `Erreur token HTTP ${res.status}`);
-        }
-
+        if (!res.ok) throw new Error(data.error_description || data.error || `Erreur token HTTP ${res.status}`);
         saveTokens(data);
         safeRemove(STORAGE.verifier);
         safeRemove(STORAGE.oauthState);
@@ -1438,8 +3122,7 @@
       function saveTokens(data) {
         safeSet(STORAGE.accessToken, data.access_token);
         if (data.refresh_token) safeSet(STORAGE.refreshToken, data.refresh_token);
-        const expiresAt = Date.now() + ((data.expires_in || 3600) * 1000) - 60000;
-        safeSet(STORAGE.expiresAt, String(expiresAt));
+        safeSet(STORAGE.expiresAt, String(Date.now() + ((data.expires_in || 3600) * 1000) - 60000));
       }
 
       async function ensureValidAccessToken(forceRefresh = false) {
@@ -1448,7 +3131,6 @@
           const expiresAt = Number(safeGet(STORAGE.expiresAt) || '0');
           if (token && Date.now() < expiresAt) return token;
         }
-
         const refreshToken = safeGet(STORAGE.refreshToken);
         const clientId = getClientId();
         if (!refreshToken || !clientId) return null;
@@ -1482,20 +3164,12 @@
 
       async function apiFetch(url, options = {}, retried401 = false) {
         const token = await ensureValidAccessToken(retried401);
-        if (!token) {
-          throw new Error('Session expirée. Clique sur Déconnexion puis reconnecte-toi.');
-        }
-
+        if (!token) throw new Error('Session expirée. Clique sur Déconnexion puis reconnecte-toi.');
         const headers = new Headers(options.headers || {});
         headers.set('Authorization', `Bearer ${token}`);
-        if (options.body && !headers.has('Content-Type')) {
-          headers.set('Content-Type', 'application/json');
-        }
-
+        if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json');
         const res = await fetch(url, { ...options, headers });
-        if (res.status === 401 && !retried401) {
-          return apiFetch(url, options, true);
-        }
+        if (res.status === 401 && !retried401) return apiFetch(url, options, true);
         return res;
       }
 
@@ -1511,7 +3185,8 @@
         state.isPlaying = false;
         state.revealed = false;
         state.roundFinished = false;
-
+        state.buzzerOpen = false;
+        state.buzzedBy = null;
         safeRemove(STORAGE.accessToken);
         safeRemove(STORAGE.refreshToken);
         safeRemove(STORAGE.expiresAt);
@@ -1533,19 +3208,19 @@
         el.modePill.textContent = 'En attente';
         el.btnFindPlay.disabled = true;
 
+        updateBuzzAlertUI();
         updateControlsUI();
-        setBadge('Non connecté');
+        broadcastHostState();
+        setPill(el.statusBadge, el.statusBadgeText, 'Non connecté');
         setStatus('Déconnecté.');
       }
 
       // ============================================================
-      // Chargement dynamique du Spotify Web Playback SDK
+      // Spotify Web Playback SDK
       // ============================================================
       window.onSpotifyWebPlaybackSDKReady = () => {
         state.sdkReady = true;
-        if (state.isAuthenticated && !state.player) {
-          initSpotifyPlayer();
-        }
+        if (state.isAuthenticated && !state.player) initSpotifyPlayer();
       };
 
       function loadSpotifySDK() {
@@ -1554,17 +3229,10 @@
           return;
         }
         state.sdkLoaded = true;
-        const script = document.createElement('script');
-        script.src = 'https://sdk.scdn.co/spotify-player.js';
-        script.async = true;
-        script.onerror = () => {
-          setBadge('SDK bloqué', 'err');
-          setStatus(
-            'Impossible de charger le Spotify Web Playback SDK (vérifie ton bloqueur de publicité ou ta connexion).',
-            'error'
-          );
-        };
-        document.body.appendChild(script);
+        loadScript('https://sdk.scdn.co/spotify-player.js').catch(() => {
+          setPill(el.statusBadge, el.statusBadgeText, 'SDK bloqué', 'err');
+          setStatus('Impossible de charger le Spotify Web Playback SDK (bloqueur de pub / VPN ?).', 'error');
+        });
       }
 
       async function onAuthenticated() {
@@ -1572,7 +3240,7 @@
         el.authForm.classList.add('hidden');
         el.authConnected.classList.remove('hidden');
         el.btnLogout.classList.remove('hidden');
-        setBadge('Initialisation…', 'warn');
+        setPill(el.statusBadge, el.statusBadgeText, 'Initialisation…', 'warn');
 
         try {
           const res = await apiFetch('https://api.spotify.com/v1/me');
@@ -1580,10 +3248,8 @@
           const profile = await res.json();
           el.userName.textContent = profile.display_name || profile.id || 'Utilisateur';
           el.userPlan.textContent = profile.product ? ` — forfait : ${profile.product}` : '';
-
           if (profile.product && profile.product !== 'premium') {
-            el.accountWarning.textContent =
-              'Ce compte ne semble pas être Spotify Premium : le lecteur intégré risque de refuser la lecture audio.';
+            el.accountWarning.textContent = 'Ce compte ne semble pas être Spotify Premium : le lecteur intégré risque de refuser la lecture.';
             el.accountWarning.classList.remove('hidden');
           } else {
             el.accountWarning.classList.add('hidden');
@@ -1592,9 +3258,8 @@
           setStatus(err.message, 'error');
         }
 
-        if (state.sdkReady && !state.player) {
-          initSpotifyPlayer();
-        } else {
+        if (state.sdkReady && !state.player) initSpotifyPlayer();
+        else {
           setStatus('Chargement du lecteur Spotify intégré…');
           loadSpotifySDK();
         }
@@ -1602,42 +3267,38 @@
 
       function initSpotifyPlayer() {
         if (!window.Spotify || state.player) return;
-
         const player = new Spotify.Player({
-          name: 'BlindTest Spotify Web Player',
-          getOAuthToken: cb => {
-            ensureValidAccessToken().then(token => {
-              if (token) cb(token);
-            });
-          },
+          name: 'BlindTest Spotify Buzzers',
+          getOAuthToken: cb => { ensureValidAccessToken().then(token => { if (token) cb(token); }); },
           volume: Number(el.volumeSlider.value)
         });
 
         player.addListener('ready', ({ device_id }) => {
           state.deviceId = device_id;
-          setBadge('Lecteur prêt', 'ok');
-          setStatus('Lecteur prêt. Règle tes critères et clique sur « Trouver & lancer un morceau aléatoire ».', 'ok');
+          setPill(el.statusBadge, el.statusBadgeText, 'Lecteur prêt', 'ok');
+          setStatus('Lecteur prêt. Règle tes critères et lance un morceau !', 'ok');
           el.btnFindPlay.disabled = false;
+          updateControlsUI();
         });
 
         player.addListener('not_ready', () => {
           state.deviceId = null;
-          setBadge('Hors ligne', 'warn');
+          setPill(el.statusBadge, el.statusBadgeText, 'Hors ligne', 'warn');
           el.btnFindPlay.disabled = true;
         });
 
         player.addListener('initialization_error', ({ message }) => {
-          setBadge('Erreur SDK', 'err');
+          setPill(el.statusBadge, el.statusBadgeText, 'Erreur SDK', 'err');
           setStatus(`Erreur d'initialisation du lecteur (DRM/navigateur) : ${message}`, 'error');
         });
 
         player.addListener('authentication_error', ({ message }) => {
-          setBadge('Erreur auth', 'err');
+          setPill(el.statusBadge, el.statusBadgeText, 'Erreur auth', 'err');
           setStatus(`Erreur d'authentification du lecteur : ${message}`, 'error');
         });
 
         player.addListener('account_error', ({ message }) => {
-          setBadge('Premium requis', 'err');
+          setPill(el.statusBadge, el.statusBadgeText, 'Premium requis', 'err');
           el.accountWarning.textContent = `Compte Spotify Premium requis pour la lecture : ${message}`;
           el.accountWarning.classList.remove('hidden');
           setStatus('Lecture impossible sans Spotify Premium.', 'error');
@@ -1651,23 +3312,20 @@
 
         player.connect().then(ok => {
           if (!ok) {
-            setBadge('Échec connexion', 'err');
+            setPill(el.statusBadge, el.statusBadgeText, 'Échec connexion', 'err');
             setStatus('Le lecteur Spotify n\'a pas pu se connecter.', 'error');
           }
         });
-
         state.player = player;
       }
 
       // ============================================================
-      // Recherche aléatoire filtrée (popular / catalogue élargi)
+      // Recherche aléatoire filtrée Spotify
       // ============================================================
       function buildSearchQuery(year, genre, prefixLetter = '') {
         const parts = [];
         if (prefixLetter) parts.push(`${prefixLetter}*`);
-        if (genre) {
-          parts.push(genre.includes(' ') ? `genre:"${genre}"` : `genre:${genre}`);
-        }
+        if (genre) parts.push(genre.includes(' ') ? `genre:"${genre}"` : `genre:${genre}`);
         parts.push(`year:${year}`);
         return parts.join(' ');
       }
@@ -1682,34 +3340,26 @@
         });
         const res = await apiFetch(`https://api.spotify.com/v1/search?${params.toString()}`);
         if (res.status === 429) {
-          throw new Error('Limite temporaire d\'appels Spotify atteinte (429). Patiente quelques secondes et réessaie.');
+          throw new Error('Limite temporaire d\'appels Spotify atteinte (429). Patiente quelques secondes.');
         }
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) {
-          const msg = data?.error?.message || `HTTP ${res.status}`;
-          throw new Error(`Erreur de recherche Spotify : ${msg}`);
-        }
+        if (!res.ok) throw new Error(`Erreur recherche Spotify : ${data?.error?.message || 'HTTP ' + res.status}`);
         return data.tracks || { items: [], total: 0 };
       }
 
       function isNoisyTrack(track) {
-        const title = track?.name || '';
-        const album = track?.album?.name || '';
-        return NOISE_REGEX.test(title) || NOISE_REGEX.test(album);
+        return NOISE_REGEX.test(track?.name || '') || NOISE_REGEX.test(track?.album?.name || '');
       }
 
       function pickCandidate(items, mode, excludeNoise) {
         const minDuration = mode === 'full' ? 10000 : 31000;
         let pool = (items || []).filter(t => t && t.uri && t.id && t.is_playable !== false && t.duration_ms >= minDuration);
-
         if (excludeNoise) {
           const clean = pool.filter(t => !isNoisyTrack(t));
           if (clean.length) pool = clean;
-          else return null; // force une autre page/année si la page ne contient que des live/karaokés
+          else return null;
         }
-
         if (!pool.length) return null;
-
         const fresh = pool.filter(t => !state.playedIds.has(t.id));
         const finalPool = fresh.length ? fresh : pool;
         return finalPool[Math.floor(Math.random() * finalPool.length)];
@@ -1718,7 +3368,6 @@
       async function queryAndPick(query, mode, cap, excludeNoise) {
         const firstPage = await searchTracks(query, 0);
         if (!firstPage.items?.length || firstPage.total === 0) return null;
-
         const effectiveTotal = Math.min(firstPage.total, cap);
         const maxOffset = Math.max(0, effectiveTotal - MAX_LIMIT);
         const randomOffset = maxOffset > 0 ? Math.floor(Math.random() * (maxOffset + 1)) : 0;
@@ -1726,57 +3375,42 @@
         let candidate = null;
         if (randomOffset > 0) {
           const page = await searchTracks(query, randomOffset);
-          if (page.items?.length) {
-            candidate = pickCandidate(page.items, mode, excludeNoise);
-          }
+          if (page.items?.length) candidate = pickCandidate(page.items, mode, excludeNoise);
         }
-        if (!candidate) {
-          candidate = pickCandidate(firstPage.items, mode, excludeNoise);
-        }
+        if (!candidate) candidate = pickCandidate(firstPage.items, mode, excludeNoise);
         return candidate;
       }
 
       async function findRandomTrack(startYear, endYear, genre, mode, strategy, excludeNoise) {
         const years = [];
         for (let y = startYear; y <= endYear; y++) years.push(y);
-
         const cap = strategy === 'wide' ? MAX_OFFSET_CAP : POPULAR_OFFSET_CAP;
         const maxAttempts = Math.min(6, years.length);
 
         for (let attempt = 0; attempt < maxAttempts; attempt++) {
           const idx = Math.floor(Math.random() * years.length);
           const year = years.splice(idx, 1)[0];
-
           let candidate = null;
 
-          // En mode "Catalogue élargi", on tente d'abord une lettre aléatoire pour dépasser les 1 000 premiers résultats
           if (strategy === 'wide') {
             const letter = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
-            const wideQuery = buildSearchQuery(year, genre, letter);
             setStatus(`Recherche élargie (${year}${genre ? ', ' + genre : ''}, « ${letter}* »)…`);
-            candidate = await queryAndPick(wideQuery, mode, cap, excludeNoise);
+            candidate = await queryAndPick(buildSearchQuery(year, genre, letter), mode, cap, excludeNoise);
           }
-
           if (!candidate) {
-            const baseQuery = buildSearchQuery(year, genre);
             setStatus(`Recherche aléatoire (${year}${genre ? ', ' + genre : ''})…`);
-            candidate = await queryAndPick(baseQuery, mode, cap, excludeNoise);
+            candidate = await queryAndPick(buildSearchQuery(year, genre), mode, cap, excludeNoise);
           }
-
-          // Si aucun titre propre trouvé avec le filtre strict, repli sans exclusion sur la même année
           if (!candidate && excludeNoise && attempt === maxAttempts - 1) {
-            const fallbackQuery = buildSearchQuery(year, genre);
-            candidate = await queryAndPick(fallbackQuery, mode, cap, false);
+            candidate = await queryAndPick(buildSearchQuery(year, genre), mode, cap, false);
           }
-
           if (candidate) return candidate;
         }
-
         return null;
       }
 
       // ============================================================
-      // Lecture, décompte synchronisé, vérification & score
+      // Lecture, décompte synchronisé & révélation
       // ============================================================
       function startTimer() {
         stopTimer();
@@ -1792,21 +3426,16 @@
 
       function getEstimatedPositionMs() {
         if (!state.hasStartedAudio) return state.startPositionMs;
-        if (state.isPlaying) {
-          return state.lastStatePosition + (performance.now() - state.lastStateTimestamp);
-        }
+        if (state.isPlaying) return state.lastStatePosition + (performance.now() - state.lastStateTimestamp);
         return state.lastStatePosition;
       }
 
       function tickTimer() {
         if (!state.currentTrack || state.roundFinished) return;
-
         const livePos = getEstimatedPositionMs();
         const elapsed = Math.max(0, livePos - state.startPositionMs);
         const remaining = Math.max(0, state.snippetDurationMs - elapsed);
-        const pct = state.snippetDurationMs > 0
-          ? Math.min(100, (elapsed / state.snippetDurationMs) * 100)
-          : 0;
+        const pct = state.snippetDurationMs > 0 ? Math.min(100, (elapsed / state.snippetDurationMs) * 100) : 0;
 
         el.timerDisplay.textContent = formatTime(remaining, true);
         el.progressFill.style.width = `${pct.toFixed(1)}%`;
@@ -1824,13 +3453,11 @@
         const pos = pState.position;
         const paused = pState.paused;
 
-        // Fin naturelle du morceau (retour à 0 et pause)
         if (paused && pos === 0 && state.hasEnteredWindow && !state.roundFinished && state.isPlaying) {
           finishSnippet();
           return;
         }
 
-        // En mode "30 s avant la fin", ignore le bref position=0 avant le saut vers (duration - 30000)
         const inWindow = state.mode === 'end30'
           ? pos >= Math.max(0, state.startPositionMs - 2500)
           : true;
@@ -1844,31 +3471,31 @@
           state.lastStateTimestamp = performance.now();
         }
 
-        if (!paused && inWindow && !state.roundFinished) {
-          state.hasStartedAudio = true;
-        }
+        if (!paused && inWindow && !state.roundFinished) state.hasStartedAudio = true;
 
+        const prevPlaying = state.isPlaying;
         state.isPlaying = !paused;
         updateControlsUI();
         tickTimer();
+        if (prevPlaying !== state.isPlaying) broadcastHostState();
       }
 
       function finishSnippet() {
         if (state.roundFinished) return;
         state.roundFinished = true;
         state.isPlaying = false;
+        state.pausedByBuzz = false;
         stopTimer();
-
         el.timerDisplay.textContent = '00:00';
         el.progressFill.style.width = '100%';
         setStatus(
           state.revealed
             ? 'Extrait terminé. Lance le morceau suivant quand tu veux !'
-            : 'Temps écoulé ! Saisis ta réponse ci-dessous ou clique sur « Révéler ».'
+            : 'Temps écoulé ! Saisis une réponse, attribue les points ou clique sur « Révéler ».'
         );
-
         if (state.player) state.player.pause().catch(() => {});
         updateControlsUI();
+        broadcastHostState();
       }
 
       async function playTrackAtStart(retried = false) {
@@ -1882,12 +3509,10 @@
             })
           }
         );
-
         if (res.status === 404 && !retried) {
           await new Promise(r => setTimeout(r, 700));
           return playTrackAtStart(true);
         }
-
         if (!res.ok && res.status !== 204) {
           const data = await res.json().catch(() => ({}));
           throw new Error(`Impossible de lancer la lecture : ${data?.error?.message || 'HTTP ' + res.status}`);
@@ -1897,15 +3522,14 @@
       function updateControlsUI() {
         const hasTrack = Boolean(state.currentTrack);
         const canGuess = hasTrack && !state.revealed;
-
         el.guessTitle.disabled = !canGuess;
         el.guessArtist.disabled = !canGuess;
         el.btnVerify.disabled = !canGuess;
         el.btnRevealOnly.disabled = !canGuess;
-
         el.btnPauseResume.disabled = !hasTrack || state.roundFinished;
         el.btnPauseResume.textContent = state.isPlaying ? 'Pause' : 'Reprendre';
         el.btnReplay.disabled = !hasTrack;
+        el.btnReopenBuzzers.disabled = !state.roomOpen || (!hasTrack && !state.isTestRound) || state.revealed;
         el.btnNextTrack.disabled = !state.deviceId;
         el.btnRevealNext.disabled = !state.deviceId;
         el.eqAnim.classList.toggle('hidden', !state.isPlaying);
@@ -1925,6 +3549,7 @@
         el.criteriaHintPill.textContent = state.activeRangeLabel;
         el.criteriaHintPill.classList.remove('hidden');
         el.roundLabel.textContent = `Manche #${state.history.length + 1}`;
+        updateRoundAwardsChips();
       }
 
       async function startRandomRound() {
@@ -1933,7 +3558,11 @@
           return;
         }
 
-        // Nécessaire dans le clic utilisateur pour débloquer l'audio (Safari / mobiles)
+        // Sauvegarde d'une manche précédente si des points buzzer avaient été donnés sans clic sur Révéler
+        if (state.currentTrack && !state.revealed && (state.roundWinners.title || state.roundWinners.artist)) {
+          revealCurrentTrack(false);
+        }
+
         if (state.player && typeof state.player.activateElement === 'function') {
           try { await state.player.activateElement(); } catch (_) {}
         }
@@ -1962,13 +3591,18 @@
         el.btnRevealNext.disabled = true;
         stopTimer();
 
+        state.isTestRound = false;
+        state.buzzerOpen = false;
+        state.buzzedBy = null;
+        state.lockedOutIds.clear();
+        state.pausedByBuzz = false;
+        updateBuzzAlertUI();
+        broadcastHostState();
+
         try {
           const track = await findRandomTrack(startYear, endYear, genre, mode, strategy, excludeNoise);
           if (!track) {
-            setStatus(
-              'Aucun morceau trouvé avec ces critères. Élargis la plage d\'années ou sélectionne « Tous les styles ».',
-              'error'
-            );
+            setStatus('Aucun morceau trouvé avec ces critères. Élargis la plage d\'années ou choisis « Tous les styles ».', 'error');
             return;
           }
 
@@ -1993,6 +3627,7 @@
           state.hasEnteredWindow = false;
           state.roundFinished = false;
           state.revealed = false;
+          state.roundWinners = { title: null, artist: null };
           state.lastStatePosition = state.startPositionMs;
           state.lastStateTimestamp = performance.now();
 
@@ -2002,9 +3637,16 @@
 
           await playTrackAtStart();
           startTimer();
-          setStatus('Écoute en cours — trouve le titre et l\'artiste !', 'ok');
-          el.guessTitle.focus();
+          state.buzzerOpen = state.roomOpen;
+          setStatus(
+            state.roomOpen ? 'Écoute en cours — buzzers ouverts sur les téléphones !' : 'Écoute en cours — trouve le titre et l\'artiste !',
+            'ok'
+          );
+          broadcastHostState();
+          if (!state.roomOpen) el.guessTitle.focus();
         } catch (err) {
+          state.buzzerOpen = false;
+          broadcastHostState();
           setStatus(err.message, 'error');
         } finally {
           el.btnFindPlay.disabled = !state.deviceId;
@@ -2015,9 +3657,8 @@
       async function togglePauseResume() {
         if (!state.player || !state.currentTrack || state.roundFinished) return;
         try {
-          if (typeof state.player.activateElement === 'function') {
-            await state.player.activateElement();
-          }
+          if (typeof state.player.activateElement === 'function') await state.player.activateElement();
+          state.pausedByBuzz = false;
           await state.player.togglePlay();
         } catch (err) {
           setStatus(`Erreur pause/reprise : ${err.message}`, 'error');
@@ -2027,18 +3668,23 @@
       async function replaySnippet() {
         if (!state.currentTrack || !state.deviceId) return;
         try {
-          if (state.player && typeof state.player.activateElement === 'function') {
-            await state.player.activateElement();
-          }
+          if (state.player && typeof state.player.activateElement === 'function') await state.player.activateElement();
           state.roundFinished = false;
           state.hasStartedAudio = false;
           state.hasEnteredWindow = false;
+          state.pausedByBuzz = false;
           state.lastStatePosition = state.startPositionMs;
           state.lastStateTimestamp = performance.now();
           el.timerDisplay.textContent = formatTime(state.snippetDurationMs, true);
           el.progressFill.style.width = '0%';
           startTimer();
           await playTrackAtStart();
+          if (!state.revealed && state.roomOpen) {
+            state.buzzedBy = null;
+            state.buzzerOpen = true;
+            updateBuzzAlertUI();
+          }
+          broadcastHostState();
           setStatus('Extrait relancé.', 'ok');
           updateControlsUI();
         } catch (err) {
@@ -2046,19 +3692,56 @@
         }
       }
 
+      function populateWinnerSelects() {
+        if (!state.history.length) return;
+        const latest = state.history[0];
+        const lb = computeLeaderboard();
+
+        const fill = (selectEl, selectedId) => {
+          selectEl.textContent = '';
+          const addOpt = (val, text) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = text;
+            if (val === (selectedId || '')) opt.selected = true;
+            selectEl.appendChild(opt);
+          };
+          addOpt('', 'Personne (0 pt)');
+          addOpt(SOLO_ID, 'Moi / Solo (+1)');
+          for (const p of lb) {
+            addOpt(p.id, `${p.name} (+1)`);
+          }
+        };
+
+        fill(el.revealTitleWinnerSelect, latest.titleWinnerId);
+        fill(el.revealArtistWinnerSelect, latest.artistWinnerId);
+      }
+
+      function buildWinnersSummaryText(entry) {
+        const parts = [];
+        if (entry.titleWinnerId) parts.push(`Titre : ${getPlayerDisplayName(entry.titleWinnerId)}`);
+        if (entry.artistWinnerId) parts.push(`Artiste : ${getPlayerDisplayName(entry.artistWinnerId)}`);
+        return parts.join(' • ');
+      }
+
       function revealCurrentTrack(withGuess) {
         const track = state.currentTrack;
         if (!track || state.revealed) return;
         state.revealed = true;
+        state.buzzerOpen = false;
+        state.buzzedBy = null;
+        state.pausedByBuzz = false;
+        updateBuzzAlertUI();
 
         const guessTitle = withGuess ? el.guessTitle.value.trim() : '';
         const guessArtist = withGuess ? el.guessArtist.value.trim() : '';
-
         const titleStatus = withGuess ? evaluateSingle(guessTitle, track.name, true) : 'skip';
         const artistStatus = withGuess ? evaluateArtists(guessArtist, track.artists) : 'skip';
 
-        const titlePt = (titleStatus === 'exact' || titleStatus === 'close') ? 1 : 0;
-        const artistPt = (artistStatus === 'exact' || artistStatus === 'close') ? 1 : 0;
+        let titleWinnerId = state.roundWinners.title;
+        let artistWinnerId = state.roundWinners.artist;
+        if (!titleWinnerId && (titleStatus === 'exact' || titleStatus === 'close')) titleWinnerId = SOLO_ID;
+        if (!artistWinnerId && (artistStatus === 'exact' || artistStatus === 'close')) artistWinnerId = SOLO_ID;
 
         const artistsText = (track.artists || []).map(a => a.name).join(', ') || 'Artiste inconnu';
         const albumName = track.album?.name || 'Album inconnu';
@@ -2080,13 +3763,23 @@
           spotifyUrl,
           titleStatus,
           artistStatus,
-          titlePt,
-          artistPt
+          titleWinnerId: titleWinnerId || null,
+          titleWinnerName: titleWinnerId ? getPlayerDisplayName(titleWinnerId) : '',
+          artistWinnerId: artistWinnerId || null,
+          artistWinnerName: artistWinnerId ? getPlayerDisplayName(artistWinnerId) : ''
         };
 
         state.history.unshift(entry);
+        state.roundWinners = { title: null, artist: null };
 
-        // Affichage pochette & métadonnées
+        state.lastRevealedSummary = {
+          title: entry.title,
+          artist: entry.artist,
+          year: entry.year,
+          coverUrl: entry.coverUrl,
+          winnersText: buildWinnersSummaryText(entry)
+        };
+
         el.coverBox.classList.remove('mystery-active');
         if (coverUrl) {
           el.coverImg.src = coverUrl;
@@ -2097,7 +3790,6 @@
         el.revealTitle.textContent = entry.title;
         el.revealArtist.textContent = entry.artist;
         el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms, false)}`;
-
         if (spotifyUrl) {
           el.revealLink.href = spotifyUrl;
           el.revealLink.classList.remove('hidden');
@@ -2106,88 +3798,100 @@
         }
 
         renderRevealVerdict(entry);
+        populateWinnerSelects();
         el.revealPanel.classList.remove('hidden');
 
+        updateRoundAwardsChips();
+        updateHostRoomUI();
         refreshStatsAndHistory();
         updateControlsUI();
+        broadcastHostState();
       }
 
       function renderRevealVerdict(entry) {
-        const pts = entry.titlePt + entry.artistPt;
+        const titleLbl = entry.titleWinnerId
+          ? `Titre : ✓ ${getPlayerDisplayName(entry.titleWinnerId)}`
+          : `Titre : ${statusLabel(entry.titleStatus)}`;
+        const artistLbl = entry.artistWinnerId
+          ? `Artiste : ✓ ${getPlayerDisplayName(entry.artistWinnerId)}`
+          : `Artiste : ${statusLabel(entry.artistStatus)}`;
 
-        el.verdictTitleChip.textContent = `Titre : ${entry.titlePt ? '✓ ' : ''}${statusLabel(entry.titleStatus)}`;
-        el.verdictTitleChip.className = 'chip ' + (
-          entry.titleStatus === 'exact' ? 'exact' :
-          entry.titleStatus === 'close' ? 'close' :
-          entry.titleStatus === 'miss' ? 'miss' : ''
-        );
+        el.verdictTitleChip.textContent = titleLbl;
+        el.verdictTitleChip.className = 'chip ' + (entry.titleWinnerId ? 'exact' : entry.titleStatus === 'miss' ? 'miss' : '');
+        el.verdictArtistChip.textContent = artistLbl;
+        el.verdictArtistChip.className = 'chip ' + (entry.artistWinnerId ? 'exact' : entry.artistStatus === 'miss' ? 'miss' : '');
 
-        el.verdictArtistChip.textContent = `Artiste : ${entry.artistPt ? '✓ ' : ''}${statusLabel(entry.artistStatus)}`;
-        el.verdictArtistChip.className = 'chip ' + (
-          entry.artistStatus === 'exact' ? 'exact' :
-          entry.artistStatus === 'close' ? 'close' :
-          entry.artistStatus === 'miss' ? 'miss' : ''
-        );
-
-        if (pts === 2) {
-          el.revealVerdict.textContent = 'Carton plein ! (+2 pts)';
+        const hasMultiWinner = (entry.titleWinnerId && entry.titleWinnerId !== SOLO_ID) || (entry.artistWinnerId && entry.artistWinnerId !== SOLO_ID);
+        if (hasMultiWinner) {
+          el.revealVerdict.textContent = `Points attribués — ${buildWinnersSummaryText(entry)}`;
           el.revealVerdict.className = 'verdict-banner win';
-        } else if (pts === 1) {
-          el.revealVerdict.textContent = 'Bien joué, moitié trouvé ! (+1 pt)';
-          el.revealVerdict.className = 'verdict-banner partial';
-        } else if (entry.titleStatus === 'skip' && entry.artistStatus === 'skip') {
-          el.revealVerdict.textContent = 'Réponse révélée (tu peux cocher tes points si tu joues à l\'oral)';
-          el.revealVerdict.className = 'verdict-banner neutral';
         } else {
-          el.revealVerdict.textContent = 'Manqué cette fois (+0 pt)';
-          el.revealVerdict.className = 'verdict-banner miss';
+          const soloPts = (entry.titleWinnerId === SOLO_ID ? 1 : 0) + (entry.artistWinnerId === SOLO_ID ? 1 : 0);
+          if (soloPts === 2) {
+            el.revealVerdict.textContent = 'Carton plein ! (+2 pts solo)';
+            el.revealVerdict.className = 'verdict-banner win';
+          } else if (soloPts === 1) {
+            el.revealVerdict.textContent = 'Bien joué, moitié trouvé ! (+1 pt solo)';
+            el.revealVerdict.className = 'verdict-banner partial';
+          } else if (entry.titleStatus === 'skip' && entry.artistStatus === 'skip') {
+            el.revealVerdict.textContent = 'Réponse révélée (attribue les points ci-dessous si besoin)';
+            el.revealVerdict.className = 'verdict-banner neutral';
+          } else {
+            el.revealVerdict.textContent = 'Manqué cette fois (+0 pt)';
+            el.revealVerdict.className = 'verdict-banner miss';
+          }
         }
-
-        el.btnToggleTitlePt.classList.toggle('active', entry.titlePt === 1);
-        el.btnToggleTitlePt.textContent = entry.titlePt === 1 ? 'Titre ✓ (+1)' : 'Titre +1';
-        el.btnToggleArtistPt.classList.toggle('active', entry.artistPt === 1);
-        el.btnToggleArtistPt.textContent = entry.artistPt === 1 ? 'Artiste ✓ (+1)' : 'Artiste +1';
       }
 
-      function toggleCurrentPoint(field) {
+      function handleWinnerSelectChange(field, newWinnerId) {
         if (!state.revealed || !state.history.length) return;
         const latest = state.history[0];
+        const cleanId = newWinnerId || null;
         if (field === 'title') {
-          latest.titlePt = latest.titlePt ? 0 : 1;
-          if (latest.titlePt && latest.titleStatus !== 'exact') latest.titleStatus = 'exact';
-          if (!latest.titlePt && latest.titleStatus === 'exact') latest.titleStatus = 'miss';
+          latest.titleWinnerId = cleanId;
+          latest.titleWinnerName = cleanId ? getPlayerDisplayName(cleanId) : '';
         } else {
-          latest.artistPt = latest.artistPt ? 0 : 1;
-          if (latest.artistPt && latest.artistStatus !== 'exact') latest.artistStatus = 'exact';
-          if (!latest.artistPt && latest.artistStatus === 'exact') latest.artistStatus = 'miss';
+          latest.artistWinnerId = cleanId;
+          latest.artistWinnerName = cleanId ? getPlayerDisplayName(cleanId) : '';
         }
+        state.lastRevealedSummary = {
+          title: latest.title,
+          artist: latest.artist,
+          year: latest.year,
+          coverUrl: latest.coverUrl,
+          winnersText: buildWinnersSummaryText(latest)
+        };
         renderRevealVerdict(latest);
+        updateHostRoomUI();
         refreshStatsAndHistory();
+        broadcastHostState();
       }
 
       function refreshStatsAndHistory() {
         const rounds = state.history.length;
         const maxPts = rounds * 2;
-        const totalPts = state.history.reduce((sum, h) => sum + h.titlePt + h.artistPt, 0);
-
+        const soloPts = state.history.reduce(
+          (sum, h) => sum + (h.titleWinnerId === SOLO_ID ? 1 : 0) + (h.artistWinnerId === SOLO_ID ? 1 : 0),
+          0
+        );
         let streak = 0;
         for (const h of state.history) {
-          if (h.titlePt + h.artistPt >= 1) streak += 1;
+          if (h.titleWinnerId === SOLO_ID || h.artistWinnerId === SOLO_ID) streak += 1;
           else break;
         }
 
-        el.topScoreValue.textContent = `${totalPts} / ${maxPts}`;
+        el.topScoreValue.textContent = `${soloPts} / ${maxPts}`;
         el.topStreakValue.textContent = String(streak);
-        el.statScore.textContent = `${totalPts} / ${maxPts}`;
+        el.statScore.textContent = `${soloPts} / ${maxPts}`;
         el.statRounds.textContent = String(rounds);
-        el.statRate.textContent = maxPts > 0 ? `${Math.round((totalPts / maxPts) * 100)} %` : '—';
+        el.statRate.textContent = maxPts > 0 ? `${Math.round((soloPts / maxPts) * 100)} %` : '—';
         el.statStreak.textContent = String(streak);
 
         el.historyList.textContent = '';
         if (!rounds) {
           const empty = document.createElement('li');
           empty.className = 'note';
-          empty.textContent = 'Les morceaux révélés apparaîtront ici avec ton résultat.';
+          empty.textContent = 'Les morceaux révélés apparaîtront ici.';
           el.historyList.appendChild(empty);
           return;
         }
@@ -2198,7 +3902,6 @@
 
           const left = document.createElement('div');
           left.className = 'history-left';
-
           if (item.coverUrl) {
             const img = document.createElement('img');
             img.className = 'history-thumb';
@@ -2206,28 +3909,26 @@
             img.alt = '';
             left.appendChild(img);
           }
-
           const info = document.createElement('div');
           info.className = 'history-info';
           const title = document.createElement('div');
           title.className = 'history-title';
           title.textContent = item.title;
+          const winners = buildWinnersSummaryText(item);
           const meta = document.createElement('div');
           meta.className = 'history-meta';
-          meta.textContent = `${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}`;
+          meta.textContent = `${item.artist}${item.year ? ' (' + item.year + ')' : ''} • ${modeLabel(item.mode)}${winners ? ' • ' + winners : ''}`;
           info.appendChild(title);
           info.appendChild(meta);
           left.appendChild(info);
 
           const right = document.createElement('div');
           right.className = 'history-right';
-
-          const pts = item.titlePt + item.artistPt;
+          const pts = (item.titleWinnerId ? 1 : 0) + (item.artistWinnerId ? 1 : 0);
           const badge = document.createElement('span');
           badge.className = `pts-badge pts-${pts}`;
           badge.textContent = `${pts} / 2`;
           right.appendChild(badge);
-
           if (item.spotifyUrl) {
             const a = document.createElement('a');
             a.href = item.spotifyUrl;
@@ -2258,7 +3959,12 @@
         el.btnResetSession.textContent = 'Réinitialiser la session';
         state.history = [];
         state.playedIds.clear();
+        state.roundWinners = { title: null, artist: null };
+        state.lastRevealedSummary = null;
+        updateRoundAwardsChips();
+        updateHostRoomUI();
         refreshStatsAndHistory();
+        broadcastHostState();
         el.roundLabel.textContent = state.currentTrack ? 'Manche actuelle' : 'Aucune manche lancée';
       }
 
@@ -2269,22 +3975,23 @@
         const currentYear = new Date().getFullYear();
         el.startYear.max = String(currentYear);
         el.endYear.max = String(currentYear);
-
         el.redirectUriText.textContent = getRedirectUri();
         el.clientIdInput.value = safeGet(STORAGE.clientId) || DEFAULT_CLIENT_ID;
+        el.joinNameInput.value = safeGet(STORAGE.playerName) || '';
 
         if (window.location.protocol === 'file:') {
-          el.envWarning.textContent =
-            'Fichier ouvert en local (file://) : héberge cette page sur Netlify Drop / GitHub Pages (HTTPS) ou sur http://127.0.0.1:8000/ pour activer la connexion Spotify.';
+          el.envWarning.textContent = 'Fichier ouvert en file:// : héberge sur GitHub Pages (HTTPS) pour activer Spotify et PeerJS.';
           el.envWarning.classList.remove('hidden');
         } else if (window.location.hostname === 'localhost') {
-          el.envWarning.textContent =
-            'Spotify refuse "localhost" comme Redirect URI : ouvre plutôt http://127.0.0.1:' +
-            (window.location.port || '8000') + window.location.pathname;
+          el.envWarning.textContent = 'Spotify refuse "localhost" : utilise plutôt http://127.0.0.1:' + (window.location.port || '8000') + window.location.pathname;
           el.envWarning.classList.remove('hidden');
         }
 
-        // Événements UI
+        // Événements Mode Switch
+        el.viewModeHostBtn.addEventListener('click', () => switchView('host'));
+        el.viewModePlayerBtn.addEventListener('click', () => switchView('player'));
+
+        // Événements Auth Spotify
         el.btnLogin.addEventListener('click', startLogin);
         el.btnLogout.addEventListener('click', logout);
         el.btnCopyUri.addEventListener('click', async () => {
@@ -2293,35 +4000,57 @@
             el.btnCopyUri.textContent = 'Copié ✓';
             setTimeout(() => { el.btnCopyUri.textContent = 'Copier'; }, 1500);
           } catch (_) {
-            setStatus('Sélectionne et copie l\'adresse manuellement.', 'error');
+            setStatus('Copie manuelle requise.', 'error');
           }
         });
 
+        // Événements Salle Buzzers Hôte
+        el.btnOpenRoom.addEventListener('click', () => openHostRoom(false));
+        el.btnNewRoomCode.addEventListener('click', () => {
+          safeRemove(STORAGE.roomCode);
+          openHostRoom(true);
+        });
+        el.btnCloseRoom.addEventListener('click', closeHostRoom);
+        el.btnTestBuzzers.addEventListener('click', toggleTestBuzzers);
+        el.btnCopyJoinUrl.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(buildJoinUrl(state.roomCode));
+            el.btnCopyJoinUrl.textContent = 'Copié ✓';
+            setTimeout(() => { el.btnCopyJoinUrl.textContent = 'Copier le lien'; }, 1500);
+          } catch (_) {
+            setRoomStatus('Copie manuelle du lien requise.', 'error');
+          }
+        });
+
+        // Événements Alert Buzzer
+        el.btnBuzzAwardTitle.addEventListener('click', () => handleBuzzAward('title'));
+        el.btnBuzzAwardArtist.addEventListener('click', () => handleBuzzAward('artist'));
+        el.btnBuzzAwardBoth.addEventListener('click', () => handleBuzzAward('both'));
+        el.btnBuzzWrong.addEventListener('click', handleBuzzWrong);
+        el.btnBuzzCancel.addEventListener('click', handleBuzzCancel);
+
+        // Événements Lecture & Jeu
         el.btnFindPlay.addEventListener('click', startRandomRound);
         el.btnNextTrack.addEventListener('click', startRandomRound);
         el.btnRevealNext.addEventListener('click', startRandomRound);
         el.btnPauseResume.addEventListener('click', togglePauseResume);
         el.btnReplay.addEventListener('click', replaySnippet);
-
+        el.btnReopenBuzzers.addEventListener('click', () => reopenBuzzers(true));
         el.guessForm.addEventListener('submit', e => {
           e.preventDefault();
           revealCurrentTrack(true);
         });
         el.btnRevealOnly.addEventListener('click', () => revealCurrentTrack(false));
-
-        el.btnToggleTitlePt.addEventListener('click', () => toggleCurrentPoint('title'));
-        el.btnToggleArtistPt.addEventListener('click', () => toggleCurrentPoint('artist'));
+        el.revealTitleWinnerSelect.addEventListener('change', e => handleWinnerSelectChange('title', e.target.value));
+        el.revealArtistWinnerSelect.addEventListener('change', e => handleWinnerSelectChange('artist', e.target.value));
         el.btnResetSession.addEventListener('click', handleResetSession);
-
         el.volumeSlider.addEventListener('input', () => {
-          if (state.player) {
-            state.player.setVolume(Number(el.volumeSlider.value)).catch(() => {});
-          }
+          if (state.player) state.player.setVolume(Number(el.volumeSlider.value)).catch(() => {});
         });
 
-        // Raccourci Espace (pause/reprise hors champ de saisie)
+        // Raccourci Espace (pause/reprise sur PC hôte)
         document.addEventListener('keydown', e => {
-          if (e.code !== 'Space') return;
+          if (e.code !== 'Space' || el.hostApp.classList.contains('hidden')) return;
           const tag = (document.activeElement?.tagName || '').toLowerCase();
           if (tag === 'input' || tag === 'select' || tag === 'textarea' || tag === 'button') return;
           if (!state.currentTrack || state.roundFinished) return;
@@ -2329,38 +4058,56 @@
           togglePauseResume();
         });
 
-        // Gestion du retour OAuth (?code=... ou ?error=...)
+        // Événements Joueur (téléphone)
+        el.joinForm.addEventListener('submit', e => {
+          e.preventDefault();
+          connectPlayerToRoom(el.joinCodeInput.value, el.joinNameInput.value);
+        });
+        el.pBuzzBtn.addEventListener('click', sendPlayerBuzz);
+        el.pBtnLeave.addEventListener('click', () => leavePlayerRoom(''));
+        el.pBtnReconnect.addEventListener('click', () => {
+          if (state.pRoomCode && state.pName) connectPlayerToRoom(state.pRoomCode, state.pName, true);
+        });
+
+        // Analyse des paramètres d'URL
         const params = new URLSearchParams(window.location.search);
+        const roomParam = params.get('room');
         const oauthError = params.get('error');
         const code = params.get('code');
         const returnedState = params.get('state');
 
+        // Si on arrive via QR code ?room=XXXXX -> bascule directement en Buzzer Joueur
+        if (roomParam && !code) {
+          switchView('player');
+          el.joinCodeInput.value = cleanRoomCode(roomParam);
+          if (el.joinNameInput.value) el.joinNameInput.focus();
+          return;
+        }
+
+        // Retour OAuth Spotify
         if (oauthError) {
           history.replaceState({}, document.title, getRedirectUri());
-          setBadge('Auth refusée', 'err');
+          setPill(el.statusBadge, el.statusBadgeText, 'Auth refusée', 'err');
           setStatus(`Autorisation Spotify annulée ou refusée : ${oauthError}`, 'error');
           return;
         }
 
         if (code) {
           try {
-            setBadge('Échange token…', 'warn');
+            setPill(el.statusBadge, el.statusBadgeText, 'Échange token…', 'warn');
             await exchangeCodeForToken(code, returnedState);
             history.replaceState({}, document.title, getRedirectUri());
             await onAuthenticated();
           } catch (err) {
             history.replaceState({}, document.title, getRedirectUri());
-            setBadge('Erreur auth', 'err');
+            setPill(el.statusBadge, el.statusBadgeText, 'Erreur auth', 'err');
             setStatus(err.message, 'error');
           }
           return;
         }
 
-        // Session existante déjà enregistrée ?
         const existingToken = await ensureValidAccessToken();
-        if (existingToken) {
-          await onAuthenticated();
-        }
+        if (existingToken) await onAuthenticated();
       }
 
       document.addEventListener('DOMContentLoaded', boot);
