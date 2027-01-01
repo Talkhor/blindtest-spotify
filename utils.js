@@ -12,7 +12,9 @@
       'user-read-playback-state',
       'user-modify-playback-state',
       'playlist-read-private',
-      'playlist-read-collaborative'
+      'playlist-read-collaborative',
+      'playlist-modify-private',
+      'playlist-modify-public'
     ].join(' '),
     MAX_LIMIT: 10,
     MAX_OFFSET_CAP: 1000,
@@ -46,6 +48,7 @@
       hideOnHost: 'bt_mp_hide_on_host',
       blockedArtists: 'bt_sp_blocked_artists_v1',
       playlistTargetModes: 'bt_sp_playlist_targets_v1',
+      savePlaylistId: 'bt_sp_save_playlist_v1',
       hostViewMode: 'bt_host_view_mode_v1'
     }
   };

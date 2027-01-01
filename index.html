@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=11" />
+  <link rel="stylesheet" href="./style.css?v=12" />
 </head>
 <body>
   <!-- ============================================================
@@ -16,7 +16,7 @@
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v11</p>
+          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v12</p>
         </div>
       </div>
       <div class="header-pills">
@@ -144,6 +144,14 @@
           </select>
         </div>
         <button id="btnRefreshPlaylists" class="btn-secondary" type="button" disabled>Charger mes playlists</button>
+      </div>
+      <div class="playlist-row" style="grid-template-columns:1fr;margin-top:-4px;">
+        <div>
+          <label for="savePlaylistSelect">Playlist de sauvegarde (ajout manuel après révélation)</label>
+          <select id="savePlaylistSelect" disabled>
+            <option value="">Aucune playlist de sauvegarde sélectionnée</option>
+          </select>
+        </div>
       </div>
       <div class="grid-filters">
         <div><label for="startYear">Année début</label><input id="startYear" type="number" min="1900" max="2026" value="1980" /></div>
@@ -351,6 +359,7 @@
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:8px;">
             <a id="revealLink" href="#" target="_blank" rel="noopener noreferrer" style="margin-top:0;">Ouvrir sur Spotify ↗</a>
             <button id="btnBlockArtist" class="btn-danger btn-small" type="button">🚫 Exclure cet artiste</button>
+            <button id="btnSaveToPlaylist" class="btn-secondary btn-small" type="button" disabled>➕ Ajouter à ma playlist</button>
           </div>
         </div>
         <div id="multiAttemptsWrap" class="grading-block hidden">
@@ -537,8 +546,8 @@
   </div>
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
-  <script src="./utils.js?v=11"></script>
-  <script src="./spotify.js?v=11"></script>
-  <script src="./app.js?v=11"></script>
+  <script src="./utils.js?v=12"></script>
+  <script src="./spotify.js?v=12"></script>
+  <script src="./app.js?v=12"></script>
 </body>
 </html>

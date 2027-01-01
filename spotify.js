@@ -552,7 +552,7 @@
       return data.tracks || { items: [], total: 0 };
     },
 
-    async listUserPlaylists(maxPages = 50) {
+    async listUserPlaylists(maxPages = 4) {
       const all = [];
       let nextUrl = 'https://api.spotify.com/v1/me/playlists?limit=50';
       let pages = 0;
@@ -577,6 +577,29 @@
         pages += 1;
       }
       return all;
+    },
+
+
+    async addTrackToPlaylist(playlistId, trackUri) {
+      const cleanId = String(playlistId || '').trim();
+      const uri = String(trackUri || '').trim();
+      if (!cleanId) throw new Error('Choisis d’abord une playlist de sauvegarde.');
+      if (!uri) throw new Error('Aucun morceau à ajouter.');
+      const res = await this.apiFetch(
+        `https://api.spotify.com/v1/playlists/${encodeURIComponent(cleanId)}/tracks`,
+        {
+          method: 'POST',
+          body: JSON.stringify({ uris: [uri] })
+        }
+      );
+      if (res.status === 403) {
+        throw new Error('Droits insuffisants (playlist-modify-private / public). Déconnecte-toi puis reconnecte-toi à Spotify.');
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(`Ajout impossible : ${data?.error?.message || 'HTTP ' + res.status}`);
+      }
+      return data;
     },
 
     async fetchPlaylistCandidates(playlistId, { mode, excludeNoise, startYear, isDisney, playedIds, blockedArtists, onStatus }) {
