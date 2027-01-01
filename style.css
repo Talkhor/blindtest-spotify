@@ -439,3 +439,106 @@ input[type="range"] { width: 96px; accent-color: var(--accent); }
 .blocked-chip button {
   padding: 0 4px; background: transparent; color: inherit; font-size: 0.85rem; line-height: 1;
 }
+
+/* ============================================================
+   Hôte Mobile (autodétecté ou forcé) — interface épurée
+   ============================================================ */
+body.host-mobile {
+  padding: 12px 10px 92px;
+}
+body.host-mobile .container {
+  max-width: 560px;
+  gap: 12px;
+}
+body.host-mobile header {
+  gap: 8px;
+}
+body.host-mobile h1 {
+  font-size: 1.18rem;
+}
+body.host-mobile .subtitle {
+  font-size: 0.74rem;
+}
+body.host-mobile .card {
+  padding: 14px;
+}
+body.host-mobile .card-title {
+  font-size: 0.94rem;
+  margin-bottom: 10px;
+}
+body.host-mobile .playlist-row {
+  grid-template-columns: 1fr !important;
+  gap: 8px;
+}
+body.host-mobile .grid-auth,
+body.host-mobile .grid-filters,
+body.host-mobile .room-layout,
+body.host-mobile .room-selects-grid,
+body.host-mobile .room-opts-grid,
+body.host-mobile .guess-grid {
+  grid-template-columns: 1fr !important;
+}
+body.host-mobile .room-qr-box {
+  min-width: 0;
+  width: 100%;
+}
+body.host-mobile .player-layout {
+  grid-template-columns: 84px 1fr;
+  gap: 12px;
+}
+body.host-mobile .cover-box {
+  width: 84px;
+  height: 84px;
+  font-size: 2rem;
+}
+body.host-mobile .timer-display {
+  font-size: 1.95rem;
+}
+body.host-mobile #filterNote,
+body.host-mobile .shortcut-hint {
+  display: none !important;
+}
+body.host-mobile .modes {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+body.host-mobile .mode-option span {
+  padding: 9px 10px;
+}
+body.host-mobile .btn-launch,
+body.host-mobile button {
+  min-height: 44px;
+}
+body.host-mobile .btn-small {
+  min-height: 36px;
+}
+body.host-mobile .controls-row {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  margin: 0;
+  padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: rgba(11, 14, 19, 0.96);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+body.host-mobile .controls-row .volume-wrap {
+  display: none;
+}
+body.host-mobile .controls-row button {
+  padding: 10px 6px;
+  font-size: 0.8rem;
+}
+body.host-mobile .stats-grid {
+  grid-template-columns: 1fr 1fr;
+}
+body.host-mobile .buzz-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

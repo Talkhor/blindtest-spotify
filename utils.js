@@ -45,7 +45,8 @@
       playerColor: 'bt_mp_player_color',
       hideOnHost: 'bt_mp_hide_on_host',
       blockedArtists: 'bt_sp_blocked_artists_v1',
-      playlistTargetModes: 'bt_sp_playlist_targets_v1'
+      playlistTargetModes: 'bt_sp_playlist_targets_v1',
+      hostViewMode: 'bt_host_view_mode_v1'
     }
   };
 

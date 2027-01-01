@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=9" />
+  <link rel="stylesheet" href="./style.css?v=11" />
 </head>
 <body>
   <!-- ============================================================
@@ -16,13 +16,15 @@
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v9</p>
+          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v11</p>
         </div>
       </div>
       <div class="header-pills">
         <div id="hostTopPlayersPill" class="pill hidden">Joueurs : <strong id="hostTopPlayers">0</strong></div>
         <div id="hostTopScorePill" class="pill">Score : <strong id="hostTopScore">0 / 0</strong></div>
         <div id="statusBadge" class="pill"><span class="dot"></span><span id="statusBadgeText">Non connecté</span></div>
+        <button id="btnHostWakeLock" class="btn-secondary btn-small hidden" type="button">Écran allumé : auto</button>
+        <button id="btnHostLayoutMode" class="btn-secondary btn-small" type="button">Affichage : Auto</button>
         <button id="btnSwitchToJoin" class="btn-secondary btn-small" type="button">Vue téléphone</button>
       </div>
     </header>
@@ -535,8 +537,8 @@
   </div>
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
-  <script src="./utils.js?v=9"></script>
-  <script src="./spotify.js?v=9"></script>
-  <script src="./app.js?v=9"></script>
+  <script src="./utils.js?v=11"></script>
+  <script src="./spotify.js?v=11"></script>
+  <script src="./app.js?v=11"></script>
 </body>
 </html>

@@ -21,7 +21,8 @@
     isPlaying: false, hasStartedAudio: false, hasEnteredWindow: false,
     roundFinished: false, revealed: false, lastStatePosition: 0,
     lastStateTimestamp: 0, lastTickSec: -1, lastSyncPush: 0,
-    isDisneyFilmRound: false, disneyRoundPoints: 1, currentDisneyInfo: null,
+    isDisneyFilmRound: false, roundTargetMode: 'standard', disneyRoundPoints: 1, currentDisneyInfo: null,
+    hostWakeLock: null, hostLayoutMode: safeGet(STORAGE.hostViewMode) || 'auto', isMobileHost: false,
     timerId: null, playedIds: new Set(), blockedArtists: (() => { try { return new Set(JSON.parse(safeGet(STORAGE.blockedArtists) || '[]').map(x => String(x || '').toLowerCase()).filter(Boolean)); } catch (_) { return new Set(); } })(),
     playlists: [], history: [], resetArmed: false, resetTimer: null
   };
@@ -53,7 +54,7 @@
   };
 
   const el = {
-    hostView: $('hostView'), joinView: $('joinView'), btnSwitchToJoin: $('btnSwitchToJoin'), btnBackToHost: $('btnBackToHost'),
+    hostView: $('hostView'), joinView: $('joinView'), btnHostWakeLock: $('btnHostWakeLock'), btnHostLayoutMode: $('btnHostLayoutMode'), btnSwitchToJoin: $('btnSwitchToJoin'), btnBackToHost: $('btnBackToHost'),
     hostTopPlayersPill: $('hostTopPlayersPill'), hostTopPlayers: $('hostTopPlayers'),
     hostTopScorePill: $('hostTopScorePill'), hostTopScore: $('hostTopScore'),
     statusBadge: $('statusBadge'), statusBadgeText: $('statusBadgeText'),
@@ -70,7 +71,7 @@
     optBuzzAfterEnd: $('optBuzzAfterEnd'), optSfx: $('optSfx'), optTickSfx: $('optTickSfx'),
     playersCount: $('playersCount'), playersList: $('playersList'),
 
-    playlistSelect: $('playlistSelect'), btnRefreshPlaylists: $('btnRefreshPlaylists'),
+    playlistSelect: $('playlistSelect'), playlistTargetSelect: $('playlistTargetSelect'), btnRefreshPlaylists: $('btnRefreshPlaylists'),
     startYear: $('startYear'), endYear: $('endYear'), originSelect: $('originSelect'),
     genreSelect: $('genreSelect'), poolStrategy: $('poolStrategy'), excludeNoise: $('excludeNoise'),
     disneyModeOptWrap: $('disneyModeOptWrap'), optDisneyFilmOnly: $('optDisneyFilmOnly'), disneyPointsSelect: $('disneyPointsSelect'),
@@ -144,21 +145,60 @@
       .map((p, i) => ({ id: p.id, name: p.name, color: p.color, score: p.score, hits: p.hits, online: p.online, rank: i + 1 }));
   }
 
+
+  function getTargetModeLabel(mode) {
+    if (mode === 'cartoon') return 'Générique TV';
+    if (mode === 'ad') return 'Marque / Pub';
+    if (mode === 'disney_film') return 'Film Disney';
+    return 'Titre + Artiste';
+  }
+
+  function loadPlaylistTargetModes() {
+    try {
+      const raw = safeGet(STORAGE.playlistTargetModes);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return (parsed && typeof parsed === 'object') ? parsed : {};
+    } catch (_) { return {}; }
+  }
+
+  function savePlaylistTargetMode(playlistId, mode) {
+    if (!playlistId) return;
+    const map = loadPlaylistTargetModes();
+    map[playlistId] = mode;
+    safeSet(STORAGE.playlistTargetModes, JSON.stringify(map));
+  }
+
   function isDisneyFilmSelected() {
     return el.genreSelect.value === 'disney' && el.optDisneyFilmOnly.checked;
   }
 
-  function updateDisneyFilterUI() {
-    const isDisney = el.genreSelect.value === 'disney';
-    el.disneyModeOptWrap.classList.toggle('hidden', !isDisney);
-    const activeFilmMode = (state.currentTrack && !state.revealed)
-      ? state.isDisneyFilmRound
-      : isDisneyFilmSelected();
+  function getEffectiveTargetMode() {
+    if (state.currentTrack && !state.revealed) return state.roundTargetMode || 'standard';
+    if (el.playlistSelect.value) return el.playlistTargetSelect.value || 'standard';
+    return isDisneyFilmSelected() ? 'disney_film' : 'standard';
+  }
 
-    el.soloGuessGrid.classList.toggle('single', activeFilmMode);
-    el.guessArtistWrap.classList.toggle('hidden', activeFilmMode);
-    el.guessTitleLabel.textContent = activeFilmMode ? 'Titre du film Disney (FR ou EN)' : 'Titre';
-    el.guessTitle.placeholder = activeFilmMode ? 'Ex : Le Roi Lion, Frozen, Vaiana...' : 'Ex : Thriller...';
+  function updateDisneyFilterUI() {
+    const isDisney = el.genreSelect.value === 'disney' && !el.playlistSelect.value;
+    el.disneyModeOptWrap.classList.toggle('hidden', !isDisney);
+    const activeMode = getEffectiveTargetMode();
+    const singleTarget = activeMode !== 'standard';
+
+    el.soloGuessGrid.classList.toggle('single', singleTarget);
+    el.guessArtistWrap.classList.toggle('hidden', singleTarget);
+    if (activeMode === 'cartoon') {
+      el.guessTitleLabel.textContent = 'Nom du dessin animé, série ou émission TV';
+      el.guessTitle.placeholder = 'Ex : Pokémon, Friends, Fort Boyard...';
+    } else if (activeMode === 'ad') {
+      el.guessTitleLabel.textContent = 'Marque ou produit de la pub';
+      el.guessTitle.placeholder = 'Ex : Haribo, Carglass, Nike...';
+    } else if (activeMode === 'disney_film') {
+      el.guessTitleLabel.textContent = 'Titre du film Disney (FR ou EN)';
+      el.guessTitle.placeholder = 'Ex : Le Roi Lion, Frozen, Vaiana...';
+    } else {
+      el.guessTitleLabel.textContent = 'Titre';
+      el.guessTitle.placeholder = 'Ex : Thriller...';
+    }
   }
 
   function recomputeAllPlayerScores() {
@@ -306,6 +346,7 @@
       roomCode: mp.roomCode,
       roomMode: mp.roomMode,
       isDisneyFilmMode: state.isDisneyFilmRound,
+      roundTargetMode: state.roundTargetMode,
       disneyPoints: state.disneyRoundPoints,
       roundId: mp.roundId,
       roundStatus: mp.roundStatus,
@@ -960,8 +1001,11 @@
     stopTimer();
 
     try {
-      const wantsDisneyFilm = isDisneyFilmSelected();
       const selectedPlaylistId = el.playlistSelect.value;
+      const effectiveTargetMode = selectedPlaylistId
+        ? (el.playlistTargetSelect.value || 'standard')
+        : (isDisneyFilmSelected() ? 'disney_film' : 'standard');
+      const isSingleTarget = effectiveTargetMode !== 'standard';
       let result;
       if (selectedPlaylistId) {
         const plObj = state.playlists.find(p => p.id === selectedPlaylistId);
@@ -969,7 +1013,7 @@
           mode,
           excludeNoise: el.excludeNoise.checked,
           startYear: sy,
-          isDisney: el.genreSelect.value === 'disney',
+          isDisney: effectiveTargetMode === 'disney_film',
           playedIds: state.playedIds,
           blockedArtists: state.blockedArtists,
           onStatus: msg => setStatus(msg)
@@ -978,7 +1022,7 @@
           track: plTrack,
           widened: false,
           label: plObj ? `Playlist : ${plObj.name}` : 'Playlist',
-          disneyInfo: plTrack && wantsDisneyFilm ? BT.Spotify.extractDisneyFilmInfo(plTrack) : null
+          disneyInfo: plTrack && isSingleTarget ? BT.Spotify.extractTargetInfo(plTrack, effectiveTargetMode) : null
         };
       } else {
         result = await BT.Spotify.findRandomTrack({
@@ -990,7 +1034,7 @@
           excludeNoise: el.excludeNoise.checked,
           playedIds: state.playedIds,
           blockedArtists: state.blockedArtists,
-          disneyFilmMode: wantsDisneyFilm,
+          disneyFilmMode: effectiveTargetMode === 'disney_film',
           onStatus: msg => setStatus(msg)
         });
       }
@@ -1001,10 +1045,11 @@
 
       const track = result.track;
       state.playedIds.add(track.id); state.currentTrack = track; state.mode = mode;
-      state.isDisneyFilmRound = wantsDisneyFilm;
-      state.disneyRoundPoints = wantsDisneyFilm ? Number(el.disneyPointsSelect.value || 1) : 1;
-      state.currentDisneyInfo = wantsDisneyFilm
-        ? (result.disneyInfo || BT.Spotify.extractDisneyFilmInfo(track))
+      state.roundTargetMode = effectiveTargetMode;
+      state.isDisneyFilmRound = isSingleTarget;
+      state.disneyRoundPoints = isSingleTarget ? Number(el.disneyPointsSelect.value || 1) : 1;
+      state.currentDisneyInfo = isSingleTarget
+        ? (result.disneyInfo || BT.Spotify.extractTargetInfo(track, effectiveTargetMode))
         : null;
       state.activeRangeLabel = result.label;
       if (mode === 'start30') { state.startPositionMs = 0; state.snippetDurationMs = Math.min(30000, track.duration_ms); }
@@ -1089,7 +1134,7 @@
       entry.penalties = { ...mp.currentRound.penalties };
     } else if (isFilmMode) {
       const gf = withSoloGuess ? el.guessTitle.value.trim() : '';
-      entry.titleStatus = withSoloGuess ? BT.Spotify.evaluateDisneyFilm(gf, BT.fieldAlts.guessTitle, filmInfo) : 'skip';
+      entry.titleStatus = withSoloGuess ? BT.Spotify.evaluateTargetAnswer(gf, BT.fieldAlts.guessTitle, filmInfo, state.roundTargetMode) : 'skip';
       entry.titlePt = (entry.titleStatus === 'exact' || entry.titleStatus === 'close') ? 1 : 0;
       entry.artistStatus = 'skip';
       entry.artistPt = 0;
@@ -1107,7 +1152,7 @@
 
     el.coverBox.classList.remove('mystery-active');
     if (coverUrl) { el.coverImg.src = coverUrl; el.coverImg.classList.remove('hidden'); el.coverPlaceholder.classList.add('hidden'); }
-    el.revealFilmLine.textContent = entry.isDisneyFilmMode ? `🎬 Film : ${entry.disneyFilmLabel}` : '';
+    el.revealFilmLine.textContent = entry.isDisneyFilmMode ? `🎬 ${getTargetModeLabel(state.roundTargetMode)} : ${entry.disneyFilmLabel}` : '';
     el.revealFilmLine.classList.toggle('hidden', !entry.isDisneyFilmMode);
     el.revealTitle.textContent = entry.title; el.revealArtist.textContent = entry.artist;
     el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms)}`;
@@ -1306,6 +1351,9 @@
       });
       el.playlistSelect.disabled = false;
       if (prevVal && pls.some(p => p.id === prevVal)) el.playlistSelect.value = prevVal;
+      const map = loadPlaylistTargetModes();
+      if (el.playlistSelect.value && map[el.playlistSelect.value]) el.playlistTargetSelect.value = map[el.playlistSelect.value];
+      updateDisneyFilterUI();
     } catch (err) {
       setStatus(err.message, 'error');
     } finally {
@@ -1502,13 +1550,22 @@
       ? (s.roomMode === 'buzzer_oral' ? 'Disney • Oral' : 'Disney • Film')
       : (s.roomMode === 'buzzer_oral' ? 'Buzz oral' : 'Buzz → Réponse');
 
-    el.pGuessTitleLabel.textContent = isFilmMode ? 'Titre du film Disney (FR ou EN)' : 'Titre du morceau';
-    el.pGuessTitle.placeholder = isFilmMode ? 'Ex : Le Roi Lion, Frozen, Vaiana...' : 'Titre...';
+    const tMode = s.roundTargetMode || (isFilmMode ? 'disney_film' : 'standard');
+    if (tMode === 'cartoon') {
+      el.pGuessTitleLabel.textContent = 'Nom du dessin animé, série ou émission TV';
+      el.pGuessTitle.placeholder = 'Ex : Pokémon, Friends, Fort Boyard...';
+    } else if (tMode === 'ad') {
+      el.pGuessTitleLabel.textContent = 'Marque ou produit de la pub';
+      el.pGuessTitle.placeholder = 'Ex : Haribo, Carglass, Nike...';
+    } else {
+      el.pGuessTitleLabel.textContent = isFilmMode ? 'Titre du film Disney (FR ou EN)' : 'Titre du morceau';
+      el.pGuessTitle.placeholder = isFilmMode ? 'Ex : Le Roi Lion, Frozen, Vaiana...' : 'Titre...';
+    }
     el.pGuessArtistWrap.classList.toggle('hidden', isFilmMode);
     el.btnBigMicArtist.classList.toggle('hidden', isFilmMode || !BT.hasSpeechRec);
     el.pVocalBtnsRow.classList.toggle('single', isFilmMode);
-    el.pMicTitleBtn.title = isFilmMode ? 'Dicter le film' : 'Dicter le titre';
-    el.btnBigMicTitle.dataset.idle = isFilmMode ? 'Dicter le film' : 'Dicter le titre';
+    el.pMicTitleBtn.title = tMode === 'cartoon' ? 'Dicter le générique TV' : tMode === 'ad' ? 'Dicter la marque' : (isFilmMode ? 'Dicter le film' : 'Dicter le titre');
+    el.btnBigMicTitle.dataset.idle = el.pMicTitleBtn.title;
     if (!el.btnBigMicTitle.classList.contains('listening')) {
       el.btnBigMicTitle.textContent = '';
       const ico = document.createElement('span'); ico.className = 'ico'; ico.textContent = '🎙️';
@@ -1601,9 +1658,59 @@
     pc.conn.send({ type: 'BUZZ', roundId: pc.lastSync.roundId });
   }
 
+
+  function detectIsMobileDevice() {
+    if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+      if (navigator.userAgentData.mobile) return true;
+    }
+    const narrow = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    return Boolean(narrow || (coarse && navigator.maxTouchPoints > 0 && window.innerWidth <= 900));
+  }
+
+  function applyHostLayoutMode() {
+    const mode = state.hostLayoutMode || 'auto';
+    const isMob = mode === 'mobile' ? true : mode === 'desktop' ? false : detectIsMobileDevice();
+    state.isMobileHost = isMob;
+    document.body.classList.toggle('host-mobile', isMob);
+    const lbl = mode === 'auto' ? `Affichage : Auto (${isMob ? 'Mobile' : 'PC'})` : mode === 'mobile' ? 'Affichage : Mobile' : 'Affichage : PC';
+    el.btnHostLayoutMode.textContent = lbl;
+    el.btnHostWakeLock.classList.toggle('hidden', !isMob);
+    if (isMob && !el.hostView.classList.contains('hidden')) {
+      requestHostWakeLock();
+    }
+  }
+
+  async function requestHostWakeLock() {
+    if (!('wakeLock' in navigator)) {
+      el.btnHostWakeLock.textContent = 'Veille : standard';
+      return;
+    }
+    try {
+      if (state.hostWakeLock) return;
+      state.hostWakeLock = await navigator.wakeLock.request('screen');
+      el.btnHostWakeLock.textContent = 'Écran allumé ✓';
+      state.hostWakeLock.addEventListener('release', () => {
+        state.hostWakeLock = null;
+        el.btnHostWakeLock.textContent = 'Écran allumé : auto';
+      });
+    } catch (_) {
+      el.btnHostWakeLock.textContent = 'Écran allumé : off';
+    }
+  }
+
+  function releaseHostWakeLock() {
+    if (state.hostWakeLock) {
+      try { state.hostWakeLock.release(); } catch (_) {}
+      state.hostWakeLock = null;
+    }
+  }
+
   const switchView = toJoin => {
     el.hostView.classList.toggle('hidden', toJoin);
     el.joinView.classList.toggle('hidden', !toJoin);
+    if (toJoin) releaseHostWakeLock();
+    else if (state.isMobileHost) requestHostWakeLock();
   };
 
   // ============================================================
@@ -1618,6 +1725,19 @@
     el.optHideOnHost.checked = mp.hideOnHost;
 
     initVoiceDictation(); initColorPicker(); el.joinNameInput.value = pc.name;
+    applyHostLayoutMode();
+    el.btnHostWakeLock.addEventListener('click', requestHostWakeLock);
+    el.btnHostLayoutMode.addEventListener('click', () => {
+      const order = ['auto', 'mobile', 'desktop'];
+      const next = order[(order.indexOf(state.hostLayoutMode) + 1) % order.length];
+      state.hostLayoutMode = next;
+      safeSet(STORAGE.hostViewMode, next);
+      applyHostLayoutMode();
+      if (!state.isMobileHost) releaseHostWakeLock();
+    });
+    window.addEventListener('resize', () => {
+      if (state.hostLayoutMode === 'auto') applyHostLayoutMode();
+    });
 
     // Événements Téléphone
     el.btnSwitchToJoin.addEventListener('click', () => switchView(true));
@@ -1652,6 +1772,9 @@
     });
 
     document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && state.isMobileHost && !el.hostView.classList.contains('hidden')) {
+        requestHostWakeLock();
+      }
       if (document.visibilityState === 'visible' && pc.joined && !pc.manualLeave) {
         requestWakeLock();
         if (!pc.conn?.open) scheduleReconnect();
@@ -1723,6 +1846,17 @@
     el.btnToggleTitlePt.addEventListener('click', () => toggleSoloPoint('title'));
     el.btnToggleArtistPt.addEventListener('click', () => toggleSoloPoint('artist'));
     el.btnRefreshPlaylists.addEventListener('click', () => { loadUserPlaylists(); });
+    el.playlistSelect.addEventListener('change', () => {
+      const map = loadPlaylistTargetModes();
+      if (el.playlistSelect.value && map[el.playlistSelect.value]) {
+        el.playlistTargetSelect.value = map[el.playlistSelect.value];
+      }
+      updateDisneyFilterUI();
+    });
+    el.playlistTargetSelect.addEventListener('change', () => {
+      if (el.playlistSelect.value) savePlaylistTargetMode(el.playlistSelect.value, el.playlistTargetSelect.value);
+      updateDisneyFilterUI();
+    });
     el.btnBlockArtist.addEventListener('click', blockCurrentTrackArtists);
     el.btnClearBlockedArtists.addEventListener('click', () => { state.blockedArtists.clear(); saveBlockedArtists(); renderBlockedArtists(); });
     el.btnResetSession.addEventListener('click', handleResetSession);
