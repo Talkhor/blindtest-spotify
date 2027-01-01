@@ -24,7 +24,7 @@
     isDisneyFilmRound: false, roundTargetMode: 'standard', disneyRoundPoints: 1, currentDisneyInfo: null,
     hostWakeLock: null, hostLayoutMode: safeGet(STORAGE.hostViewMode) || 'auto', isMobileHost: false,
     timerId: null, playedIds: new Set(), blockedArtists: (() => { try { return new Set(JSON.parse(safeGet(STORAGE.blockedArtists) || '[]').map(x => String(x || '').toLowerCase()).filter(Boolean)); } catch (_) { return new Set(); } })(),
-    playlists: [], history: [], resetArmed: false, resetTimer: null
+    playlists: [], savedPlaylistTracks: {}, history: [], resetArmed: false, resetTimer: null
   };
 
   const mp = {
@@ -1158,6 +1158,7 @@
     el.revealAlbum.textContent = `${albumName} • Sortie : ${releaseDate} • Durée : ${formatTime(track.duration_ms)}`;
     if (entry.spotifyUrl) { el.revealLink.href = entry.spotifyUrl; el.revealLink.classList.remove('hidden'); } else el.revealLink.classList.add('hidden');
     el.btnBlockArtist.textContent = '🚫 Exclure cet artiste'; el.btnBlockArtist.disabled = false;
+    updateSavePlaylistButtonUI();
 
     recomputeAllPlayerScores(); renderRevealPanel(entry); el.revealPanel.classList.remove('hidden');
     renderHostPlayers(); refreshStatsAndHistory(); updateControlsUI(); updateDisneyFilterUI(); broadcastStateSync();
@@ -1391,9 +1392,9 @@
   function updateSavePlaylistButtonUI() {
     const track = state.currentTrack;
     const plId = el.savePlaylistSelect.value;
-    if (!track || !plId || !state.isAuthenticated) {
+    if (!track || !state.revealed || !plId || !state.isAuthenticated) {
       el.btnSaveToPlaylist.disabled = true;
-      el.btnSaveToPlaylist.textContent = '➕ Ajouter à ma playlist';
+      el.btnSaveToPlaylist.textContent = !state.revealed && track ? '➕ Ajouter (après révélation)' : '➕ Ajouter à ma playlist';
       return;
     }
     const savedSet = getSavedSetForPlaylist(plId);
