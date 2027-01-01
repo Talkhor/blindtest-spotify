@@ -901,6 +901,133 @@
     });
   };
 
+
+  const TV_SHOWS = [
+    // Dessins animés & anime
+    { name: 'Pokémon', re: /\bpok[ée]mon\b/i, aliases: ['Pokémon', 'Pokemon', 'Pokémons'] },
+    { name: 'Dragon Ball', re: /\bdragon\s*ball(?:\s*(?:z|gt|super|daima))?\b/i, aliases: ['Dragon Ball', 'Dragon Ball Z', 'Dragon Ball GT', 'Dragon Ball Super', 'DBZ'] },
+    { name: 'One Piece', re: /\bone\s*piece\b/i, aliases: ['One Piece'] },
+    { name: 'Naruto', re: /\bnaruto(?:\s*shippuden)?\b/i, aliases: ['Naruto', 'Naruto Shippuden'] },
+    { name: 'Totally Spies!', re: /\btotally\s*spies\b/i, aliases: ['Totally Spies', 'Totally Spies!'] },
+    { name: 'Bob l’Éponge', re: /\b(bob\s*l['’]?[ée]ponge|spongebob)\b/i, aliases: ["Bob l'Éponge", 'Bob Leponge', 'SpongeBob', 'Bob'] },
+    { name: 'Les Mystérieuses Cités d’Or', re: /\bcit[ée]s?\s*d['’]?or\b/i, aliases: ["Les Mystérieuses Cités d'Or", 'Cités d’Or', 'Cites d or'] },
+    { name: 'Inspecteur Gadget', re: /\binspecteur\s*gadget\b/i, aliases: ['Inspecteur Gadget', 'Gadget'] },
+    { name: 'Ulysse 31', re: /\bulysse\s*31\b/i, aliases: ['Ulysse 31'] },
+    { name: 'Capitaine Flam', re: /\bcapitaine\s*flam\b/i, aliases: ['Capitaine Flam'] },
+    { name: 'Goldorak', re: /\bgoldorak\b/i, aliases: ['Goldorak', 'Grendizer', 'UFO Robot Grendizer'] },
+    { name: 'Albator', re: /\balbator\b/i, aliases: ['Albator', 'Captain Harlock'] },
+    { name: 'Les Simpson', re: /\b(simpsons?|simpson)\b/i, aliases: ['Les Simpson', 'The Simpsons', 'Simpson'] },
+    { name: 'Paw Patrol', re: /\b(paw\s*patrol|pat['’]?patrouille)\b/i, aliases: ['Paw Patrol', 'La Pat Patrouille', 'Pat Patrouille'] },
+    { name: 'Miraculous', re: /\bmiraculous\b/i, aliases: ['Miraculous', 'Ladybug'] },
+    { name: 'Titeuf', re: /\btiteuf\b/i, aliases: ['Titeuf'] },
+    { name: 'Oggy et les Cafards', re: /\boggy\b/i, aliases: ['Oggy et les Cafards', 'Oggy'] },
+    { name: 'Scooby-Doo', re: /\bscooby[- ]?doo\b/i, aliases: ['Scooby-Doo', 'Scooby Doo'] },
+    { name: 'Digimon', re: /\bdigimon\b/i, aliases: ['Digimon'] },
+    { name: 'Yu-Gi-Oh!', re: /\byu[- ]?gi[- ]?oh\b/i, aliases: ['Yu-Gi-Oh!', 'Yu-Gi-Oh', 'Yu Gi Oh'] },
+    { name: 'Dora l’Exploratrice', re: /\bdora\b/i, aliases: ["Dora l'Exploratrice", 'Dora'] },
+    { name: 'Oui-Oui', re: /\boui[- ]?oui\b/i, aliases: ['Oui-Oui', 'Oui Oui'] },
+    // Séries TV
+    { name: 'Friends', re: /\bfriends\b/i, aliases: ['Friends', "I'll Be There for You"] },
+    { name: 'Game of Thrones', re: /\bgame\s*of\s*thrones\b/i, aliases: ['Game of Thrones', 'GOT'] },
+    { name: 'Stranger Things', re: /\bstranger\s*things\b/i, aliases: ['Stranger Things'] },
+    { name: 'Malcolm', re: /\bmalcolm(?:\s*in\s*the\s*middle)?\b/i, aliases: ['Malcolm', 'Malcolm in the Middle'] },
+    { name: 'X-Files', re: /\bx[- ]?files\b/i, aliases: ['X-Files', 'Aux frontières du réel'] },
+    { name: 'Buffy contre les vampires', re: /\bbuffy\b/i, aliases: ['Buffy', 'Buffy contre les vampires'] },
+    { name: 'Breaking Bad', re: /\bbreaking\s*bad\b/i, aliases: ['Breaking Bad'] },
+    { name: 'Peaky Blinders', re: /\bpeaky\s*blinders\b/i, aliases: ['Peaky Blinders'] },
+    { name: 'Kaamelott', re: /\bkaamelott\b/i, aliases: ['Kaamelott'] },
+    { name: 'Hélène et les Garçons', re: /\bh[ée]l[èe]ne\s*et\s*les\s*gar[çc]ons\b/i, aliases: ['Hélène et les Garçons'] },
+    { name: 'Les Feux de l’Amour', re: /\bfeux\s*de\s*l['’]?amour\b/i, aliases: ["Les Feux de l'Amour", 'Feux de l amour'] },
+    { name: 'Dr House', re: /\b(dr\.?\s*house|teardrop)\b/i, aliases: ['Dr House', 'House'] },
+    { name: 'Sherlock', re: /\bsherlock\b/i, aliases: ['Sherlock'] },
+    { name: 'The Walking Dead', re: /\bwalking\s*dead\b/i, aliases: ['The Walking Dead', 'Walking Dead'] },
+    { name: 'Lupin', re: /\blupin\b/i, aliases: ['Lupin'] },
+    { name: 'Dexter', re: /\bdexter\b/i, aliases: ['Dexter'] },
+    { name: 'The Office', re: /\bthe\s*office\b/i, aliases: ['The Office', 'Office'] },
+    { name: 'How I Met Your Mother', re: /\bhow\s*i\s*met\s*your\s*mother\b/i, aliases: ['How I Met Your Mother', 'HIMYM'] },
+    { name: 'The Big Bang Theory', re: /\bbig\s*bang\s*theory\b/i, aliases: ['The Big Bang Theory', 'Big Bang Theory'] },
+    // Émissions TV / jeux / divertissements
+    { name: 'Fort Boyard', re: /\bfort\s*boyard\b/i, aliases: ['Fort Boyard'] },
+    { name: 'Koh-Lanta', re: /\bkoh[- ]?lanta\b/i, aliases: ['Koh-Lanta', 'Koh Lanta'] },
+    { name: 'Questions pour un champion', re: /\bquestions?\s*pour\s*un\s*champion\b/i, aliases: ['Questions pour un champion'] },
+    { name: 'Intervilles', re: /\bintervilles\b/i, aliases: ['Intervilles'] },
+    { name: 'Télématin', re: /\bt[ée]l[ée]matin\b/i, aliases: ['Télématin', 'Telematin'] },
+    { name: 'C’est pas sorcier', re: /\bc['’]?est\s*pas\s*sorcier\b/i, aliases: ["C'est pas sorcier"] },
+    { name: 'Top Gear', re: /\btop\s*gear\b/i, aliases: ['Top Gear'] },
+    { name: 'Pékin Express', re: /\bp[ée]kin\s*express\b/i, aliases: ['Pékin Express', 'Pekin Express'] },
+    { name: 'Des chiffres et des lettres', re: /\bchiffres?\s*et\s*des\s*lettres?\b/i, aliases: ['Des chiffres et des lettres'] },
+    { name: 'Plus belle la vie', re: /\bplus\s*belle\s*la\s*vie\b/i, aliases: ['Plus belle la vie'] }
+  ];
+
+  function cleanTvTitle(raw) {
+    let s = String(raw || '');
+    s = s.replace(/\s*[\(\[]([^\)\]]*)[\)\]]/g, '');
+    s = s.replace(/\s*[-–—]\s*(g[ée]n[ée]rique|theme|opening|ending|ost|vf|version|remaster(ed)?|live|karaok[eé]).*$/i, '');
+    s = s.replace(/\b(g[ée]n[ée]rique\s+(?:de|du|de la|des|d['’])|th[èe]me\s+(?:de|du|de la|des|d['’])|main\s+title|opening\s+theme|ending\s+theme|tv\s+theme)\b/gi, '');
+    return s.replace(/[:\-–—\s]+$/g, '').replace(/^[:\-–—\s]+/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  BT.Spotify.extractTargetInfo = (track, targetMode) => {
+    if (targetMode === 'disney_film') {
+      return BT.Spotify.extractDisneyFilmInfo(track);
+    }
+    const tName = String(track?.name || '');
+    const aName = String(track?.album?.name || '');
+    const combined = `${tName} ${aName}`;
+
+    if (targetMode === 'cartoon') {
+      for (const s of TV_SHOWS) {
+        if (s.re.test(combined)) {
+          return { display: s.name, primaryFr: s.name, primaryEn: s.name, aliases: s.aliases.slice(), matched: true };
+        }
+      }
+      const fromTrack = cleanTvTitle(tName);
+      const cleanedAlbum = cleanDisneyAlbumToFilm(aName);
+      if (fromTrack && fromTrack.length >= 2 && fromTrack.length <= 55 && !DISNEY_COMPILATION_REGEX.test(fromTrack)) {
+        return { display: fromTrack, primaryFr: fromTrack, primaryEn: fromTrack, aliases: [fromTrack], matched: true };
+      }
+      if (cleanedAlbum && cleanedAlbum.length >= 2 && cleanedAlbum.length <= 55 && !DISNEY_COMPILATION_REGEX.test(cleanedAlbum)) {
+        return { display: cleanedAlbum, primaryFr: cleanedAlbum, primaryEn: cleanedAlbum, aliases: [cleanedAlbum], matched: true };
+      }
+      return { display: 'Générique TV (à valider par l’hôte)', primaryFr: '', primaryEn: '', aliases: [], matched: false };
+    }
+
+    if (targetMode === 'ad') {
+      const cleaned = cleanDisneyAlbumToFilm(aName);
+      const candidate = (cleaned && cleaned.length <= 45 && !DISNEY_COMPILATION_REGEX.test(cleaned)) ? cleaned : '';
+      return {
+        display: candidate ? `${candidate} (à valider par l’hôte)` : 'Marque / Pub (à valider par l’hôte)',
+        primaryFr: candidate,
+        primaryEn: candidate,
+        aliases: candidate ? [candidate] : [],
+        matched: false
+      };
+    }
+
+    return null;
+  };
+
+  BT.Spotify.evaluateTargetAnswer = (guessRaw, alts, targetInfo, targetMode) => {
+    if (targetMode === 'disney_film') {
+      return BT.Spotify.evaluateDisneyFilm(guessRaw, alts, targetInfo);
+    }
+    if (targetMode === 'cartoon') {
+      const g = cleanDisneyGuess(guessRaw);
+      const hasAlt = Array.isArray(alts) && alts.some(x => String(x || '').trim());
+      if (!g && !hasAlt) return 'skip';
+      if (!targetInfo?.aliases?.length) return 'miss';
+      return BT.Spotify.evaluateDisneyFilm(guessRaw, alts, targetInfo);
+    }
+    if (targetMode === 'ad') {
+      const g = cleanDisneyGuess(guessRaw);
+      const hasAlt = Array.isArray(alts) && alts.some(x => String(x || '').trim());
+      if (!g && !hasAlt) return 'skip';
+      if (!targetInfo?.aliases?.length) return 'miss';
+      return BT.Spotify.evaluateDisneyFilm(guessRaw, alts, targetInfo);
+    }
+    return BT.Spotify.evaluateDisneyFilm(guessRaw, alts, targetInfo);
+  };
+
   function shuffle(arr) {
     const a = arr.slice();
     for (let i = a.length - 1; i > 0; i--) {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BlindTest Spotify — Buzzer, Écrit, Vocal &amp; Disney</title>
-  <link rel="stylesheet" href="./style.css?v=7" />
+  <link rel="stylesheet" href="./style.css?v=9" />
 </head>
 <body>
   <!-- ============================================================
@@ -16,7 +16,7 @@
         <div class="brand-icon" aria-hidden="true">♪</div>
         <div>
           <h1>BlindTest Spotify</h1>
-          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v7</p>
+          <p class="subtitle">Hôte Premium • Buzz → Écrit/Vocal secret • Filtres FR/EN &amp; Disney • v9</p>
         </div>
       </div>
       <div class="header-pills">
@@ -125,11 +125,20 @@
     <!-- 3. Critères de tirage -->
     <section class="card">
       <h2 class="card-title">3. Critères de tirage aléatoire</h2>
-      <div class="playlist-row">
+      <div class="playlist-row" style="grid-template-columns:1.5fr 1fr auto;">
         <div>
           <label for="playlistSelect">Source : playlists enregistrées (optionnel)</label>
           <select id="playlistSelect" disabled>
             <option value="">Mode recherche automatique (critères ci-dessous)</option>
+          </select>
+        </div>
+        <div>
+          <label for="playlistTargetSelect">Règle de gain (playlist)</label>
+          <select id="playlistTargetSelect">
+            <option value="standard" selected>Standard (Titre + Artiste)</option>
+            <option value="cartoon">Générique TV seul</option>
+            <option value="ad">Publicité / Marque (validation hôte)</option>
+            <option value="disney_film">Film Disney seul (FR/EN)</option>
           </select>
         </div>
         <button id="btnRefreshPlaylists" class="btn-secondary" type="button" disabled>Charger mes playlists</button>
@@ -526,8 +535,8 @@
   </div>
 
   <!-- Scripts chargés dans l'ordre (aucun build nécessaire) -->
-  <script src="./utils.js?v=7"></script>
-  <script src="./spotify.js?v=7"></script>
-  <script src="./app.js?v=7"></script>
+  <script src="./utils.js?v=9"></script>
+  <script src="./spotify.js?v=9"></script>
+  <script src="./app.js?v=9"></script>
 </body>
 </html>

@@ -13,7 +13,7 @@
       'user-modify-playback-state',
       'playlist-read-private',
       'playlist-read-collaborative'
-      ].join(' '),
+    ].join(' '),
     MAX_LIMIT: 10,
     MAX_OFFSET_CAP: 1000,
     POPULAR_OFFSET_CAP: 200,
@@ -44,7 +44,8 @@
       playerName: 'bt_mp_player_name',
       playerColor: 'bt_mp_player_color',
       hideOnHost: 'bt_mp_hide_on_host',
-      blockedArtists: 'bt_sp_blocked_artists_v1'
+      blockedArtists: 'bt_sp_blocked_artists_v1',
+      playlistTargetModes: 'bt_sp_playlist_targets_v1'
     }
   };
 
