@@ -1335,7 +1335,7 @@
     if (!state.isAuthenticated) return;
     el.btnRefreshPlaylists.disabled = true;
     try {
-      const pls = await BT.Spotify.listUserPlaylists(4);
+      const pls = await BT.Spotify.listUserPlaylists(20);
       state.playlists = pls;
       const prevVal = el.playlistSelect.value;
       el.playlistSelect.textContent = '';
