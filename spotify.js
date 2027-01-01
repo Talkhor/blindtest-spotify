@@ -552,7 +552,7 @@
       return data.tracks || { items: [], total: 0 };
     },
 
-    async listUserPlaylists(maxPages = 4) {
+    async listUserPlaylists(maxPages = 50) {
       const all = [];
       let nextUrl = 'https://api.spotify.com/v1/me/playlists?limit=50';
       let pages = 0;
