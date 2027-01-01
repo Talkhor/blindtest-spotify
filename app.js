@@ -71,7 +71,7 @@
     optBuzzAfterEnd: $('optBuzzAfterEnd'), optSfx: $('optSfx'), optTickSfx: $('optTickSfx'),
     playersCount: $('playersCount'), playersList: $('playersList'),
 
-    playlistSelect: $('playlistSelect'), playlistTargetSelect: $('playlistTargetSelect'), btnRefreshPlaylists: $('btnRefreshPlaylists'),
+    playlistSelect: $('playlistSelect'), playlistTargetSelect: $('playlistTargetSelect'), savePlaylistSelect: $('savePlaylistSelect'), btnRefreshPlaylists: $('btnRefreshPlaylists'),
     startYear: $('startYear'), endYear: $('endYear'), originSelect: $('originSelect'),
     genreSelect: $('genreSelect'), poolStrategy: $('poolStrategy'), excludeNoise: $('excludeNoise'),
     disneyModeOptWrap: $('disneyModeOptWrap'), optDisneyFilmOnly: $('optDisneyFilmOnly'), disneyPointsSelect: $('disneyPointsSelect'),
@@ -101,7 +101,7 @@
 
     revealPanel: $('revealPanel'), revealVerdict: $('revealVerdict'), soloChips: $('soloChips'),
     verdictTitleChip: $('verdictTitleChip'), verdictArtistChip: $('verdictArtistChip'),
-    revealFilmLine: $('revealFilmLine'), revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'), btnBlockArtist: $('btnBlockArtist'),
+    revealFilmLine: $('revealFilmLine'), revealTitle: $('revealTitle'), revealArtist: $('revealArtist'), revealAlbum: $('revealAlbum'), revealLink: $('revealLink'), btnBlockArtist: $('btnBlockArtist'), btnSaveToPlaylist: $('btnSaveToPlaylist'),
     multiAttemptsWrap: $('multiAttemptsWrap'), multiAttemptsTable: $('multiAttemptsTable'),
     multiBuzzerGrading: $('multiBuzzerGrading'), multiTitleLbl: $('multiTitleLbl'), multiTitleChips: $('multiTitleChips'), multiArtistRow: $('multiArtistRow'), multiArtistChips: $('multiArtistChips'),
     soloScoreToggles: $('soloScoreToggles'), btnToggleTitlePt: $('btnToggleTitlePt'), btnToggleArtistPt: $('btnToggleArtistPt'),
@@ -1351,13 +1351,88 @@
       });
       el.playlistSelect.disabled = false;
       if (prevVal && pls.some(p => p.id === prevVal)) el.playlistSelect.value = prevVal;
+
+      const prevSave = el.savePlaylistSelect.value || safeGet(STORAGE.savePlaylistId) || '';
+      el.savePlaylistSelect.textContent = '';
+      const defSaveOpt = document.createElement('option');
+      defSaveOpt.value = '';
+      defSaveOpt.textContent = 'Aucune playlist de sauvegarde sélectionnée';
+      el.savePlaylistSelect.appendChild(defSaveOpt);
+      pls.forEach(pl => {
+        const opt = document.createElement('option');
+        opt.value = pl.id;
+        opt.textContent = `${pl.name} (${pl.total} titres)`;
+        el.savePlaylistSelect.appendChild(opt);
+      });
+      el.savePlaylistSelect.disabled = false;
+      if (prevSave && pls.some(p => p.id === prevSave)) {
+        el.savePlaylistSelect.value = prevSave;
+        safeSet(STORAGE.savePlaylistId, prevSave);
+      }
+
       const map = loadPlaylistTargetModes();
       if (el.playlistSelect.value && map[el.playlistSelect.value]) el.playlistTargetSelect.value = map[el.playlistSelect.value];
       updateDisneyFilterUI();
+      updateSavePlaylistButtonUI();
     } catch (err) {
       setStatus(err.message, 'error');
     } finally {
       el.btnRefreshPlaylists.disabled = !state.isAuthenticated;
+    }
+  }
+
+
+  function getSavedSetForPlaylist(playlistId) {
+    if (!playlistId) return null;
+    if (!state.savedPlaylistTracks[playlistId]) state.savedPlaylistTracks[playlistId] = new Set();
+    return state.savedPlaylistTracks[playlistId];
+  }
+
+  function updateSavePlaylistButtonUI() {
+    const track = state.currentTrack;
+    const plId = el.savePlaylistSelect.value;
+    if (!track || !plId || !state.isAuthenticated) {
+      el.btnSaveToPlaylist.disabled = true;
+      el.btnSaveToPlaylist.textContent = '➕ Ajouter à ma playlist';
+      return;
+    }
+    const savedSet = getSavedSetForPlaylist(plId);
+    const already = Boolean(savedSet && (savedSet.has(track.id) || (track.uri && savedSet.has(track.uri))));
+    if (already) {
+      el.btnSaveToPlaylist.disabled = true;
+      el.btnSaveToPlaylist.textContent = 'Ajouté à la playlist ✓';
+    } else {
+      el.btnSaveToPlaylist.disabled = false;
+      const plObj = state.playlists.find(p => p.id === plId);
+      el.btnSaveToPlaylist.textContent = plObj ? `➕ Ajouter à « ${plObj.name} »` : '➕ Ajouter à ma playlist';
+    }
+  }
+
+  async function saveCurrentTrackToPlaylist() {
+    const track = state.currentTrack;
+    const plId = el.savePlaylistSelect.value;
+    if (!track?.uri) return;
+    if (!plId) {
+      setStatus('Choisis d’abord une playlist de sauvegarde dans la section 3.', 'error');
+      return;
+    }
+    el.btnSaveToPlaylist.disabled = true;
+    const prevTxt = el.btnSaveToPlaylist.textContent;
+    el.btnSaveToPlaylist.textContent = 'Ajout en cours…';
+    try {
+      await BT.Spotify.addTrackToPlaylist(plId, track.uri);
+      const savedSet = getSavedSetForPlaylist(plId);
+      if (savedSet) {
+        savedSet.add(track.id);
+        savedSet.add(track.uri);
+      }
+      const plObj = state.playlists.find(p => p.id === plId);
+      updateSavePlaylistButtonUI();
+      setStatus(`Morceau ajouté à « ${plObj?.name || 'playlist'} » ✓`, 'ok');
+    } catch (err) {
+      el.btnSaveToPlaylist.disabled = false;
+      el.btnSaveToPlaylist.textContent = prevTxt;
+      setStatus(err.message, 'error');
     }
   }
 
@@ -1857,6 +1932,11 @@
       if (el.playlistSelect.value) savePlaylistTargetMode(el.playlistSelect.value, el.playlistTargetSelect.value);
       updateDisneyFilterUI();
     });
+    el.savePlaylistSelect.addEventListener('change', () => {
+      safeSet(STORAGE.savePlaylistId, el.savePlaylistSelect.value || '');
+      updateSavePlaylistButtonUI();
+    });
+    el.btnSaveToPlaylist.addEventListener('click', saveCurrentTrackToPlaylist);
     el.btnBlockArtist.addEventListener('click', blockCurrentTrackArtists);
     el.btnClearBlockedArtists.addEventListener('click', () => { state.blockedArtists.clear(); saveBlockedArtists(); renderBlockedArtists(); });
     el.btnResetSession.addEventListener('click', handleResetSession);
